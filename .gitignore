@@ -1,0 +1,79 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+# Cargo.lock はバイナリクレートのためコミット対象（以下の行を削除済み）
+
+# Build / run artifacts
+check_output.txt
+report.json
+
+# markharness id resolution cache (§3.3, 非コミット・毎プロジェクトで再構築)
+.markharness-cache/
+
+# Backup folders (internal development files)
+**/bkup/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# AI-agent development-template scaffolding (Claude Code / VS Code Copilot).
+# This is local workflow tooling for building markharness, not part of the
+# released product or something an external contributor needs to read; the
+# substantive rules it carries (build/test commands, license/versioning
+# policy, docs layout) are published instead in README.md, CONTRIBUTING.md,
+# SECURITY.md, and docs/. Keep this block minimal: only ignore whole
+# directories/files that are purely template/agent plumbing, never `docs/`,
+# `.github/workflows/`, `.github/ISSUE_TEMPLATE/`, or `.github/PULL_REQUEST_TEMPLATE.md`,
+# which are real project infrastructure.
+.claude/
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.github/skills/
+
+# Shared AI workflow entry points. Keep the rest of the local agent-template
+# plumbing private, but distribute the GitHub Flow policy to Codex/Copilot.
+!.github/
+.github/*
+!.github/copilot-instructions.md
+!.github/instructions/
+.github/instructions/*
+!.github/instructions/github-flow.instructions.md
+
+# In-progress task checklists (checklist-workflow.instructions.md). These are
+# working notes for the current task, not a permanent artifact; archive or
+# delete them when done rather than committing them.
+checklist-*.md
+
+# One-off review reports for the current task (docs/review-policy.md). These
+# are working notes, not a permanent artifact; archive or delete them when
+# done rather than committing them.
+docs/reviews/
+review-*.md
+!review-policy.md
+
+# strictDoc
+
+**/output/
+# Python bytecode (strictdoc_config.py の読み込みで生成される)
+__pycache__/
+
+# AI エージェント向けの指示(ローカルのみ。Git に登録しない)
+AGENTS.md
+CLAUDE.md
+.agents/
