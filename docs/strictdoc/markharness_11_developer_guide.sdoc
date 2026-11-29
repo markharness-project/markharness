@@ -68,3 +68,15 @@ STATEMENT: >>>
 <<<
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: 0b6c1f0e5c0f4d7e9a3d2f6a8e1b4c57
+TITLE: 文書の書き方
+
+[TEXT]
+MID: 4e7a9d2c1b8f4a6e93c5d0f7b2a1e684
+STATEMENT: >>>
+文書を編集するときは、 ``docs/rules/`` のルールに従うこと。StrictDoc の文書は ``strictdoc.md`` 、要件定義書(L1〜L3)は ``requirements.md`` 、ADR は ``adr.md`` に従う。
+<<<
+
+[[/SECTION]]
