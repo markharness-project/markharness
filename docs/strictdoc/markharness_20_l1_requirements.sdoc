@@ -1,0 +1,164 @@
+[DOCUMENT]
+MID: 0f9dc8ecaede4805b86c4ddabfb2ccaf
+TITLE: markharness Requirements (L1)
+UID: MH-L1
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: TKT-L1-
+OPTIONS:
+  ENABLE_MID: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: REQUIREMENT
+  PROPERTIES:
+    VIEW_STYLE: Table
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATUS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TAGS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+
+[[SECTION]]
+MID: a3e9faec39fa46ff85950232376dc978
+TITLE: はじめに
+
+[TEXT]
+MID: 6fb8f76e8fca418e964b0ae9ebbd95c1
+STATEMENT: >>>
+本書は、markharness の要件を定める一次資料である。
+
+ツールの目的は、AI開発において要求・機能・テストの紐づけを、変更後も人の確認付きで維持することである。「要求 → 機能 → 保証」の各段を人の確認付きで保つ。
+
+要求は3つの階層で書く。
+
+- **L1:** 利用者の求め。PRごとに機械的に答えられる状態にしたい問い。
+- **L2:** L1を満たすために、ツールが利用者に対して満たす振る舞いと制約。
+- **L3:** L2を実現するための内部の取り決め(識別子の形式・ファイル配置・計算方法など)。
+<<<
+
+[TEXT]
+MID: 0a0ab80d1a964e69953846a19f532845
+STATEMENT: >>>
+用語は CONTEXT.md を参照する。
+<<<
+
+[[/SECTION]]
+
+[REQUIREMENT]
+MID: d65a6ae5ae004a64bae24bda38398a1b
+UID: TKT-L1-001
+STATUS: Draft
+TAGS: l1
+TITLE: 要求ごとの機能の確認
+STATEMENT: >>>
+受理した要求ごとに、それを満たす機能を確認できること。
+<<<
+
+[REQUIREMENT]
+MID: a9c18a98e44b46e6b9697fe66bfd4923
+UID: TKT-L1-002
+STATUS: Draft
+TAGS: l1
+TITLE: 機能ごとの保証の確認
+STATEMENT: >>>
+機能ごとに、何が保証されているか(保証するScenarioとその検証手段)を確認できること。
+<<<
+
+[REQUIREMENT]
+MID: b816aa7fbe95454991a92a76fd4156ee
+UID: TKT-L1-003
+STATUS: Draft
+TAGS: l1
+TITLE: 変更後の再確認
+STATEMENT: >>>
+要求・機能仕様・テスト知識が変わったとき、人が見直していないものを特定できること。
+<<<
+
+[REQUIREMENT]
+MID: 7920b323b99040b4b8fd69d4d84b4a7f
+UID: TKT-L1-004
+STATUS: Draft
+TAGS: l1
+TITLE: 紐づけ解除と削除の確認
+STATEMENT: >>>
+要求と機能の紐づけ解除や要求の削除を、人が確認したことを担保できること。
+<<<
+
+[REQUIREMENT]
+MID: 74377776fb7f44b8acfd52265b827f5d
+UID: TKT-L1-005
+STATUS: Draft
+TAGS: l1
+TITLE: 検証テストの変更検知
+STATEMENT: >>>
+保証を検証するテストコードが、宣言したときから変わっていないかを確認できること。
+<<<
+
+[REQUIREMENT]
+MID: 3eebc8624bcd4220aa35392fe1518158
+UID: TKT-L1-006
+STATUS: Draft
+TAGS: l1
+TITLE: AI作成物の未確認の可視化
+STATEMENT: >>>
+AIが書いた機能仕様・テスト知識のうち、人が確認していないものを特定できること。
+<<<
+
+[REQUIREMENT]
+MID: 9f6f9cf269c343b28859408873b21c5e
+UID: TKT-L1-007
+STATUS: Draft
+TAGS: l1
+TITLE: 通常の開発フローでの運用
+STATEMENT: >>>
+上記の確認と検査を、PRとCIによる通常の開発フローの中で運用できること。
+<<<

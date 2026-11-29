@@ -1,0 +1,120 @@
+[DOCUMENT]
+MID: 4175a02049b540639e9aefbbd1979c29
+TITLE: markharness Low-Level Requirements Specification (L3)
+UID: MH-L3
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: TKT-L3-
+OPTIONS:
+  ENABLE_MID: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: REQUIREMENT
+  PROPERTIES:
+    VIEW_STYLE: Table
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATUS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TAGS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+
+[REQUIREMENT]
+MID: 82dcb7564c554e2bb61897286bf816a2
+UID: TKT-L3-001
+STATUS: Draft
+TAGS: l3
+TITLE: UIDの形式
+STATEMENT: >>>
+UIDは、時刻順に並べられる一意な識別子(ULID)とすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-REQ-001
+
+[REQUIREMENT]
+MID: b86478837f66406f8a0b361b08bc81f9
+UID: TKT-L3-002
+STATUS: Draft
+TAGS: l3
+TITLE: TestCaseの配置
+STATEMENT: >>>
+TestCaseは ``generated/<case_uid>.yml`` に生成し、リポジトリにコミットすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-TC-001
+
+[REQUIREMENT]
+MID: cf814e1a2f0747dcb5fee4c108e3b631
+UID: TKT-L3-003
+STATUS: Draft
+TAGS: l3
+TITLE: case_revisionの算出
+STATEMENT: >>>
+``case_revision`` は、共通手順を展開した ``steps`` と ``results`` のハッシュとすること。 ``title`` と ``id`` は含めない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-TC-002
+
+[REQUIREMENT]
+MID: 7c1ae902c004406f8913f9e63ee1a3df
+UID: TKT-L3-004
+STATUS: Draft
+TAGS: l3
+TITLE: Bindingのfingerprintのアルゴリズム
+STATEMENT: >>>
+Bindingの ``fingerprint`` は、検証先ファイル全体の生バイト列のSHA-256とすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-FP-002
