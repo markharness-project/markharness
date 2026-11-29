@@ -1,0 +1,1031 @@
+[DOCUMENT]
+MID: 6f837bbd704147ed8a489cebb0a3c574
+TITLE: markharness High-Level Requirements (L2)
+UID: MH-L2
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: TKT-
+OPTIONS:
+  ENABLE_MID: True
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: REQUIREMENT
+  PROPERTIES:
+    VIEW_STYLE: Table
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATUS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TAGS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+
+[[SECTION]]
+MID: e6c18be692bf44e896a9e910bdfbba24
+TITLE: 制約
+
+[REQUIREMENT]
+MID: 151481d6871046f1b1eaa0b633d95512
+UID: TKT-CON-001
+STATUS: Draft
+TAGS: constraint
+TITLE: テスト知識の正本
+STATEMENT: >>>
+ツールは、人間可読なテスト知識(前提・操作・期待結果)を、テストコードとは独立した正本として保持すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 91e301064e3b4f65b45ec7ba742671d2
+UID: TKT-CON-002
+STATUS: Draft
+TAGS: constraint
+TITLE: 実行実績を持たない
+STATEMENT: >>>
+Bindingは検証手段の宣言だけを持ち、テストの合否・実行日時・ビルド・環境などの実行実績を保持しないこと。
+<<<
+RATIONALE: >>>
+実行実績は別レイヤーの責務とする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[REQUIREMENT]
+MID: ab783e8c1c904066ad18fcdd135d8adc
+UID: TKT-CON-006
+STATUS: Draft
+TAGS: constraint, data-model
+TITLE: 永続化するエンティティ
+STATEMENT: >>>
+利用者が管理する永続エンティティは、Requirement・Feature・Scenario・Bindingの4種類のYAMLファイルに限ること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 12bed743ad3e48598eaabde4b268dd56
+UID: TKT-CON-007
+STATUS: Draft
+TAGS: constraint, data-model
+TITLE: UIDによる参照
+STATEMENT: >>>
+エンティティ間のすべての参照は不変UIDで行うこと。
+<<<
+RATIONALE: >>>
+表示IDの変更(rename)や移動で、確認と紐づけが切れないようにする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 45d4b6e8ebc5486da79d7e6dd13854ae
+TITLE: データ要求
+
+[[SECTION]]
+MID: bcb76d1d96a24bb08ff42de370f76f06
+TITLE: Requirement
+
+[REQUIREMENT]
+MID: 02ddee815b81409cbcde5c6475920203
+UID: TKT-DM-REQ-001
+STATUS: Draft
+TAGS: data-model, requirement
+TITLE: Requirementファイル
+STATEMENT: >>>
+Requirementは ``requirements/<id>.yml`` に保存し、次のフィールドを持つこと。
+
+- ``uid``: 作成時に発行する不変のUID
+- ``id``: 表示ID
+- ``status``: ``proposed`` 、 ``accepted`` 、 ``rejected`` のいずれか
+- ``origin``: 出典(1つ)
+- ``statement``: 要求本文。確認の照合対象
+- ``unknowns``: 当時の資料で確定できない点の一覧
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: bd06308d605048e786cfc730dfa88fd0
+TITLE: Feature
+
+[REQUIREMENT]
+MID: 5091489a978344a1afae4695bb1adb11
+UID: TKT-DM-FT-001
+STATUS: Draft
+TAGS: data-model, feature
+TITLE: Featureファイル
+STATEMENT: >>>
+Featureは ``features/<id>/feature.yml`` に保存し、 ``uid`` 、 ``id`` 、 ``title`` 、 ``authored_by`` ( ``human`` または ``ai`` )、 ``description`` (機能仕様)、 ``satisfies`` 、 ``procedures`` 、 ``reviewed`` を持つこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 58afab370ff74fc7898d8fc601cef5ae
+UID: TKT-DM-FT-002
+STATUS: Draft
+TAGS: data-model, feature
+TITLE: 満たす要求の指定
+STATEMENT: >>>
+Featureは ``satisfies`` に、満たす要求のUIDを1件以上持つこと。FeatureとRequirementの関係は多対多とする。
+<<<
+RATIONALE: >>>
+要求を持たない機能は存在しない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: ce9c6538c3c74f5f8e29827324f8a246
+UID: TKT-DM-FT-003
+STATUS: Draft
+TAGS: data-model, feature
+TITLE: 共通手順
+STATEMENT: >>>
+Featureは名前付きの共通手順( ``procedures`` )を持てること。共通手順は同じFeatureに所属するScenarioからだけ参照でき、共通手順の入れ子は禁止する。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 3183452243d34d57bc9264c38f4324eb
+UID: TKT-DM-FT-004
+STATUS: Draft
+TAGS: data-model, feature, review
+TITLE: Featureの確認記録
+STATEMENT: >>>
+Featureの ``reviewed`` は「この機能はこれらの要求を満たす」の確認記録とし、次を持つこと。
+
+- ``by``: 確認者
+- ``description``: 確認時の機能仕様のfingerprint
+- ``requirements``: 確認時の ``satisfies`` 集合と、各要求の ``statement`` のfingerprintの対応
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: e46ee5c30b9b42168798621c96bbf920
+TITLE: Scenario
+
+[REQUIREMENT]
+MID: 0d4c787ca85e4e369988f60e0ceb4834
+UID: TKT-DM-SC-001
+STATUS: Draft
+TAGS: data-model, scenario
+TITLE: Scenarioファイル
+STATEMENT: >>>
+Scenarioは ``features/<feature-id>/<scenario-id>.yml`` に保存し、 ``uid`` 、 ``id`` 、 ``title`` 、 ``authored_by`` ( ``human`` または ``ai`` )、 ``steps`` 、 ``results`` 、 ``reviewed`` を持つこと。Scenarioの ``uid`` は、対応するTestCaseの ``case_uid`` と同一とする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 2918a97f88934ca6b0124523b2cde095
+UID: TKT-DM-SC-002
+STATUS: Draft
+TAGS: data-model, scenario
+TITLE: 所属Featureの決定
+STATEMENT: >>>
+Scenarioの所属Featureは配置ディレクトリで決まること。Scenarioファイルに ``feature`` フィールドを持たせない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 17a0855bb53249788a1a54d2a7dde534
+UID: TKT-DM-SC-003
+STATUS: Draft
+TAGS: data-model, scenario
+TITLE: 手順と期待結果
+STATEMENT: >>>
+Scenarioは ``steps`` と ``results`` を1組だけ持つこと。 ``steps`` の要素は手順の文字列、または ``use: <共通手順名>`` による共通手順の参照とする。
+<<<
+RATIONALE: >>>
+多段が必要な場合はScenarioを分ける。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: b4f9ccb96c784d5d94eb8c4febc3fbdc
+UID: TKT-DM-SC-004
+STATUS: Draft
+TAGS: data-model, scenario, review
+TITLE: Scenarioの確認記録
+STATEMENT: >>>
+Scenarioの ``reviewed`` は「このScenarioは所属する機能を保証する」の確認記録とし、次を持つこと。
+
+- ``by``: 確認者
+- ``case_revision``: 確認時のTestCaseのcase_revision
+- ``feature_uid``: 確認時に保証していた機能のUID
+- ``feature_description``: 確認時のその機能の機能仕様のfingerprint
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 7b9710db4ac94d4db4726f3e7a70580c
+TITLE: Binding
+
+[REQUIREMENT]
+MID: 19bf28b1bddd474282f09348b36133e9
+UID: TKT-DM-BD-001
+STATUS: Draft
+TAGS: data-model, binding
+TITLE: Bindingファイル
+STATEMENT: >>>
+Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` 、 ``keyword`` 、 ``fingerprint`` を持ち、複数指定できること(単体テストとE2Eなど)。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 1870c5b5dc014c989b7c1b974a1a0d96
+UID: TKT-DM-BD-002
+STATUS: Draft
+TAGS: data-model, binding
+TITLE: 言語非依存の参照
+STATEMENT: >>>
+Bindingの参照はテストの言語に依存しないこと。 ``keyword`` は検証先ファイル内の文字列の存在確認だけに使い、 ``fingerprint`` は検証先ファイル全体から取る。
+<<<
+COMMENT: >>>
+同じファイルの別テストを直しても ``binding_stale`` になる。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[REQUIREMENT]
+MID: 5df555d799e34250a19cc56b3466e753
+UID: TKT-DM-BD-003
+STATUS: Draft
+TAGS: data-model, binding
+TITLE: modeとtargetsの関係
+STATEMENT: >>>
+``mode: manual`` は宣言だけで成立し ``targets`` を必要としないこと。 ``mode: automated`` は ``targets`` を1件以上必要とすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 782a2688182d4350845de3e2fe6b12b6
+UID: TKT-DM-BD-004
+STATUS: Draft
+TAGS: data-model, binding
+TITLE: Bindingの意味
+STATEMENT: >>>
+Bindingは検証手段の宣言であり、実行実績や人の確認状態を表さないこと。 ``binding_stale`` は参照先が宣言時と一致しないことだけを示す。
+<<<
+COMMENT: >>>
+変更後のテストコードがScenarioを検証しているかの確認は、PRのレビューと責任者のapproveで行う。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 707079c295f94c38b166d9b5aee3367d
+TITLE: TestCase
+
+[REQUIREMENT]
+MID: 2f5e1b17139c4dca8c036b2f9a68fb5a
+UID: TKT-DM-TC-001
+STATUS: Draft
+TAGS: data-model, testcase
+TITLE: TestCaseの生成
+STATEMENT: >>>
+TestCaseは、共通手順を展開済みの手順と期待結果、所属FeatureのUIDを持つ生成物とし、利用者が書かずにツールが生成すること。同じ入力からは常に同じ内容を生成すること(決定的生成)。
+<<<
+COMMENT: >>>
+レビューで差分を見るため、生成物はコミットする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: fcdf711b2c5a4f3f915bb6591aaefb05
+UID: TKT-DM-TC-002
+STATUS: Draft
+TAGS: data-model, testcase
+TITLE: case_revision
+STATEMENT: >>>
+``case_revision`` は、共通手順を展開した ``steps`` と ``results`` の内容だけで決まること。 ``title`` と ``id`` は含めない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: a0955e745cda4b358a6e4dd416842056
+TITLE: fingerprint
+
+[REQUIREMENT]
+MID: 2a7626bad29a4b36ae119e3fc0946823
+UID: TKT-DM-FP-001
+STATUS: Draft
+TAGS: data-model, fingerprint
+TITLE: 要求本文と機能仕様のfingerprint
+STATEMENT: >>>
+要求の ``statement`` と機能の ``description`` のfingerprintは、YAMLとして解釈した後の文字列値から取ること。正規化は改行コードの CRLF → LF だけとし、連続空白・タブ・インデント・末尾改行は保持すること。
+<<<
+RATIONALE: >>>
+文字列リテラルやテストデータ内の空白も仕様の一部として扱う。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 69f51f047f76471bbe6a4ddd2c64d5d4
+UID: TKT-DM-FP-002
+STATUS: Draft
+TAGS: data-model, fingerprint, binding
+TITLE: Bindingのfingerprint
+STATEMENT: >>>
+Bindingの ``fingerprint`` は、検証先ファイル全体を正規化せず生バイト列のまま対象とすること。生バイト列はリポジトリに格納された内容(Gitのblob)から取り、作業ツリーの改行変換設定( ``core.autocrlf`` )に左右されないこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: e4f73f55459847969c3ec4b88b06e48e
+TITLE: StrictDocとの連携
+
+[REQUIREMENT]
+MID: b65d3db550a346718a8e41faa6110c89
+UID: TKT-DM-EXT-001
+STATUS: Draft
+TAGS: data-model, strictdoc
+TITLE: StrictDocの要求の参照
+STATEMENT: >>>
+Requirementは、 ``source.strictdoc`` ( ``.sdoc`` ファイルのパス)と ``source.mid`` (StrictDocのMID)で、StrictDocの要求を正本として参照できること。この場合 ``statement`` は書かず、MIDで特定した要求のSTATEMENTの文字列値を照合に使う。 ``status`` 、 ``origin`` 、 ``unknowns`` はRequirementファイルで持つ。
+<<<
+COMMENT: >>>
+fingerprintの規則は [LINK: TKT-DM-FP-001] と同じ(CRLF → LF のみ)。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: aeacd378c5094695bb44f70d74876130
+UID: TKT-DM-EXT-002
+STATUS: Draft
+TAGS: data-model, strictdoc, structure-error
+TITLE: MIDの不在
+STATEMENT: >>>
+指定したMIDが ``.sdoc`` に見つからない場合、 ``build`` はエラーにすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: 287e49d977a64c298c2367d1438c9af9
+UID: TKT-DM-EXT-003
+STATUS: Draft
+TAGS: data-model, strictdoc
+TITLE: 親子関係を取り込まない
+STATEMENT: >>>
+StrictDoc側の要求同士の親子関係は取り込まないこと。機能が満たす要求は、親子に関わらず ``satisfies`` で個別に指す。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: ba69dac252eb4cad9dce7bf81c3b5549
+TITLE: 機能要求: 判定状態と構造エラー
+
+[[SECTION]]
+MID: 101f79bdb8fc4ac69bb71f721d3ca6a4
+TITLE: 判定状態
+
+[TEXT]
+MID: 15f5b3290834447cbe38601dd1963f9c
+STATEMENT: >>>
+判定状態は計算値であり、ファイルには保存しない。判定状態6種( ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` )と参考情報1種( ``accepted_with_unknowns`` )を持つ。
+
+要求が変わると、まずそれを満たすFeatureが ``suspect`` になる。人が機能仕様を直せば、配下のScenarioが ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenarioには波及しない。
+<<<
+
+[REQUIREMENT]
+MID: 1915f8f3970140098f6c5df3155c811b
+UID: TKT-ST-001
+STATUS: Draft
+TAGS: status, feature
+TITLE: Featureのunreviewed
+STATEMENT: >>>
+次のいずれかに当たるFeatureを ``unreviewed`` と判定すること。
+
+- ``reviewed`` が無い
+- ``description`` のfingerprintが確認時と違う
+- ``satisfies`` の要求UID集合が確認時と違う(紐づけの追加・解除を含む)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: ef416b4d0ad84c179f79af50211f509e
+UID: TKT-ST-002
+STATUS: Draft
+TAGS: status, scenario
+TITLE: Scenarioのunreviewed
+STATEMENT: >>>
+次のいずれかに当たるScenarioを ``unreviewed`` と判定すること。
+
+- ``reviewed`` が無い
+- ``case_revision`` が確認時と違う
+- 所属FeatureのUIDが確認時と違う
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: ef76055a774d4b3f91faf870c6dcf224
+UID: TKT-ST-003
+STATUS: Draft
+TAGS: status, feature
+TITLE: Featureのsuspect
+STATEMENT: >>>
+満たす要求の現在の ``statement`` のfingerprintが確認時と違うFeatureを ``suspect`` と判定すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 04ecbd8cbcab4746bac2bad798510a18
+UID: TKT-ST-004
+STATUS: Draft
+TAGS: status, scenario
+TITLE: Scenarioのsuspect
+STATEMENT: >>>
+所属Featureの現在の ``description`` のfingerprintが確認時と違うScenarioを ``suspect`` と判定すること。
+<<<
+RATIONALE: >>>
+変更の影響を1段ずつ伝え、要求の変更が機能で止まる場合はScenarioの再確認を不要にする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 2b7e98ca8ed449128a1a79928b90d0de
+UID: TKT-ST-005
+STATUS: Draft
+TAGS: status, feature, requirement
+TITLE: dangling
+STATEMENT: >>>
+Featureの ``satisfies`` の参照先が存在しない、または ``rejected`` である場合、そのFeatureと要求の組を ``dangling`` と判定すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-004
+
+[REQUIREMENT]
+MID: 78e609fc15a54ed58e9530ab67ce857f
+UID: TKT-ST-006
+STATUS: Draft
+TAGS: status, requirement
+TITLE: unsatisfied
+STATEMENT: >>>
+``accepted`` なのに、それを ``satisfies`` するFeatureが無いRequirementを ``unsatisfied`` と判定すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: 3b155610d5af4726bc32fc65668d0c6a
+UID: TKT-ST-007
+STATUS: Draft
+TAGS: status, feature, binding
+TITLE: unguaranteed
+STATEMENT: >>>
+保証するScenarioが1つも無い、または検証手段(Binding)が未宣言のScenarioを持つFeatureを ``unguaranteed`` と判定すること。出力には理由(Scenarioなし、または検証手段が未宣言のScenarioのUID)を添えること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 0d4f5c26f9d042579ade335b9962c4ad
+UID: TKT-ST-008
+STATUS: Draft
+TAGS: status, binding
+TITLE: binding_stale
+STATEMENT: >>>
+``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[REQUIREMENT]
+MID: 8f2fe8b3725e4dc69441cfdaefc16111
+UID: TKT-ST-009
+STATUS: Draft
+TAGS: status, requirement
+TITLE: accepted_with_unknowns(参考)
+STATEMENT: >>>
+``accepted`` なのに ``unknowns`` が残っているRequirementを、参考情報 ``accepted_with_unknowns`` として表示すること。参考情報は ``--fail-on`` に指定できないこと。
+<<<
+RATIONALE: >>>
+不明点を残した受理は正当な場合があり、判断は人が行う。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: af4d2cf14b29444bb8654814a107ad7b
+UID: TKT-ST-010
+STATUS: Draft
+TAGS: status
+TITLE: 正味の差分による判定
+STATEMENT: >>>
+確認状態は、確認時の記録と現在の最終状態の比較(正味の差分)で判定し、コミット履歴やPRの途中経過を見ないこと。最終状態が確認時と同じ変更は判定しない。確認記録はファイルに残り、リリースやタグをまたいでも失効しない。
+<<<
+COMMENT: >>>
+例: PRの中で外したリンクを元に戻した場合は判定しない。途中経過はPRの差分と責任者のapproveで確認する。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 15a4783a1e4c480ea48c33d74577db39
+UID: TKT-ST-011
+STATUS: Draft
+TAGS: status
+TITLE: 照合対象の限定
+STATEMENT: >>>
+再確認を求める照合対象は、Featureでは ``description`` と ``satisfies`` 、Scenarioでは ``case_revision`` と所属FeatureのUIDに限ること。 ``title`` 、表示ID、 ``status`` 、 ``origin`` 、 ``unknowns`` の変更では再確認を求めない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 109467b6f8324bfc8eb477f9d5aa54f5
+UID: TKT-ST-012
+STATUS: Draft
+TAGS: status, scenario
+TITLE: 共通手順変更の反映範囲
+STATEMENT: >>>
+共通手順の変更は、それを参照するScenarioの ``case_revision`` を通じてだけ確認状態に反映すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: dfc9158776ef4c76b35702209bb7e5e8
+UID: TKT-ST-013
+STATUS: Draft
+TAGS: status, ai
+TITLE: AI作成の未確認要素の可視化
+STATEMENT: >>>
+``authored_by: ai`` かつ ``unreviewed`` のFeatureとScenarioを識別して表示できること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-006
+
+[REQUIREMENT]
+MID: 55a5b9a67859478eaf86d532969261b1
+UID: TKT-ST-014
+STATUS: Draft
+TAGS: status, requirement
+TITLE: 要求とFeatureの削除
+STATEMENT: >>>
+要求と、その要求を満たすFeatureをすべて削除した場合、判定状態を出さないこと。この削除はPR差分と責任者のapproveで確認する。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-004
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: ff64f9412cc44e2eb4e652034e7b987e
+TITLE: 構造エラー
+
+[REQUIREMENT]
+MID: e91866b79b634e389998427a8f1d3c7b
+UID: TKT-SE-001
+STATUS: Draft
+TAGS: structure-error
+TITLE: 構造エラーの種類
+STATEMENT: >>>
+ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` (どちらも ``--check`` を含む)が拒否すること。
+
+- ``satisfies`` が空のFeature
+- 未解決の ``use:`` (所属Featureに参照先の共通手順が無い)
+- ``targets`` が空の ``mode: automated``
+- 未知のフィールド
+- UIDの重複
+- スキーマ違反
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 90550e3ef5a04e7eb5a6bc9c01bffe2a
+TITLE: 機能要求: コマンド
+
+[REQUIREMENT]
+MID: e14c27ae919f418c8eb63381d9b01a55
+UID: TKT-CMD-001
+STATUS: Draft
+TAGS: command
+TITLE: コマンド構成
+STATEMENT: >>>
+ツールは ``init`` 、 ``apply`` 、 ``build`` 、 ``status`` 、 ``review`` 、 ``bind`` の6コマンドを持つこと。ファイルへの書き込みは ``apply`` 、 ``review`` 、 ``bind`` (と ``build`` の生成物、 ``init`` の初期化)に限り、状態の確認はすべて ``status`` で行う。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 78caa81a066a4d419c50dd6a62ef438b
+UID: TKT-CMD-002
+STATUS: Draft
+TAGS: command, review
+TITLE: 確認記録を書くコマンド
+STATEMENT: >>>
+確認記録( ``reviewed`` )を書くのは ``review`` だけとすること。 ``apply`` 、 ``build`` 、 ``bind`` は確認記録を書かない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: af02d9908f09408899145326248e5591
+UID: TKT-CMD-003
+STATUS: Draft
+TAGS: command
+TITLE: 終了コード
+STATEMENT: >>>
+全コマンドは次の終了コードを返すこと。
+
+- 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
+- 1: 検証エラー、または ``--fail-on`` の状態がある
+- 2: 入力不正(存在しないUIDなど)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[SECTION]]
+MID: 264b0d8cc894463f98f71d2f8320be2d
+TITLE: init
+
+[REQUIREMENT]
+MID: f901b60f008545a8b2b515dade6d84c6
+UID: TKT-CMD-INIT-001
+STATUS: Draft
+TAGS: command, init
+TITLE: 初期化
+STATEMENT: >>>
+``init`` は、ツールが使うディレクトリと設定ファイルを作成すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 700932661ef64bd989269c2ba9bc07ac
+TITLE: apply
+
+[REQUIREMENT]
+MID: d81f7b1f46cb415f8c08f061d0245393
+UID: TKT-CMD-APPLY-001
+STATUS: Draft
+TAGS: command, apply
+TITLE: 宣言的な反映
+STATEMENT: >>>
+``apply <file>`` は、入力ファイルに宣言したRequirement・Feature・Scenarioの作成・更新・rename・移動・削除を反映すること。新規作成時にはUIDを発行すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 8b59dfafd4ee4245a6310f915b0d60df
+UID: TKT-CMD-APPLY-002
+STATUS: Draft
+TAGS: command, apply
+TITLE: UID照合による移動
+STATEMENT: >>>
+``apply`` はUIDで既存の要素を照合し、表示IDまたは所属Featureが変わった場合は旧ファイルを削除して新しいパスに書き出すこと。このときUID、Binding、保存済みの ``reviewed`` は変えないこと。結果には旧パスを出力すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: ae6d08a23b4546f2b86c8f1cebb7382c
+UID: TKT-CMD-APPLY-003
+STATUS: Draft
+TAGS: command, apply
+TITLE: 明示的な削除
+STATEMENT: >>>
+``apply`` が削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけとすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-004
+
+[REQUIREMENT]
+MID: 5810641d0d124e2b825e187654c2e7f9
+UID: TKT-CMD-APPLY-004
+STATUS: Draft
+TAGS: command, apply, structure-error
+TITLE: 原子的な失敗
+STATEMENT: >>>
+``apply`` は反映後の状態に構造エラーがある場合、何も書き込まずに失敗すること。Scenarioの移動先に参照先の共通手順が無い場合も、移動を一切書き込まない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 67da0521da0c405ea23067237f830427
+UID: TKT-CMD-APPLY-005
+STATUS: Draft
+TAGS: command, apply
+TITLE: apply --check
+STATEMENT: >>>
+``apply --check`` は、 ``apply`` と同じ検証を行い、ファイルを書き込まないこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: da4122aa1abe4dfa996d0d4620cfabbf
+TITLE: build
+
+[REQUIREMENT]
+MID: 9a6b951998f04ed194d31250fb1d4422
+UID: TKT-CMD-BUILD-001
+STATUS: Draft
+TAGS: command, build
+TITLE: 生成と検査
+STATEMENT: >>>
+``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: e9d55d1cd6624d068512433690262f3c
+UID: TKT-CMD-BUILD-002
+STATUS: Draft
+TAGS: command, build, ci
+TITLE: build --check
+STATEMENT: >>>
+``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: a48ec24b4e5149998b0f6a64d3ff7f3e
+TITLE: status
+
+[REQUIREMENT]
+MID: 5f8e04dba31f49719d81e230ffd3d385
+UID: TKT-CMD-STATUS-001
+STATUS: Draft
+TAGS: command, status
+TITLE: 一覧の出力
+STATEMENT: >>>
+``status`` は、要求ごとにそれを満たす機能を、機能ごとにその保証(Scenario、検証手段とその種別、確認状態)を一覧し、判定状態6種と参考情報1種を出力すること。 ``mode: manual`` のBindingの件数も表示すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+
+[REQUIREMENT]
+MID: 8e26580e07544d6d82815215c85be6ef
+UID: TKT-CMD-STATUS-002
+STATUS: Draft
+TAGS: command, status, ci
+TITLE: status --fail-on
+STATEMENT: >>>
+``status --fail-on <状態,...>`` は、指定した判定状態が1件でもあれば終了コード1を返すこと。 ``--fail-on`` の既定は空とすること。
+<<<
+RATIONALE: >>>
+どの状態でCIを落とすかはチームが決める。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: c0da76b37fe64e698121364c9b7dd78f
+UID: TKT-CMD-STATUS-003
+STATUS: Draft
+TAGS: command, status
+TITLE: status --json
+STATEMENT: >>>
+``status --json`` は、一覧と判定状態をJSONで出力し、要素間の関係グラフも含めること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: df1ffaa1e0844b4aa208ec173b211ffb
+TITLE: review
+
+[REQUIREMENT]
+MID: 0083348acf984e68b56c8bc7dc09bf81
+UID: TKT-CMD-REVIEW-001
+STATUS: Draft
+TAGS: command, review, feature
+TITLE: Featureのreview
+STATEMENT: >>>
+``review <uid>`` はFeatureに対して、現在の ``description`` のfingerprint、 ``satisfies`` 集合、各要求の ``statement`` のfingerprintを ``reviewed`` に書くこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: fba488da44674d23b15f3283cdf8cbaa
+UID: TKT-CMD-REVIEW-002
+STATUS: Draft
+TAGS: command, review, scenario
+TITLE: Scenarioのreview
+STATEMENT: >>>
+``review <uid>`` はScenarioに対して、現在の ``case_revision`` 、所属FeatureのUID、その ``description`` のfingerprintを ``reviewed`` に書くこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: b1b64953c860473189d93b383027ae0a
+UID: TKT-CMD-REVIEW-003
+STATUS: Draft
+TAGS: command, review
+TITLE: 確認者の記録
+STATEMENT: >>>
+``review`` は ``reviewed.by`` にgitの ``user.name`` を記録すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 25f19b122cf14d28a10b0661ea8dd33b
+UID: TKT-CMD-REVIEW-004
+STATUS: Draft
+TAGS: command, review
+TITLE: 複数指定と一括確認
+STATEMENT: >>>
+``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素をすべて確認できること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 2b9bacb2730d4e319a226cc8bacb3598
+TITLE: bind
+
+[REQUIREMENT]
+MID: f0d06109524d4d3cb20a604ada322ca8
+UID: TKT-CMD-BIND-001
+STATUS: Draft
+TAGS: command, bind, binding
+TITLE: 検証手段の宣言
+STATEMENT: >>>
+``bind <case_uid>`` は、 ``--mode`` で検証手段を、 ``--target <path>#<keyword>`` で検証先テストを宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: automated`` で ``targets`` が空ならエラーにすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 8ab268ddaa5f4e64b22b16dfb3e370d1
+UID: TKT-CMD-BIND-002
+STATUS: Draft
+TAGS: command, bind, binding
+TITLE: bind --refresh
+STATEMENT: >>>
+``bind --refresh`` は、既存のtargetsの ``fingerprint`` を現在の内容で更新すること。この操作は参照の基準値の更新であり、変更後のテストコードがScenarioを検証しているかは確かめない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[[/SECTION]]
+
+[[/SECTION]]

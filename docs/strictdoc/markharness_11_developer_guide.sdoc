@@ -1,0 +1,70 @@
+[DOCUMENT]
+MID: e3f2505595d249a48c08584e1c1010de
+TITLE: Developer Guide
+UID: MH-DG
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: MH-DG-
+OPTIONS:
+  ENABLE_MID: True
+  VIEW_STYLE: Narrative
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+
+[TEXT]
+MID: 3713d1ea4c1b4f5fb86dbc12b6d409c1
+STATEMENT: >>>
+本書は、このリポジトリで開発する人が守る約束を定める。ツールが満たす要求ではないため、要件定義書(L1〜L3)には書かない。ツールの使い方は、User Guide に書く。
+<<<
+
+[[SECTION]]
+MID: 558f19bbd9254b659d6cbda6fe0ad93e
+TITLE: 誤字修正の集約
+
+[TEXT]
+MID: 557180ebc2d84da2850f6bf9d93b3ec1
+STATEMENT: >>>
+要求本文と機能仕様の誤字修正は、再確認をまとめるために1つのPRに集めること。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 518dfec609404fa990826da6bc9b6cb5
+TITLE: 要求の出典
+
+[TEXT]
+MID: 8595314175904f30bac8930941530637
+STATEMENT: >>>
+要求の ``origin`` はIssue等の一次資料に限ること。
+
+理由: 同じAIが同じ誤解からテストコードとテスト知識の両方を作る共通原因の誤りを緩和する。
+<<<
+
+[[/SECTION]]

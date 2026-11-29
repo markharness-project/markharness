@@ -1,0 +1,277 @@
+[DOCUMENT]
+MID: 07bdc2071ed2405a8118395002a3e5d6
+TITLE: Design Document
+UID: MH-DD
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: MH-DD-
+OPTIONS:
+  ENABLE_MID: True
+  VIEW_STYLE: Narrative
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: LEVEL
+    TYPE: String
+    REQUIRED: False
+  - TITLE: PREFIX
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+- TAG: DESIGN
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+  - TYPE: File
+
+[TEXT]
+MID: c459921a886d4a798be8e78e28c1c999
+STATEMENT: >>>
+本書は、markharness の構成と仕組み(どう動くか)を説明する。何を満たすかは要件定義書([LINK: MH-L1]、[LINK: MH-L2]、[LINK: MH-L3])で定める。個々の取り決めは L3 要求に書き、本書では繰り返さない。
+<<<
+
+[[SECTION]]
+MID: c52e8406961b4ccfb65cbd6c4a72f806
+TITLE: 概要
+
+[TEXT]
+MID: 46762f2bfb084555b13055e9ff942b8f
+STATEMENT: >>>
+markharness は、CLI だけで動くツールである。要求・機能・テスト知識・検証手段の対応を、Git で管理するYAMLファイルとして持つ。確認状態はファイルに保存した確認記録と現在の内容の比較で決まり、常駐するサービスやデータベースを持たない。
+<<<
+
+[TEXT]
+MID: 6e89e8a8e3404908a0775b61eaeac13c
+STATEMENT: >>>
+入力は、利用者が書くYAMLと、外部の要求管理ツール(StrictDoc)の要求ファイルである。出力は、生成物(TestCase)と、状態の一覧(``status``)である。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 4f5014790dbf4dc489f458b69f71d5a9
+TITLE: 構成要素
+
+[TEXT]
+MID: 8b315b036b464ef7bc57ac79b08ea555
+STATEMENT: >>>
+- **Git:** すべてのファイルの保管先。確認の履歴、差分レビュー、承認(CODEOWNERS)も Git の仕組みで行う。
+- **YAML:** 永続エンティティ(Requirement、Feature、Scenario、Binding)の形式。
+- **StrictDoc:** 要求の正本として参照できる外部ツール。要求は ``.sdoc`` のMID(識別子)で指す。
+- **CI:** ``build --check`` と ``status --fail-on`` を実行し、確認漏れを止める。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: cf9cba8b69594e42b7d11af2cf9cfe1e
+TITLE: 全体の構成
+
+[TEXT]
+MID: 9351b43cb88d4408b547239c20757868
+STATEMENT: >>>
+.. code-block:: text
+
+   [利用者・AI]
+       |  apply / bind / review
+       v
+   [永続エンティティ: Requirement ← Feature ← Scenario、Binding]  (YAML、Git管理)
+       |  build
+       v
+   [生成物: TestCase]  (コミットして差分レビューする)
+
+   [status]  永続エンティティ + 確認記録 + 検証先ファイル  →  判定状態 (読み取り専用)
+
+   [CI]  build --check、status --fail-on  →  PRを止める
+
+紐づけは「要求 ← 機能 ← 保証」の1本道である。Feature が満たす要求を指し、Scenario が所属する Feature を保証する。確認を持つのは Feature と Scenario で、それぞれ1つ上の段との対応を確認する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 42718b07b81b4e0b86942758cca99efc
+TITLE: コマンドの処理
+
+[TEXT]
+MID: af3b8c3abe5343ee9de9a60dad909211
+STATEMENT: >>>
+コマンドは6つで、ファイルへの書き込みは ``apply``、``review``、``bind``(と ``build`` の生成物、``init`` の初期化)に限る。状態の確認は、すべて ``status`` で行う。確認記録(``reviewed``)を書くのは ``review`` だけである。
+<<<
+
+[[SECTION]]
+MID: 4f0a0fcfa0484942834af4132d13dc4c
+TITLE: 書き込みコマンド
+
+[TEXT]
+MID: 74f4febcc3de4928842eac091025c902
+STATEMENT: >>>
+- **apply:** 入力ファイルの宣言を、UID で既存の要素と照合して反映する。表示IDや所属Featureが変わった場合は、旧ファイルを削除して新しいパスに書く。反映後に構造エラーがあれば、何も書かずに失敗する。
+- **review:** 現在の内容の fingerprint を、確認記録として書く。確認者は git の ``user.name`` を使う。
+- **bind:** 検証先テストを宣言し、検証先ファイルの fingerprint を記録する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: de95aba7afbb4af09552257684ff9b02
+TITLE: build と status
+
+[TEXT]
+MID: 444bbd214ff4490e9b7ce49d4030a28b
+STATEMENT: >>>
+- **build:** 共通手順を展開した TestCase を決定的に生成し、構造エラーを検査する。``--check`` は、書き込まずに既存の生成物との差分を検出する。
+- **status:** 要求ごとの機能、機能ごとの保証を一覧し、判定状態を出す。``--fail-on`` で、指定した状態があれば終了コード1を返す。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 9488d23157b94b95a4edd02ecd4e7af5
+TITLE: データの持ち方
+
+[TEXT]
+MID: 9ffadea38b874f479495e54a0f1a5e2c
+STATEMENT: >>>
+永続エンティティは、Requirement、Feature、Scenario、Binding の4種類のYAMLだけである。TestCase は生成物、確認状態は計算値で、どちらも手で編集しない。すべての参照は不変の UID で行い、人が読む表示IDは変更できる。そのため、rename や移動をしても、確認と紐づけは切れない。
+<<<
+
+[[SECTION]]
+MID: 45cfa498143e402c99ec201d764a565e
+TITLE: Scenario の配置
+
+[TEXT]
+MID: 9da2564997e44f5f8392a0420c72e53f
+STATEMENT: >>>
+Scenario の所属 Feature は、置かれたディレクトリで決まる。Scenario に所属 Feature のフィールドは持たせない。別の Feature へ移すと、保証する機能が変わるため、再確認が必要になる。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 22d407fde02346d9b2d666e952b54342
+TITLE: 共通手順
+
+[TEXT]
+MID: f02c137ecaec49aba65270a610a6ab4b
+STATEMENT: >>>
+Feature は名前付きの共通手順を持てる。共通手順は、同じ Feature の Scenario からだけ参照でき、入れ子にはできない。TestCase の生成時に展開する。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: b3f0a0aa116b457dbc1d0a809f189a4c
+TITLE: 確認状態の判定
+
+[TEXT]
+MID: 8365203a18ad478eadd1d2470f6f996a
+STATEMENT: >>>
+確認状態は、確認時の記録と現在の最終状態の比較(正味の差分)で決まる。コミット履歴や PR の途中経過は見ない。照合する対象は、Feature では機能仕様と満たす要求の集合、Scenario では ``case_revision`` と所属 Feature の UID に限る。
+<<<
+
+[[SECTION]]
+MID: fc403ea2fdb748138983d861797d2389
+TITLE: fingerprint
+
+[TEXT]
+MID: d21258689b1643078fbcfd03f4b7c35f
+STATEMENT: >>>
+要求本文と機能仕様は、YAML として解釈した後の文字列値から fingerprint を取る。正規化は改行コードだけで、空白は保持する。Binding の fingerprint は、検証先ファイル全体を、Git に格納された生バイト列から取る。作業ツリーの改行変換設定には左右されない。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 5e173bec823e4ee8b19b51089a91c840
+TITLE: 変更の伝わり方
+
+[TEXT]
+MID: 4e48eaa16ecb45b6b4dddbac73e08618
+STATEMENT: >>>
+要求が変わると、それを満たす Feature が ``suspect`` になる。人が機能仕様を直して ``review`` すると、配下の Scenario が ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenario には波及しない。変更の影響は、1段ずつ伝わる。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 980235ca2ca14ef08789ee13caabb1a3
+TITLE: 外部ツールとの連携
+
+[TEXT]
+MID: 2834260116104cfaae9b5cefaa3ed199
+STATEMENT: >>>
+要求の正本を StrictDoc に置く場合、Requirement は ``.sdoc`` のパスと MID で要求を指す。照合には、MID で特定した要求の STATEMENT を使う。MID が見つからなければ、``build`` がエラーにする。StrictDoc 側の要求同士の親子関係は取り込まない。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: b7d6281625ed4c138e03a8575f62e62f
+TITLE: 運用
+
+[TEXT]
+MID: 5ad116db5966490fb103e92eb5b2d62d
+STATEMENT: >>>
+開発者(AI を含む)が知識と実装を書き、レビュアーが ``review`` で確認を記録し、責任者が最後に PR を approve する。確認記録を含むファイル、要求ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にする。approve は最後の push の後に行い、その後の push で承認が失効する設定にする。CI は ``build --check`` と ``status --fail-on`` を実行する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 00c5e4237bda4acf818851e3f5c9bb22
+TITLE: 設計判断
+
+[TEXT]
+MID: 151a380111d14f8c9afdc94b6c7c7839
+STATEMENT: >>>
+設計判断の理由は ADR に残す。
+
+- ADR 0001: 要件定義書に受け入れ基準と範囲外を書かない
+- ADR 0002: 要件定義書を一次資料とし、設計は L3 と本書で持つ
+
+考え方の由来は次のとおりである。確認状態をファイルに残し、リンク単位で変更を検知する方式は Doorstop から、不変 UID と表示 ID の分離、TestCase の決定的生成は markharness から、要求の MID による参照は StrictDoc から採った。
+<<<
+
+[[/SECTION]]
