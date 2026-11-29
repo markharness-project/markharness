@@ -62,16 +62,56 @@ TITLE: 基本の流れ
 [TEXT]
 MID: b45f2bf9535a405fb52d7770792f32e5
 STATEMENT: >>>
-基本の流れは次のとおりである。
+基本的には、AI が要求・機能・Scenario などの知識を記載することを想定している。人は、レビュアーと責任者として、その内容を確認する。基本の流れを、時間の順に示す。役割は [LINK: MH-UG-ROLES] で定義する。簡略化する場合は、開発者がレビュアーを兼ねる。markharness の線へ向かう矢印はコマンド、Git・PR の線へ向かう矢印は Git と PR の操作である。Requirement・Feature・Scenario・TestCase・Binding と確認の記録は、コマンドが書き込む。
 
-1. 開発者が Issue から要求を ``apply`` する(``status: proposed``)。確定できない点は ``unknowns`` に書く。
-2. 開発者が、その要求を満たす機能(``satisfies``、``description``)と、機能を保証する Scenario を ``apply`` する。AI が書いたものは ``authored_by: ai`` とする。
-3. 開発者が実装とテストコードを変更し、``build`` と ``bind`` を実行して push する。
-4. CI が ``build --check`` と ``status --fail-on`` を実行する。
-5. レビュアーが、責任者の判断に基づき、要求を ``accepted`` にする。
-6. レビュアーが、機能仕様が要求を満たすかを確かめて Feature を ``review`` し、生成された TestCase が機能仕様を保証するかを確かめて Scenario を ``review`` する。確認をコミットして push する。
-7. CI の ``status`` が通ったら、責任者が差分を見て PR を approve する。この後は誰も push しない。
-8. マージする。
+.. raw:: html
+
+   <pre class="mermaid">
+   %%{init: {"sequence": {"wrap": true, "width": 150, "actorMargin": 30, "messageFontSize": 15, "noteFontSize": 15, "actorFontSize": 16}}}%%
+   sequenceDiagram
+     participant D as 開発者
+     participant M as markharness
+     participant CI as CI
+     participant R as レビュアー
+     participant G as Git・PR
+     participant O as 責任者
+
+     D->>M: apply(要求。proposed)
+     D->>M: apply(機能と Scenario。status では unreviewed と判定される)
+     loop 修正が出なくなるまで
+       D->>D: 実装とテストを変更
+       D->>M: build と bind(TestCase を生成し、Binding を宣言)
+       D->>G: push
+       CI->>M: build --check と status --fail-on
+       alt 失敗
+         CI-->>D: 修正を求める
+       else 通過
+         rect rgb(255, 243, 205)
+           O-->>R: 要求を accepted にする判断を伝える
+           R->>M: apply(要求を accepted にする)
+           R->>M: review(Feature。機能仕様が要求を満たすか)
+           R->>M: review(Scenario。TestCase が機能仕様を保証するか)
+         end
+         R->>G: push(確認の記録)
+         CI->>M: status
+         alt 差分に問題がある
+           O-->>D: 修正を求める(approve の前後を問わない)
+         else 問題がない
+           rect rgb(255, 243, 205)
+             O->>G: 差分と status を見て、PR を approve
+           end
+         end
+       end
+     end
+     G->>G: マージ
+   </pre>
+
+黄色の帯は、人が判断する場面である。補足は次のとおりである。
+
+- 確定できない点は、要求の ``unknowns`` に書く。
+- AI が書いた機能と Scenario は、``authored_by: ai`` とする。
+- accepted の要求、確認記録、Binding は、``apply``、``review``、``bind`` を実行した時点でファイルに記録される。マージは、それらをマージ先のブランチに取り込む。
+- approve の後は、誰も push しない。修正が出たら、修正と ``review`` を push してから、approve し直す。
 <<<
 
 [[/SECTION]]
@@ -282,6 +322,7 @@ STATEMENT: >>>
 
 [[SECTION]]
 MID: 702e29763ea845b7bd7b3ef2dad9d27a
+UID: MH-UG-ROLES
 TITLE: 役割
 
 [TEXT]
