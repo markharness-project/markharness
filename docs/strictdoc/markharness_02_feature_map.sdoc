@@ -1,0 +1,314 @@
+[DOCUMENT]
+MID: dd1876c3eaf84cf9a6837b7ffa4e5df3
+TITLE: markharness Feature Map
+UID: MH-FEATURE-MAP
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: MH-FEAT-
+OPTIONS:
+  ENABLE_MID: True
+  VIEW_STYLE: Narrative
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+- TAG: FEATURE
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATUS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: DOCUMENTATION
+    TYPE: String
+    REQUIRED: False
+  - TITLE: COMMENT
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+
+[TEXT]
+MID: 075fd66ccdf948c48a8ab53b20dd29e2
+STATEMENT: >>>
+markharness の機能を、利用者の視点で概観する。
+<<<
+
+[[SECTION]]
+MID: 69e1a7c94066401cb3bac51c15e88ae0
+TITLE: 人間可読テスト知識と機能仕様の記述
+
+[[SECTION]]
+MID: 70899a9aa31d4ff4bcd6c2678ddd047d
+TITLE: 定義
+
+[FEATURE]
+MID: 2c19d800d6cf46629475486ac51061c3
+UID: MH-FEAT-01
+TITLE: 人間可読テスト知識と機能仕様の記述
+STATEMENT: >>>
+手順・期待結果・共通手順を持つScenarioと、機能仕様(description)を宣言的に記述する。
+
+コマンド: ``apply``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 253f9ca752c544b5acefe4eddfbc5942
+TITLE: 不変UIDと表示IDの分離
+
+[[SECTION]]
+MID: ab3f4e4e37c640f19b3b050c8afecb0b
+TITLE: 定義
+
+[FEATURE]
+MID: 515348e37a354ca2b03a9d4b4a44f980
+UID: MH-FEAT-02
+TITLE: 不変UIDと表示IDの分離
+STATEMENT: >>>
+rename・移動しても確認と紐づけが切れない。UID照合でファイルを移動する。
+
+コマンド: ``apply``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 4ee63571fa9b4826af0af23b0f3bb398
+TITLE: TestCaseの決定的生成と差分検証
+
+[[SECTION]]
+MID: 15a2aa282ce94bdd9a014f53f7a2c7a0
+TITLE: 定義
+
+[FEATURE]
+MID: 22f6788a99d742fa9815739f6fd0e5f1
+UID: MH-FEAT-03
+TITLE: TestCaseの決定的生成と差分検証
+STATEMENT: >>>
+共通手順を展開したTestCaseを生成し、構造エラーを検査する。build --check で生成物との差分をCIで検出する。
+
+コマンド: ``build``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: d6b6bdb5483843169f0d868c3a515393
+TITLE: 要求 → 機能 → 保証の一覧
+
+[[SECTION]]
+MID: 06b6a03fbdad42fab671a69f6d132d21
+TITLE: 定義
+
+[FEATURE]
+MID: d22518fe61c74c258e56e643d19d647f
+UID: MH-FEAT-04
+TITLE: 要求 → 機能 → 保証の一覧
+STATEMENT: >>>
+要求ごとの機能、機能ごとの保証(Scenario・検証手段・確認状態)を一覧し、判定状態を出す。
+
+コマンド: ``status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 4f26a5bf39d54764bd0677ba889d8888
+TITLE: 機能と要求の対応の確認
+
+[[SECTION]]
+MID: dc3ff3c3a8c14b959461eca290fb83de
+TITLE: 定義
+
+[FEATURE]
+MID: 56e99d807c4045968385f1044b36432b
+UID: MH-FEAT-05
+TITLE: 機能と要求の対応の確認
+STATEMENT: >>>
+Featureのunreviewed・suspectを検知する。確認はファイルに残り、リリースをまたいでも消えない。
+
+コマンド: ``review, status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 6dbc09037e674b02a362752de64e1c47
+TITLE: 保証と機能の対応の確認
+
+[[SECTION]]
+MID: c8ffbd7e08c84986ae71fa75c891ba14
+TITLE: 定義
+
+[FEATURE]
+MID: c07d57fad6f544c5b70ae1cf216dd178
+UID: MH-FEAT-06
+TITLE: 保証と機能の対応の確認
+STATEMENT: >>>
+Scenarioのunreviewed・suspectを検知する。
+
+コマンド: ``review, status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 15bb95ecc3204108ade964ed6ace7d43
+TITLE: 削除・紐づけ解除・不明参照の検知
+
+[[SECTION]]
+MID: 5b393d53c7d94db483398e969b32d24f
+TITLE: 定義
+
+[FEATURE]
+MID: 6f0a51d8c96144ba9fa02dadb58625f7
+UID: MH-FEAT-07
+TITLE: 削除・紐づけ解除・不明参照の検知
+STATEMENT: >>>
+unreviewed・danglingを検知する。要求と関連Featureをすべて消す削除はPR差分とCODEOWNERSで確認する。
+
+コマンド: ``status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 42ee0a1c64954eecb606a793db13d77b
+TITLE: 要求の状態・出典・不明点の管理と未充足検知
+
+[[SECTION]]
+MID: ee31d6042db54fcf8d7bfab83408bc9d
+TITLE: 定義
+
+[FEATURE]
+MID: 8c4c73fbc1d74dfa965e8a5cba2c2bf5
+UID: MH-FEAT-08
+TITLE: 要求の状態・出典・不明点の管理と未充足検知
+STATEMENT: >>>
+要求の状態・出典・不明点を管理し、満たす機能が無いacceptedをunsatisfiedとして検知する。
+
+コマンド: ``apply, status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 49832e40c17f481ca8c26bb8639787e4
+TITLE: 保証・検証手段の欠落の検知
+
+[[SECTION]]
+MID: f13f22375a584949abfa1ab610441dbb
+TITLE: 定義
+
+[FEATURE]
+MID: 030d5ca85c214c22a6653ef5084b1225
+UID: MH-FEAT-09
+TITLE: 保証・検証手段の欠落の検知
+STATEMENT: >>>
+保証または検証手段の宣言が欠けた機能をunguaranteedとして検知する。
+
+コマンド: ``status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: ffae6a9aa8ae4e7586a74693b7de800f
+TITLE: 検証先テストの存在・変更の検知
+
+[[SECTION]]
+MID: 9e992468651249858b76ee336c418190
+TITLE: 定義
+
+[FEATURE]
+MID: 77c770fa949643aab129c95adcf90236
+UID: MH-FEAT-10
+TITLE: 検証先テストの存在・変更の検知
+STATEMENT: >>>
+検証先テスト(複数可・言語非依存)の存在と内容変更をbinding_staleとして検知する。
+
+コマンド: ``bind, status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: dc5f62d8b96a41a59251ced142d932ef
+TITLE: AI作成の未確認要素の可視化
+
+[[SECTION]]
+MID: 2af473fc244f4826a1fc1eecd067e8ff
+TITLE: 定義
+
+[FEATURE]
+MID: b5897b74bbab4429905b3c721f7db705
+UID: MH-FEAT-11
+TITLE: AI作成の未確認要素の可視化
+STATEMENT: >>>
+authored_by: ai かつ unreviewed の機能仕様・Scenarioを可視化する。
+
+コマンド: ``status``
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]

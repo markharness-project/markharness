@@ -1,0 +1,358 @@
+[DOCUMENT]
+MID: ccd1b6125ef34cf1bedc427c642b5dfc
+TITLE: User Guide
+UID: MH-UG
+VERSION: Git commit: @GIT_VERSION, Git branch: @GIT_BRANCH
+DATE: @GIT_COMMIT_DATETIME
+PREFIX: MH-UG-
+OPTIONS:
+  ENABLE_MID: True
+  VIEW_STYLE: Narrative
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+    VIEW_STYLE: Narrative
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: MID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: False
+
+[TEXT]
+MID: a6f899509e284ee88c1e9352c52e104d
+STATEMENT: >>>
+本書は、markharness の使い方を説明する。ツールが満たす要求は要件定義書([LINK: MH-L1]、[LINK: MH-L2]、[LINK: MH-L3])に、仕組みは Design Document に、入力ファイルの書式は ``spec/Formatting.md`` に書く。
+<<<
+
+[[SECTION]]
+MID: 1835c3d2dfe847aebcda619c986daa63
+TITLE: 概要
+
+[TEXT]
+MID: 75159d659cc04c65a70060c67fec82c9
+STATEMENT: >>>
+markharness は、AI開発における要求・機能・テストの紐づけを、変更後も人の確認付きで維持するツールである。「要求 → 機能 → 保証」の各段について、人が確認した記録をファイルに残し、PRごとに確認漏れを機械的に検出する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: c0d4dec1d0d143ba8a86c1eee37fbf88
+TITLE: 基本の流れ
+
+[TEXT]
+MID: b45f2bf9535a405fb52d7770792f32e5
+STATEMENT: >>>
+基本の流れは次のとおりである。
+
+1. 開発者が Issue から要求を ``apply`` する(``status: proposed``)。確定できない点は ``unknowns`` に書く。
+2. 開発者が、その要求を満たす機能(``satisfies``、``description``)と、機能を保証する Scenario を ``apply`` する。AI が書いたものは ``authored_by: ai`` とする。
+3. 開発者が実装とテストコードを変更し、``build`` と ``bind`` を実行して push する。
+4. CI が ``build --check`` と ``status --fail-on`` を実行する。
+5. レビュアーが、責任者の判断に基づき、要求を ``accepted`` にする。
+6. レビュアーが、機能仕様が要求を満たすかを確かめて Feature を ``review`` し、生成された TestCase が機能仕様を保証するかを確かめて Scenario を ``review`` する。確認をコミットして push する。
+7. CI の ``status`` が通ったら、責任者が差分を見て PR を approve する。この後は誰も push しない。
+8. マージする。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: e700933456dd43379f5fa57f04aa5bd1
+TITLE: コマンド
+
+[TEXT]
+MID: de2bfc9b678f4d2d8187aa66ab9ee817
+STATEMENT: >>>
+コマンドは6つである。ファイルへの書き込みは ``apply``、``review``、``bind`` と、``build`` の生成物、``init`` の初期化に限る。状態の確認は、すべて ``status`` で行う。確認記録を書くのは ``review`` だけである。
+<<<
+
+[[SECTION]]
+MID: 1618e6f349634ea1bf1fb9139d6f4fe4
+TITLE: init
+
+[TEXT]
+MID: f85b23ae4a50403c96fec115198f2efc
+STATEMENT: >>>
+ツールが使うディレクトリと設定ファイルを作る。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: a6841774b8bd4bf88f63f94196e815ba
+TITLE: apply <file>
+
+[TEXT]
+MID: 352510ebf31642a9ad9ea89bc3927e3f
+STATEMENT: >>>
+入力ファイルに書いた Requirement・Feature・Scenario の作成・更新・rename・移動・削除を反映する。``--check`` を付けると、検証だけを行い、書き込まない。削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけである。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 42d112c87962488b824f7f494ecde615
+TITLE: build
+
+[TEXT]
+MID: b1bbe8d0d57a488a8a45136cd88437e4
+STATEMENT: >>>
+TestCase を生成し、構造エラーを検査する。``--check`` を付けると、書き込まずに検査し、既存の生成物との差分があれば終了コード1を返す。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: b8079285619349bab5f288f33d43703b
+TITLE: status
+
+[TEXT]
+MID: a40d3f9fc5074fd1b36a9363944d1569
+STATEMENT: >>>
+要求ごとの機能と、機能ごとの保証を一覧し、判定状態を出す。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` で JSON で出力する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 48172f45afaf4397ac651c4cd8be156f
+TITLE: review <uid...>
+
+[TEXT]
+MID: d538685b9eaf464eb8dde0cdf6b1cc5f
+STATEMENT: >>>
+Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で、``unreviewed`` の要素をすべて確認する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: f6ada8daa3b540f5985307840f1f7b72
+TITLE: bind <case_uid>
+
+[TEXT]
+MID: 592ed80ea97745b0add0d48c722ec72e
+STATEMENT: >>>
+Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先テストを指定する。``--refresh`` で、既存の検証先の fingerprint を現在の内容で更新する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 4c7b8184349e4c33bfe4ff9f97b3e80d
+TITLE: 終了コード
+
+[TEXT]
+MID: b0424cc1c53945f49d1b8f03c48aee67
+STATEMENT: >>>
+- 0: 成功。``status`` では、指定した ``--fail-on`` の状態が無い。
+- 1: 検証エラー、または ``--fail-on`` の状態がある。
+- 2: 入力不正(存在しない UID など)。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: c8d35944f30a49ca8e25ea5759e361e4
+TITLE: 判定状態
+
+[TEXT]
+MID: 8fa4a9d99d2f4a708f4d1aa826dda27e
+STATEMENT: >>>
+``status`` は、次の判定状態を出す。確認状態は、確認時の記録と現在の内容の比較で決まる。
+<<<
+
+[[SECTION]]
+MID: aeac543a9c344699afdedc324a2dfafd
+TITLE: unreviewed
+
+[TEXT]
+MID: 7053e4b24c9e4e4b98567e6a03d4abf8
+STATEMENT: >>>
+確認していない、または確認後に変わった Feature・Scenario。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: a9e5759c46094ea79d6a6d917497f5c4
+TITLE: suspect
+
+[TEXT]
+MID: cf748a12bd3f40bbbfbe38748a06e435
+STATEMENT: >>>
+上の段が変わったため、見直しが必要な Feature・Scenario。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 8adef93bbcb04a7da6e4ff890631f32e
+TITLE: dangling
+
+[TEXT]
+MID: 71f488c2cc91418196854172cec37401
+STATEMENT: >>>
+Feature の ``satisfies`` の参照先が、存在しない、または ``rejected`` の要求。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 14dab79599b44d739281759bb967bf50
+TITLE: unsatisfied
+
+[TEXT]
+MID: 89b2632b88cf4c26b73b3dd27de139ae
+STATEMENT: >>>
+``accepted`` なのに、それを満たす Feature が無い要求。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: b5e260c435f3459e8c5e559b1c7e0bd8
+TITLE: unguaranteed
+
+[TEXT]
+MID: c8ee89bd1e404cc3921dd40915469ffa
+STATEMENT: >>>
+保証する Scenario が無い、または検証手段が未宣言の Scenario を持つ Feature。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 7317bf94c80a48ac91cac354bb010be1
+TITLE: binding_stale
+
+[TEXT]
+MID: 8098eac76a98462f8086400a4256cd62
+STATEMENT: >>>
+検証先のテストが、宣言したときから変わった、または見つからない Binding。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 7fab30a3c5304024b944213d308c6a82
+TITLE: accepted_with_unknowns(参考)
+
+[TEXT]
+MID: e732587401dd4d4b9354eacfc410e99b
+STATEMENT: >>>
+``accepted`` なのに ``unknowns`` が残っている要求。``--fail-on`` には指定できない。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 51747b2490d44e7ca7c33fd2103de54f
+TITLE: 運用
+
+[TEXT]
+MID: 4da2ba461e3a4c7d98edc763a48fd796
+STATEMENT: >>>
+チームでの運用の推奨を示す。ここに書く内容は、ツールでは強制しない。
+<<<
+
+[[SECTION]]
+MID: 702e29763ea845b7bd7b3ef2dad9d27a
+TITLE: 役割
+
+[TEXT]
+MID: b4dfebdcb26644dea7ff4ff2985a6f85
+STATEMENT: >>>
+運用では、次の3つの役割を置く。
+
+- **開発者(AI エージェントを含む):** 要求・機能仕様・Scenario・実装・テストコードを書き、``apply``、``build``、``bind`` を実行して push する。
+- **レビュアー:** 機能仕様が要求を満たすか、Scenario が機能仕様を保証するかを確かめ、``review`` で確認を記録して push する。責任者の判断に基づき、要求を ``accepted`` にする。
+- **責任者:** 確認済みの差分と ``status`` の結果を見て、PR を approve する。push はしない。
+
+簡略化する場合は、開発者がレビュアーを兼ねる。このとき確認の記録は自己申告になり、責任者の最終 approve が唯一の第三者の確認となる。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: b9a01fe999dc48589f4ef687cc598281
+TITLE: 確認の判断者
+
+[TEXT]
+MID: 7841192091774c9692529db0a8241d73
+STATEMENT: >>>
+``review`` の判断は人が行う。コマンドの実行は AI に任せてもよいが、``reviewed.by`` には、判断した人を記録する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: e8e8ce7d3bd2411baf109c02d0a0030f
+TITLE: CODEOWNERS による承認
+
+[TEXT]
+MID: 899e4560596a4fb9ad4fda01d5ba642d
+STATEMENT: >>>
+``reviewed`` を含むファイル、要求ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にし、責任者の approve をマージ条件にする。
+
+``reviewed.by`` は自己申告であり、AI が自分で確認記録を書くことを、ツール単体では防げない。人の判断を経ない ``review`` は、責任者が approve する際に、``reviewed`` の差分として検出する。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: f55fe25e3c184f34a982ae4eb18a6f7d
+TITLE: 最後の push の後の approve
+
+[TEXT]
+MID: 55d675d871124459875b99beda12a56f
+STATEMENT: >>>
+対象ブランチでは、push で古い承認を失効させる設定にする。責任者の approve は最後の push の後に行う。approve の後に修正が出たら、修正と ``review`` を push してから、approve し直す。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 9024a931819b41ab93b47b53248343fa
+TITLE: CI での検査
+
+[TEXT]
+MID: 33294a47ed084b85a0607b2224ef9568
+STATEMENT: >>>
+CI で、次の2つを実行する。
+
+.. code-block:: text
+
+   build --check
+   status --fail-on unreviewed,suspect,dangling,unsatisfied,unguaranteed,binding_stale
+
+どの状態で CI を止めるかは、チームが決める。``--fail-on`` の既定は空である。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
