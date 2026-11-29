@@ -72,7 +72,3 @@ review-*.md
 **/output/
 # Python bytecode (strictdoc_config.py の読み込みで生成される)
 __pycache__/
-
-# 個々の開発者の AI エージェント設定(ローカルのみ。Git に登録しない)
-# AGENTS.md は共有するため、除外しない
-CLAUDE.md
