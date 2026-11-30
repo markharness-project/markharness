@@ -2,9 +2,9 @@
 # ステータスは proposed / accepted / rejected / deprecated / superseded by ADR-NNNN のいずれか
 status: proposed
 # 任意。決定日(YYYY-MM-DD)
-date: {YYYY-MM-DD}
+date: { YYYY-MM-DD }
 # 任意。決定に関わった人
-decision-makers: {名前の一覧}
+decision-makers: { 名前の一覧 }
 ---
 
 # {短いタイトル。問題と解決策を表す}
