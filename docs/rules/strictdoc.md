@@ -6,26 +6,26 @@
 
 内容に合う文書に書く。迷ったときは、次の表で決める。
 
-| 文書 | 文書の UID | 書くもの |
-| --- | --- | --- |
-| User Guide | `MH-UG` | ツールの使い方、推奨する運用 |
-| Feature Map | `MH-FEATURE-MAP` | 機能の概観(利用者の視点) |
-| Developer Guide | `MH-DG` | このリポジトリで開発する人の約束 |
-| L1 | `MH-L1` | 利用者の求め(`requirements.md` を参照) |
-| L2 | `MH-L2` | 利用者に見える振る舞いと制約(同上) |
-| L3 | `MH-L3` | 内部の取り決め(同上) |
-| Design Document | `MH-DD` | 構成と仕組みの説明 |
-| 書式仕様 | (`spec/Formatting.md`) | 入力ファイルの書式 |
+| 文書            | 文書の UID             | 書くもの                               |
+| --------------- | ---------------------- | -------------------------------------- |
+| User Guide      | `MH-UG`                | ツールの使い方、推奨する運用           |
+| Feature Map     | `MH-FEATURE-MAP`       | 機能の概観(利用者の視点)               |
+| Developer Guide | `MH-DG`                | このリポジトリで開発する人の約束       |
+| L1              | `MH-L1`                | 利用者の求め(`requirements.md` を参照) |
+| L2              | `MH-L2`                | 利用者に見える振る舞いと制約(同上)     |
+| L3              | `MH-L3`                | 内部の取り決め(同上)                   |
+| Design Document | `MH-DD`                | 構成と仕組みの説明                     |
+| 書式仕様        | (`spec/Formatting.md`) | 入力ファイルの書式                     |
 
 ファイルを探すときは、UID で検索する(例: `grep -r "UID: MH-DD" docs/strictdoc`)。
 
 StrictDoc の外に書くもの:
 
-| 書くもの | 書き先 |
-| --- | --- |
-| 判断の理由、不要になった理由 | `docs/adr/` |
-| 用語 | `CONTEXT.md` |
-| 受け入れ基準 | `tests/acceptance.md` |
+| 書くもの                     | 書き先                |
+| ---------------------------- | --------------------- |
+| 判断の理由、不要になった理由 | `docs/adr/`           |
+| 用語                         | `CONTEXT.md`          |
+| 受け入れ基準                 | `tests/acceptance.md` |
 
 ## 参照の書き方
 
