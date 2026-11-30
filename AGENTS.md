@@ -9,7 +9,6 @@ markharness は、AI 開発における要求・機能・テストの紐づけ�
 - `docs/adr/`: 判断の理由(ADR)。書式は MADR(Markdown Architectural Decision Records)。雛形は `docs/adr/template.md`
 - `tests/acceptance.md`: 受け入れテスト仕様(MVP のあいだだけの資料)
 - `CONTEXT.md`: 用語集
-- `docs/テスト知識トレーサビリティ ツール設計.md`: 参考資料(要件が固まった後に作り直す。要件定義書と食い違う場合は、要件定義書を正とする)
 
 ## ルール
 
