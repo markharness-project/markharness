@@ -74,7 +74,7 @@ STATUS: Draft
 TAGS: l3
 TITLE: UIDの形式
 STATEMENT: >>>
-UIDは、時刻順に並べられる一意な識別子(ULID)とすること。
+UIDは、時刻順に並べられる一意な識別子(ULID)とし、26文字の大文字(Crockford base32)で表記すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -100,7 +100,11 @@ STATUS: Draft
 TAGS: l3
 TITLE: case_revisionの算出
 STATEMENT: >>>
-``case_revision`` は、共通手順を展開した ``steps`` と ``results`` のハッシュとすること。 ``title`` と ``id`` は含めない。
+``case_revision`` は、共通手順を展開した ``steps`` と ``results`` だけから、次のとおり算出すること。 ``title`` と ``id`` は含めない。
+
+- ``{"steps":[...],"results":[...]}`` のJSONを作る。キーの順は固定、空白は入れず、文字列は正規化しない。
+- 文字列は、 ``"`` と ``\`` と制御文字だけをエスケープする。 ``\b`` ``\f`` ``\n`` ``\r`` ``\t`` は短縮形を使い、他の制御文字は ``\u00xx`` (小文字の16進数)とする。UTF-8で符号化し、ASCII以外の文字はエスケープしない。
+- そのバイト列のSHA-256を、小文字16進数64文字で表す。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -113,8 +117,71 @@ STATUS: Draft
 TAGS: l3
 TITLE: Bindingのfingerprintのアルゴリズム
 STATEMENT: >>>
-Bindingの ``fingerprint`` は、検証先ファイル全体の生バイト列のSHA-256とすること。
+Bindingの ``fingerprint`` は、検証先ファイル全体の内容を ``git add`` が格納する形にしたバイト列のSHA-256とし、小文字16進数64文字で表すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-DM-FP-002
+
+[REQUIREMENT]
+MID: 8fcc06c5bf164f358110092485565fa2
+UID: TKT-L3-005
+STATUS: Draft
+TAGS: l3
+TITLE: 要求本文と機能仕様のfingerprintのアルゴリズム
+STATEMENT: >>>
+要求の ``statement`` と機能の ``description`` の ``fingerprint`` は、CRLFをLFにした文字列のUTF-8のバイト列のSHA-256とし、小文字16進数64文字で表すこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-FP-001
+
+[REQUIREMENT]
+MID: b27d5b279f2a437381f3d20585606d43
+UID: TKT-L3-006
+STATUS: Draft
+TAGS: l3
+TITLE: 管理ディレクトリ
+STATEMENT: >>>
+ツールが使うファイルは、リポジトリ直下の ``.markharness/`` に置くこと。 ``init`` は、次を作成すること。
+
+- ``config.yml`` ( ``schema_version: 1`` を持つ)
+- ``requirements/`` 、 ``features/`` 、 ``bindings/`` 、 ``generated/``
+
+[LINK: MH-L2] と ``spec/Formatting.md`` に書いた ``requirements/`` などの相対パスは、 ``.markharness/`` からの相対とする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-CMD-INIT-001
+
+[REQUIREMENT]
+MID: a8fb799a49b44e67b0c6e3069974c645
+UID: TKT-L3-007
+STATUS: Draft
+TAGS: l3
+TITLE: 表示IDの書式
+STATEMENT: >>>
+表示ID( ``id`` )は、正規表現 ``^[a-z0-9]+(-[a-z0-9]+)*$`` に合うこと。
+<<<
+RATIONALE: >>>
+表示IDはファイル名になる。パス区切りや大文字小文字の違いによる衝突を避ける。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-CON-007
+
+[REQUIREMENT]
+MID: 1491fe9615724ad4bb8d26e777f737cf
+UID: TKT-L3-008
+STATUS: Draft
+TAGS: l3
+TITLE: --targetの区切り
+STATEMENT: >>>
+``--target <path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。
+<<<
+RATIONALE: >>>
+keywordには ``#[test]`` のように ``#`` を含むものがあり、パスには ``#`` を含めない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-CMD-BIND-001

@@ -8,7 +8,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | --- | --- | --- | --- |
 | AC-001 | 要求の本文を変更 | 満たすFeatureが `suspect` になり、Scenarioは変化しないこと。 |  |
 | AC-002 | 要求変更の後、機能仕様を変えずにFeatureをreview | 判定なしになること。 |  |
-| AC-003 | 要求変更の後、機能仕様を直してFeatureをreview | 配下のScenarioが `suspect` になること。 |  |
+| AC-003 | 要求変更の後、機能仕様を直す(Featureのreviewの前後を問わない) | 配下のScenarioが `suspect` になること。 |  |
 | AC-004 | 要求本文の連続空白を変更("A  B" → "A B") | 満たすFeatureが `suspect` になること。 | fingerprint |
 | AC-005 | 検証先ファイルの連続空白を変更("A  B" → "A B") | テストデータや期待値の文字列を含め、 `binding_stale` になること。 | fingerprint, binding |
 | AC-006 | 要求本文・機能仕様の改行コードだけ変更(CRLF ↔ LF) | 判定なしになること。 | fingerprint |
@@ -38,3 +38,13 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-030 | リリースのタグをまたぐ | 確認が残ること。 | review |
 | AC-032 | #1910の実差分を適用 | 変更前から `retry_failing_tests.feature` を既存キーワード `Fails-once` でBindingしておき、#1910 の実差分を適用すると、 `bind --refresh` まで `binding_stale` になること。 | binding |
 | AC-033 | 確認操作数の計測 | 性質の異なる実PR3件(機能追加・リファクタリング・要求削除)で、PRあたりの確認操作数を計測すること。負担が現実的でなければ設計を見直す。 |  |
+| AC-034 | FeatureまたはScenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review |
+| AC-035 | `remove` でScenarioを削除 | そのBindingも削除され、 `build` がTestCaseの生成物を削除し、 `build --check` が差分として検出すること。 | scenario, binding |
+| AC-036 | 対応するScenarioが無いBindingがある | `apply` と `build` が構造エラーで拒否し、 `status` が終了コード1を返すこと。 | binding, structure-error |
+| AC-037 | 表示IDが重複、または書式に反する | `apply` と `build` が構造エラーで拒否すること。 | structure-error |
+| AC-038 | 要求だけ変更して `review --all-suspect` | 満たすFeatureの `suspect` が消えること。 | review |
+| AC-039 | コミット前の検証先ファイルに `bind` し、そのままコミット | コミット後も `binding_stale` にならないこと。作業ツリーだけが `core.autocrlf` でCRLFになっても同じであること。 | fingerprint, binding |
+| AC-040 | 手編集で構造エラーを作り、 `status` を実行 | 構造エラーを報告し、終了コード1を返すこと。 | structure-error |
+| AC-041 | `apply` の入力に `reviewed` を書く | 構造エラーで拒否し、何も書き込まないこと。 | structure-error, review |
+| AC-042 | `mode: manual` に `targets` を持たせる | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error |
+| AC-043 | `--target` のキーワードに `#` を含む | 最初の `#` で、パスとキーワードに分けて宣言されること。 | binding |
