@@ -40,7 +40,8 @@ Thumbs.db
 # directories/files that are purely template/agent plumbing, never `docs/`,
 # `.github/workflows/`, `.github/ISSUE_TEMPLATE/`, or `.github/PULL_REQUEST_TEMPLATE.md`,
 # which are real project infrastructure.
-.claude/
+.claude/*
+!.claude/pstack-models.md
 .github/copilot-instructions.md
 .github/instructions/
 .github/prompts/
