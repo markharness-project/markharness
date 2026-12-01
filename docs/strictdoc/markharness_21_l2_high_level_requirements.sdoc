@@ -219,6 +219,7 @@ Featureの ``reviewed`` は「この機能はこれらの要求を満たす」�
 - ``by``: 確認者
 - ``description``: 確認時の機能仕様のfingerprint
 - ``requirements``: 確認時の ``satisfies`` 集合と、各要求の ``statement`` のfingerprintの対応
+- ``authored_by``: 確認時の ``authored_by``
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -285,6 +286,7 @@ Scenarioの ``reviewed`` は「このScenarioは所属する機能を保証す�
 - ``case_revision``: 確認時のTestCaseのcase_revision
 - ``feature_uid``: 確認時に保証していた機能のUID
 - ``feature_description``: 確認時のその機能の機能仕様のfingerprint
+- ``authored_by``: 確認時の ``authored_by``
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -303,7 +305,7 @@ STATUS: Draft
 TAGS: data-model, binding
 TITLE: Bindingファイル
 STATEMENT: >>>
-Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` 、 ``keyword`` 、 ``fingerprint`` を持ち、複数指定できること(単体テストとE2Eなど)。
+Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` 、 ``keyword`` 、 ``fingerprint`` を持ち、複数指定できること(単体テストとE2Eなど)。 ``path`` はリポジトリルートからの相対パスとし、区切りは ``/`` とすること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -332,7 +334,7 @@ STATUS: Draft
 TAGS: data-model, binding
 TITLE: modeとtargetsの関係
 STATEMENT: >>>
-``mode: manual`` は宣言だけで成立し ``targets`` を必要としないこと。 ``mode: automated`` は ``targets`` を1件以上必要とすること。
+``mode: manual`` は宣言だけで成立し、 ``targets`` を持たないこと。 ``mode: automated`` は ``targets`` を1件以上必要とすること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -418,7 +420,10 @@ STATUS: Draft
 TAGS: data-model, fingerprint, binding
 TITLE: Bindingのfingerprint
 STATEMENT: >>>
-Bindingの ``fingerprint`` は、検証先ファイル全体を正規化せず生バイト列のまま対象とすること。生バイト列はリポジトリに格納された内容(Gitのblob)から取り、作業ツリーの改行変換設定( ``core.autocrlf`` )に左右されないこと。
+Bindingの ``fingerprint`` は、検証先ファイル全体の内容を、 ``git add`` が格納する形(改行変換などのフィルタを適用した後)にして取ること。コミット前でもコミット後でも同じ規則で取り、作業ツリーの改行変換設定( ``core.autocrlf`` )だけが違っても変わらないこと。格納する形にした後は、正規化しないこと。
+<<<
+RATIONALE: >>>
+``bind`` はコミット前に実行するため、コミット済みのGitのblobだけには頼れない。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -489,7 +494,7 @@ MID: 15f5b3290834447cbe38601dd1963f9c
 STATEMENT: >>>
 判定状態は計算値であり、ファイルには保存しない。判定状態6種( ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` )と参考情報1種( ``accepted_with_unknowns`` )を持つ。
 
-要求が変わると、まずそれを満たすFeatureが ``suspect`` になる。人が機能仕様を直せば、配下のScenarioが ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenarioには波及しない。
+要求が変わると、まずそれを満たすFeatureが ``suspect`` になる。人が機能仕様を直せば、Featureの ``review`` を待たずに、配下のScenarioが ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenarioには波及しない。
 <<<
 
 [REQUIREMENT]
@@ -504,6 +509,7 @@ STATEMENT: >>>
 - ``reviewed`` が無い
 - ``description`` のfingerprintが確認時と違う
 - ``satisfies`` の要求UID集合が確認時と違う(紐づけの追加・解除を含む)
+- ``authored_by`` が確認時と違う
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -521,6 +527,7 @@ STATEMENT: >>>
 - ``reviewed`` が無い
 - ``case_revision`` が確認時と違う
 - 所属FeatureのUIDが確認時と違う
+- ``authored_by`` が確認時と違う
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -533,7 +540,7 @@ STATUS: Draft
 TAGS: status, feature
 TITLE: Featureのsuspect
 STATEMENT: >>>
-満たす要求の現在の ``statement`` のfingerprintが確認時と違うFeatureを ``suspect`` と判定すること。
+``reviewed`` があり、満たす要求の現在の ``statement`` のfingerprintが確認時と違うFeatureを ``suspect`` と判定すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -546,7 +553,7 @@ STATUS: Draft
 TAGS: status, scenario
 TITLE: Scenarioのsuspect
 STATEMENT: >>>
-所属Featureの現在の ``description`` のfingerprintが確認時と違うScenarioを ``suspect`` と判定すること。
+``reviewed`` があり、所属Featureの現在の ``description`` のfingerprintが確認時と違うScenarioを ``suspect`` と判定すること。
 <<<
 RATIONALE: >>>
 変更の影響を1段ずつ伝え、要求の変更が機能で止まる場合はScenarioの再確認を不要にする。
@@ -646,7 +653,17 @@ STATUS: Draft
 TAGS: status
 TITLE: 照合対象の限定
 STATEMENT: >>>
-再確認を求める照合対象は、Featureでは ``description`` と ``satisfies`` 、Scenarioでは ``case_revision`` と所属FeatureのUIDに限ること。 ``title`` 、表示ID、 ``status`` 、 ``origin`` 、 ``unknowns`` の変更では再確認を求めない。
+再確認を求める照合対象は、次に限ること。
+
+- Featureの ``unreviewed`` : ``description`` 、 ``satisfies`` 、 ``authored_by``
+- Scenarioの ``unreviewed`` : ``case_revision`` 、所属FeatureのUID、 ``authored_by``
+- Featureの ``suspect`` : 満たす要求の ``statement``
+- Scenarioの ``suspect`` : 所属Featureの ``description``
+
+``title`` 、表示ID、 ``status`` 、 ``origin`` 、 ``unknowns`` の変更では再確認を求めない。
+<<<
+RATIONALE: >>>
+``authored_by`` を照合しないと、AIが ``human`` に書き換えて、AI作成の未確認の可視化を逃れられる。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -711,11 +728,28 @@ STATEMENT: >>>
 - ``targets`` が空の ``mode: automated``
 - 未知のフィールド
 - UIDの重複
+- 表示IDの重複(同じ種類で、同じディレクトリの中)と、表示IDの書式違反([LINK: TKT-L3-007])
+- 対応するScenarioが無いBinding
+- ``targets`` を持つ ``mode: manual``
+- リポジトリの外を指す ``path``
 - スキーマ違反
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 8d210d92b63145e697dd86e1164d05e2
+UID: TKT-SE-002
+STATUS: Draft
+TAGS: structure-error
+TITLE: statusの構造エラー
+STATEMENT: >>>
+``status`` は、保存されたファイルに構造エラー([LINK: TKT-SE-001])がある場合、それを報告して終了コード1を返すこと。StrictDocのMIDが ``.sdoc`` に見つからない場合も同じとする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
 
 [[/SECTION]]
 
@@ -798,7 +832,7 @@ STATUS: Draft
 TAGS: command, apply
 TITLE: 宣言的な反映
 STATEMENT: >>>
-``apply <file>`` は、入力ファイルに宣言したRequirement・Feature・Scenarioの作成・更新・rename・移動・削除を反映すること。新規作成時にはUIDを発行すること。
+``apply <file>`` は、入力ファイルに宣言したRequirement・Feature・Scenarioの作成・更新・rename・移動・削除を反映すること。新規作成時にはUIDを発行し、結果に出力すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -824,7 +858,7 @@ STATUS: Draft
 TAGS: command, apply
 TITLE: 明示的な削除
 STATEMENT: >>>
-``apply`` が削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけとすること。
+``apply`` が削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけとすること。ただし、Scenarioを削除するときは、そのScenarioのBindingも削除すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -856,6 +890,35 @@ RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-007
 
+[REQUIREMENT]
+MID: 2f435f511bab4b978223899c3aafa72d
+UID: TKT-CMD-APPLY-006
+STATUS: Draft
+TAGS: command, apply
+TITLE: 入力ファイルの書式
+STATEMENT: >>>
+``apply`` の入力ファイルは、 ``spec/Formatting.md`` の書式に従うこと。入力に ``reviewed`` を書いた場合は、構造エラーとすること。
+<<<
+RATIONALE: >>>
+確認記録を書くのは ``review`` だけとする([LINK: TKT-CMD-002])。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 7c765d19c2bb45a88abacb60cde37e08
+UID: TKT-CMD-APPLY-007
+STATUS: Draft
+TAGS: command, apply
+TITLE: 更新の範囲
+STATEMENT: >>>
+``apply`` は、入力に書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -869,7 +932,7 @@ STATUS: Draft
 TAGS: command, build
 TITLE: 生成と検査
 STATEMENT: >>>
-``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。
+``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -949,7 +1012,7 @@ STATUS: Draft
 TAGS: command, review, feature
 TITLE: Featureのreview
 STATEMENT: >>>
-``review <uid>`` はFeatureに対して、現在の ``description`` のfingerprint、 ``satisfies`` 集合、各要求の ``statement`` のfingerprintを ``reviewed`` に書くこと。
+``review <uid>`` はFeatureに対して、現在の ``description`` のfingerprint、 ``satisfies`` 集合、各要求の ``statement`` のfingerprint、 ``authored_by`` を ``reviewed`` に書くこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -962,7 +1025,7 @@ STATUS: Draft
 TAGS: command, review, scenario
 TITLE: Scenarioのreview
 STATEMENT: >>>
-``review <uid>`` はScenarioに対して、現在の ``case_revision`` 、所属FeatureのUID、その ``description`` のfingerprintを ``reviewed`` に書くこと。
+``review <uid>`` はScenarioに対して、現在の ``case_revision`` 、所属FeatureのUID、その ``description`` のfingerprint、 ``authored_by`` を ``reviewed`` に書くこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -988,7 +1051,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 複数指定と一括確認
 STATEMENT: >>>
-``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素をすべて確認できること。
+``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1007,7 +1070,7 @@ STATUS: Draft
 TAGS: command, bind, binding
 TITLE: 検証手段の宣言
 STATEMENT: >>>
-``bind <case_uid>`` は、 ``--mode`` で検証手段を、 ``--target <path>#<keyword>`` で検証先テストを宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: automated`` で ``targets`` が空ならエラーにすること。
+``bind <case_uid>`` は、 ``--mode`` で検証手段を、 ``--target <path>#<keyword>`` で検証先テストを宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: automated`` で ``targets`` が空ならエラーにすること。 ``mode: manual`` に ``--target`` を指定した場合もエラーにすること。 ``<path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。
 <<<
 RELATIONS:
 - TYPE: Parent

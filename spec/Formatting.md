@@ -1,8 +1,10 @@
 # 書式設定仕様
 
-markharness が扱う入力ファイルの書式を定める。保存するのは、Requirement、Feature、Scenario、Binding の4種類の YAML ファイルだけである。TestCase は生成物、確認状態は計算値であり、手で編集しない。
+markharness が扱う入力ファイルの書式を定める。保存するのは、Requirement、Feature、Scenario、Binding の4種類の YAML ファイルだけである。TestCase は生成物、確認状態は計算値であり、手で編集しない。`apply` の入力ファイルは、これらを一括で宣言する一時的なファイルで、保存はしない。
 
-すべての参照は不変の UID で行う。表示ID(`id`)は人が読むための識別子で、変更できる。未知のフィールドは構造エラーとして拒否する。
+すべての参照は不変の UID で行う。表示ID(`id`)は人が読むための識別子で、変更できる。表示IDは、`^[a-z0-9]+(-[a-z0-9]+)*$` に合うものに限る。UID は、26文字の大文字の ULID である。未知のフィールドは構造エラーとして拒否する。
+
+保存する 4 種類のファイルと TestCase は、リポジトリ直下の `.markharness/` に置く。以下のパス(`requirements/` など)は、`.markharness/` からの相対パスである。ただし、Binding の `targets` の `path` は、リポジトリルートからの相対パスである。
 
 ## Requirement — `requirements/<id>.yml`
 
@@ -29,7 +31,7 @@ status: accepted            # status・origin・unknowns はこのファイル�
 ```
 
 - 照合には、MID で特定した要求の STATEMENT の文字列値を使う。
-- MID が `.sdoc` に見つからなければ、`build` がエラーにする。
+- MID が `.sdoc` に見つからなければ、`build` と `status` がエラーにする。
 - StrictDoc 側の要求同士の親子関係は取り込まない。
 
 ## Feature — `features/<id>/feature.yml`
@@ -50,6 +52,7 @@ reviewed:                   # review だけが書く
   description: 5d1a...      # 確認時の機能仕様の fingerprint
   requirements:             # 確認時の satisfies 集合と、各要求の statement の fingerprint
     01J8...: 9f2c...
+  authored_by: human        # 確認時の authored_by
 ```
 
 `satisfies` が空の Feature は、構造エラーとして拒否する。
@@ -71,6 +74,7 @@ reviewed:                   # review だけが書く
   case_revision: 3a1e...
   feature_uid: 01J8...      # 確認時に保証していた機能
   feature_description: 5d1a...   # 確認時のその機能の機能仕様の fingerprint
+  authored_by: ai           # 確認時の authored_by
 ```
 
 - 所属する Feature は、置かれたディレクトリで決まる。`feature` フィールドは持たない。
@@ -83,12 +87,68 @@ reviewed:                   # review だけが書く
 case_uid: 01J8...
 mode: automated             # automated | manual
 targets:                    # 複数可(単体テストと E2E など)
-  - path: features/docs/cli/retry_failing_tests.feature
+  - path: features/docs/cli/retry_failing_tests.feature   # リポジトリルートからの相対。区切りは /
     keyword: "Report which attempts are retried"   # ファイル内に存在すること
     fingerprint: 7b0e...    # ファイル全体から取る
 ```
 
-- `mode: manual` は宣言だけで成立し、`targets` は不要である。
+- `mode: manual` は宣言だけで成立し、`targets` を持たない。持っていれば構造エラーとして拒否する。
 - `mode: automated` は `targets` を1件以上必要とする。空なら構造エラーとして拒否する。
+- `path` がリポジトリの外を指していれば、構造エラーとして拒否する。
 - `keyword` は文字列の存在確認だけに使う。テストの言語には依存しない。
 - Binding は検証手段の宣言であり、実行実績や人の確認状態を表さない。
+- 対応する Scenario が無い Binding は、構造エラーとして拒否する。
+
+## TestCase — `generated/<case_uid>.yml`
+
+`build` が生成する。手で編集しない。
+
+```yaml
+case_uid: 01J8...           # Scenario の uid と同一
+case_revision: 3a1e...      # steps と results だけから算出(id と title は含めない)
+feature_uid: 01J8...        # 所属 Feature の UID
+id: will-be-retried-matches
+title: willBeRetried が実際の再試行と一致する
+steps:                      # 共通手順を展開済み
+  - 常に失敗するシナリオを3つ用意する
+  - cucumber --retry 1 --retry-total 2 --format message を実行する
+results:
+  - 各シナリオ最後の試行の TestCaseFinished は willBeRetried=false
+```
+
+- 対応する Scenario が無い TestCase は、`build` が削除する。
+
+## apply の入力ファイル
+
+`apply <file>` に渡す。Requirement、Feature、Scenario の作成・更新・移動・削除を、一括で宣言する。Binding は書けない(`bind` で宣言する)。
+
+```yaml
+requirements:
+  - id: retry-total-limit            # uid が無ければ新規作成
+    status: accepted
+    origin: https://github.com/.../issues/1905
+    statement: |
+      --retry-total に達したら、以降の失敗シナリオは再試行しない。
+features:
+  - uid: 01J8...                     # uid があれば既存の Feature を更新
+    description: |
+      失敗したシナリオを --retry 回まで再実行し、--retry-total に達したら打ち切る。
+    satisfies: [retry-total-limit]   # 要求のUID、または表示ID
+    scenarios:                       # この Feature に所属する Scenario
+      - id: will-be-retried-matches
+        title: willBeRetried が実際の再試行と一致する
+        authored_by: ai
+        steps:
+          - cucumber --retry 1 --retry-total 2 --format message を実行する
+        results:
+          - 各シナリオ最後の試行の TestCaseFinished は willBeRetried=false
+remove: [01J8...]                    # 削除する要素の UID
+```
+
+- `uid` が無い要素は新規作成とする。保存形式の必須フィールドをすべて書く。UID は `apply` が発行し、結果に出力する。
+- `uid` がある要素は、UID で既存の要素と照合し、書いたフィールドだけを更新する。書かなかったフィールドは、既存の値を保つ。リストやマップのフィールドは、書いたもので全体を置き換える。
+- `id` を変えると rename、別の Feature の `scenarios` に書くと移動になる。どちらも、旧パスの削除と新パスへの書き出しになり、結果に旧パスを出力する。UID、Binding、`reviewed` は変わらない。
+- `satisfies` の要素は、要求の UID、または表示IDで書く。表示IDは、同じ入力ファイルで宣言した要求も指せる。保存するときは UID にする。
+- 入力に書かなかった要素は、変更しない。削除するのは `remove` に書いた要素だけである。Scenario を削除すると、その Binding も削除する。
+- `reviewed` は書けない。書いてあれば、構造エラーとして拒否する。
+- 未知のキーは、構造エラーとして拒否する。
