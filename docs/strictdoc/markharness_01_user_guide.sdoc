@@ -222,91 +222,43 @@ TITLE: 判定状態
 MID: 8fa4a9d99d2f4a708f4d1aa826dda27e
 STATEMENT: >>>
 ``status`` は、次の判定状態を出す。確認状態は、確認時の記録と現在の内容の比較で決まる。
+
+.. list-table::
+   :header-rows: 1
+
+   * - 状態
+     - 対象
+     - 当てはまるとき
+     - ``--fail-on``
+   * - ``unreviewed``
+     - Feature、Scenario
+     - Feature: ``reviewed`` が無い、または ``description`` か ``satisfies`` の要求が確認時と違う。Scenario: ``reviewed`` が無い、または ``case_revision`` か所属 Feature が確認時と違う
+     - 指定できる
+   * - ``suspect``
+     - Feature、Scenario
+     - Feature: 満たす要求の ``statement`` が確認時と違う。Scenario: 所属 Feature の ``description`` が確認時と違う
+     - 指定できる
+   * - ``dangling``
+     - Feature と要求の組
+     - ``satisfies`` の参照先が、存在しない、または ``rejected``
+     - 指定できる
+   * - ``unsatisfied``
+     - 要求
+     - ``accepted`` なのに、それを満たす Feature が無い
+     - 指定できる
+   * - ``unguaranteed``
+     - Feature
+     - 保証する Scenario が無い、または検証手段が未宣言の Scenario がある
+     - 指定できる
+   * - ``binding_stale``
+     - Binding
+     - 検証先のテストが、宣言したときから変わった、または見つからない
+     - 指定できる
+   * - ``accepted_with_unknowns`` (参考)
+     - 要求
+     - ``accepted`` なのに ``unknowns`` が残っている
+     - 指定できない
 <<<
-
-[[SECTION]]
-MID: aeac543a9c344699afdedc324a2dfafd
-TITLE: unreviewed
-
-[TEXT]
-MID: 7053e4b24c9e4e4b98567e6a03d4abf8
-STATEMENT: >>>
-確認していない、または確認後に変わった Feature・Scenario。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: a9e5759c46094ea79d6a6d917497f5c4
-TITLE: suspect
-
-[TEXT]
-MID: cf748a12bd3f40bbbfbe38748a06e435
-STATEMENT: >>>
-上の段が変わったため、見直しが必要な Feature・Scenario。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: 8adef93bbcb04a7da6e4ff890631f32e
-TITLE: dangling
-
-[TEXT]
-MID: 71f488c2cc91418196854172cec37401
-STATEMENT: >>>
-Feature の ``satisfies`` の参照先が、存在しない、または ``rejected`` の要求。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: 14dab79599b44d739281759bb967bf50
-TITLE: unsatisfied
-
-[TEXT]
-MID: 89b2632b88cf4c26b73b3dd27de139ae
-STATEMENT: >>>
-``accepted`` なのに、それを満たす Feature が無い要求。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: b5e260c435f3459e8c5e559b1c7e0bd8
-TITLE: unguaranteed
-
-[TEXT]
-MID: c8ee89bd1e404cc3921dd40915469ffa
-STATEMENT: >>>
-保証する Scenario が無い、または検証手段が未宣言の Scenario を持つ Feature。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: 7317bf94c80a48ac91cac354bb010be1
-TITLE: binding_stale
-
-[TEXT]
-MID: 8098eac76a98462f8086400a4256cd62
-STATEMENT: >>>
-検証先のテストが、宣言したときから変わった、または見つからない Binding。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
-MID: 7fab30a3c5304024b944213d308c6a82
-TITLE: accepted_with_unknowns(参考)
-
-[TEXT]
-MID: e732587401dd4d4b9354eacfc410e99b
-STATEMENT: >>>
-``accepted`` なのに ``unknowns`` が残っている要求。``--fail-on`` には指定できない。
-<<<
-
-[[/SECTION]]
 
 [[/SECTION]]
 
