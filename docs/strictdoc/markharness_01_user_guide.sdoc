@@ -83,9 +83,9 @@ STATEMENT: >>>
        D->>M: build と bind(TestCase を生成し、Binding を宣言)
        D->>G: push
        CI->>M: build --check と status --fail-on
-       alt 失敗
+       alt unreviewed・suspect 以外で失敗
          CI-->>D: 修正を求める
-       else 通過
+       else 失敗が unreviewed・suspect だけ、または通過
          rect rgb(255, 243, 205)
            O-->>R: 要求を accepted にする判断を伝える
            R->>M: apply(要求を accepted にする)
@@ -109,7 +109,8 @@ STATEMENT: >>>
 黄色の帯は、人が判断する場面である。補足は次のとおりである。
 
 - 確定できない点は、要求の ``unknowns`` に書く。
-- AI が書いた機能と Scenario は、``authored_by: ai`` とする。
+- AI が書いた機能と Scenario は、``authored_by: ai`` とする。``authored_by`` を書き換えると、再確認が必要になる。
+- 確認の記録を push する前の CI は、``unreviewed`` や ``suspect`` で止まる。これは確認待ちを示し、開発者の修正は要らない。確認の記録を push すると、CI は通る。
 - accepted の要求、確認記録、Binding は、``apply``、``review``、``bind`` を実行した時点でファイルに記録される。マージは、それらをマージ先のブランチに取り込む。
 - approve の後は、誰も push しない。修正が出たら、修正と ``review`` を push してから、approve し直す。
 <<<
@@ -169,7 +170,7 @@ TITLE: status
 [TEXT]
 MID: a40d3f9fc5074fd1b36a9363944d1569
 STATEMENT: >>>
-要求ごとの機能と、機能ごとの保証を一覧し、判定状態を出す。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` で JSON で出力する。
+要求ごとの機能と、機能ごとの保証を一覧し、判定状態を出す。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` で JSON で出力する。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。
 <<<
 
 [[/SECTION]]
@@ -181,7 +182,7 @@ TITLE: review <uid...>
 [TEXT]
 MID: d538685b9eaf464eb8dde0cdf6b1cc5f
 STATEMENT: >>>
-Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で、``unreviewed`` の要素をすべて確認する。
+Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で ``unreviewed`` の要素を、``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認する。
 <<<
 
 [[/SECTION]]
@@ -193,7 +194,7 @@ TITLE: bind <case_uid>
 [TEXT]
 MID: 592ed80ea97745b0add0d48c722ec72e
 STATEMENT: >>>
-Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先テストを指定する。``--refresh`` で、既存の検証先の fingerprint を現在の内容で更新する。
+Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先テストを指定する(最初の ``#`` で、パスとキーワードに分ける)。``--refresh`` で、既存の検証先の fingerprint を現在の内容で更新する。
 <<<
 
 [[/SECTION]]
@@ -232,7 +233,7 @@ STATEMENT: >>>
      - ``--fail-on``
    * - ``unreviewed``
      - Feature、Scenario
-     - Feature: ``reviewed`` が無い、または ``description`` か ``satisfies`` の要求が確認時と違う。Scenario: ``reviewed`` が無い、または ``case_revision`` か所属 Feature が確認時と違う
+     - Feature: ``reviewed`` が無い、または ``description``、``satisfies`` の要求、``authored_by`` のどれかが確認時と違う。Scenario: ``reviewed`` が無い、または ``case_revision``、所属 Feature、``authored_by`` のどれかが確認時と違う
      - 指定できる
    * - ``suspect``
      - Feature、Scenario

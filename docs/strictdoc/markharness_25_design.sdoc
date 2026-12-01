@@ -156,7 +156,7 @@ TITLE: build と status
 MID: 444bbd214ff4490e9b7ce49d4030a28b
 STATEMENT: >>>
 - **build:** 共通手順を展開した TestCase を決定的に生成し、構造エラーを検査する。``--check`` は、書き込まずに既存の生成物との差分を検出する。
-- **status:** 要求ごとの機能、機能ごとの保証を一覧し、判定状態を出す。``--fail-on`` で、指定した状態があれば終了コード1を返す。
+- **status:** 要求ごとの機能、機能ごとの保証を一覧し、判定状態を出す。``--fail-on`` で、指定した状態があれば終了コード1を返す。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。TestCase は読まず、Scenario から ``case_revision`` を計算し直す。
 <<<
 
 [[/SECTION]]
@@ -206,7 +206,7 @@ TITLE: 確認状態の判定
 [TEXT]
 MID: 8365203a18ad478eadd1d2470f6f996a
 STATEMENT: >>>
-確認状態は、確認時の記録と現在の最終状態の比較(正味の差分)で決まる。コミット履歴や PR の途中経過は見ない。照合する対象は、Feature では機能仕様と満たす要求の集合、Scenario では ``case_revision`` と所属 Feature の UID に限る。
+確認状態は、確認時の記録と現在の最終状態の比較(正味の差分)で決まる。コミット履歴や PR の途中経過は見ない。再確認を求める照合対象は、[LINK: TKT-ST-011] に定める。
 <<<
 
 [[SECTION]]
@@ -216,7 +216,7 @@ TITLE: fingerprint
 [TEXT]
 MID: d21258689b1643078fbcfd03f4b7c35f
 STATEMENT: >>>
-要求本文と機能仕様は、YAML として解釈した後の文字列値から fingerprint を取る。正規化は改行コードだけで、空白は保持する。Binding の fingerprint は、検証先ファイル全体を、Git に格納された生バイト列から取る。作業ツリーの改行変換設定には左右されない。
+要求本文と機能仕様は、YAML として解釈した後の文字列値から fingerprint を取る。正規化は改行コードだけで、空白は保持する。Binding の fingerprint は、検証先ファイル全体を、``git add`` が格納する形にしたバイト列から取る。コミット前の ``bind`` でも、コミット後の ``status`` でも同じ規則で取り、作業ツリーの改行変換設定には左右されない。
 <<<
 
 [[/SECTION]]
@@ -228,7 +228,7 @@ TITLE: 変更の伝わり方
 [TEXT]
 MID: 4e48eaa16ecb45b6b4dddbac73e08618
 STATEMENT: >>>
-要求が変わると、それを満たす Feature が ``suspect`` になる。人が機能仕様を直して ``review`` すると、配下の Scenario が ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenario には波及しない。変更の影響は、1段ずつ伝わる。
+要求が変わると、それを満たす Feature が ``suspect`` になる。人が機能仕様を直すと、Feature の ``review`` を待たずに、配下の Scenario が ``suspect`` になる。機能仕様を変えずに ``review`` すれば、Scenario には波及しない。要求の変更は、Feature で止まるか、機能仕様の修正を経て Scenario へ、1段ずつ伝わる。
 <<<
 
 [[/SECTION]]
@@ -260,6 +260,28 @@ STATEMENT: >>>
 [[/SECTION]]
 
 [[SECTION]]
+MID: 77156feaecf54fc49c3c9e1e8f31d574
+TITLE: 実装の構成
+
+[TEXT]
+MID: e61ee2b898a1479e9d9d7cecc83ee54b
+STATEMENT: >>>
+実装言語は Rust である。構成は、判断を行う純粋な核と、入出力を担う薄い外殻に分ける。核の関数は、ファイルも Git も触らない。コマンドは、書き込みの一覧(``Plan``)を返す。ファイルに書くのは、外殻の1か所だけである。
+
+- **model:** 永続エンティティの型。空であってはならない集合(``satisfies``、``mode: automated`` の ``targets``)は、空の値を作れない型にする。読み込みで型に合わなければ、構造エラーになる。
+- **fingerprint:** fingerprint と ``case_revision`` を算出する唯一の場所。算出方法は L3([LINK: TKT-L3-003]、[LINK: TKT-L3-004]、[LINK: TKT-L3-005])に従う。
+- **workspace:** ``.markharness/`` を読み、``Workspace`` にする。外部との境界は、ファイルシステムと Git の2つに閉じ込める。StrictDoc の ``.sdoc`` は、ファイルシステム経由で読む。
+- **validate、expand、judge:** ``Workspace`` を受け取る純粋関数。構造エラーの検査、共通手順の展開(TestCase の生成)、判定状態の計算を行う。
+- **plan:** ``apply``、``review``、``bind``、``build`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``validate`` し、構造エラーがなければ ``Plan`` を返す。``--check`` は ``Plan`` を書かないだけで、検証は同じである。
+- **exec:** ``Plan`` を書く唯一の場所。一時ファイルに書いてから置き換える。
+- **cli:** 引数の解釈と終了コードへの変換。構造エラーは終了コード1、入力不正は2にする。
+
+``reviewed`` を書く経路は ``review`` の ``Plan`` だけで、``apply`` の入力の型は ``reviewed`` を持てない。UID の発行は注入できる形にし、テストでは決まった列を使う。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: 00c5e4237bda4acf818851e3f5c9bb22
 TITLE: 設計判断
 
@@ -272,6 +294,9 @@ STATEMENT: >>>
 - ADR 0002: 要件定義書を一次資料とし、設計は L3 と本書で持つ(ADR 0004 で置き換え。一次資料の決定は引き継ぎ)
 - ADR 0003: 確認の粒度の割り切りと、残るリスク
 - ADR 0004: 旧設計書を廃止し、要件定義書と本書に一本化する
+- ADR 0005: 実装言語を Rust とし、書き込みを Plan に集約する
+- ADR 0006: ``authored_by`` を再確認の照合対象に含める
+- ADR 0007: Binding の fingerprint を ``git add`` が格納する形で取る
 
 考え方の由来は次のとおりである。確認状態をファイルに残し、リンク単位で変更を検知する方式は Doorstop から、不変 UID と表示 ID の分離、TestCase の決定的生成は markharness から、要求の MID による参照は StrictDoc から採った。
 <<<
