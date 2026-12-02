@@ -311,7 +311,7 @@ TITLE: CODEOWNERS による承認
 [TEXT]
 MID: 899e4560596a4fb9ad4fda01d5ba642d
 STATEMENT: >>>
-``reviewed`` を含むファイル、要求ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にし、責任者の approve をマージ条件にする。
+``reviewed`` を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にし、責任者の approve をマージ条件にする。
 
 ``reviewed.by`` は自己申告であり、AI が自分で確認記録を書くことを、ツール単体では防げない。人の判断を経ない ``review`` は、責任者が approve する際に、``reviewed`` の差分として検出する。
 <<<
