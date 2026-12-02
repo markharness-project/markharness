@@ -311,7 +311,7 @@ MID: 77c770fa949643aab129c95adcf90236
 UID: MH-FEAT-10
 TITLE: 検証先テストの存在・変更の検知
 STATEMENT: >>>
-検証先テスト(複数可・言語非依存)の存在と内容変更をbinding_staleとして検知する。keywordが見つからない場合も検知する。bind --refreshで基準値を更新できる。
+検証先テスト(複数可・言語非依存)の存在と内容変更をbinding_staleとして検知する。keywordが見つからない場合も検知する。bind --refreshで基準値を更新できる。手動(manual)の検証手段は、検証先テストを持たないので対象外とする。
 
 コマンド: ``bind, status``
 <<<
