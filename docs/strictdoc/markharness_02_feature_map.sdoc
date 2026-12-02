@@ -367,6 +367,8 @@ initでツールの利用を始め、apply --checkとbuild --checkで書き込�
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: TKT-L1-002
+- TYPE: Parent
   VALUE: TKT-L1-007
 
 [[/SECTION]]
