@@ -78,7 +78,7 @@ markharness は、要求・機能・テスト知識・検証手段の対応を�
 [TEXT]
 MID: 6e89e8a8e3404908a0775b61eaeac13c
 STATEMENT: >>>
-入力は、利用者が書くYAMLと、外部の要求管理ツール(StrictDoc)の要求ファイルである。出力は、生成物(TestCase)と、状態の一覧(``status``)である。
+入力は、利用者が書くYAMLである。要求の本文は、StrictDoc の要求ファイルを参照して持つこともできる。出力は、生成物(TestCase)と、状態の一覧(``status``)である。
 <<<
 
 [[/SECTION]]
