@@ -253,7 +253,7 @@ STATEMENT: >>>
      - 指定できる
    * - ``binding_stale``
      - Binding
-     - 検証先のテストが、宣言したときから変わった、または見つからない
+     - 検証先のテストが、宣言したときから変わった、または見つからない。``mode: manual`` の Binding は対象外
      - 指定できる
    * - ``accepted_with_unknowns`` (参考)
      - 要求
