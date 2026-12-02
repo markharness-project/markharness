@@ -608,7 +608,7 @@ STATUS: Draft
 TAGS: status, binding
 TITLE: binding_stale
 STATEMENT: >>>
-``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。
+``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。 ``mode: manual`` のBindingは ``targets`` を持たないので、判定しないこと。
 <<<
 RELATIONS:
 - TYPE: Parent
