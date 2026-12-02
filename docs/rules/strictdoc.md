@@ -24,7 +24,7 @@ StrictDoc の外に書くもの:
 | 書くもの                     | 書き先                |
 | ---------------------------- | --------------------- |
 | 判断の理由、不要になった理由 | `docs/adr/`           |
-| 用語                         | `CONTEXT.md`          |
+| 用語                         | `GLOSSARY.md`         |
 | 受け入れ基準                 | `tests/acceptance.md` |
 
 ## 参照の書き方
@@ -33,8 +33,8 @@ StrictDoc の外に書くもの:
 
 - StrictDoc の文書から、他の文書や要求を参照するときは、`[LINK: <UID>]` を使う。ファイル名・番号・パスを書かない。
 - 要求の本文中で、他の要求に触れるときも、`[LINK: <UID>]` を使う。
-- Markdown(ADR、旧設計書など)や、`AGENTS.md`、`docs/rules/` から StrictDoc の文書を指すときは、文書の UID かタイトルで書く。番号つきのファイル名は書かない。
-- パスを書いてよいのは、位置が安定したもの(`docs/strictdoc/`、`spec/Formatting.md`、`docs/adr/`、`docs/rules/`、`CONTEXT.md`)に限る。
+- Markdown(ADR など)や、`AGENTS.md`、`docs/rules/` から StrictDoc の文書を指すときは、文書の UID かタイトルで書く。番号つきのファイル名は書かない。
+- パスを書いてよいのは、位置が安定したもの(`docs/strictdoc/`、`spec/Formatting.md`、`docs/adr/`、`docs/rules/`、`GLOSSARY.md`)に限る。
 - 例や説明のための仮のパスは、実在の文書のパスにしない。
 
 ## 文書の命名と表記
@@ -47,7 +47,7 @@ StrictDoc の外に書くもの:
 ## 図
 
 - 図は Mermaid で書く。`.. raw:: html` の下に、字下げして `<pre class="mermaid">` を置く。字下げが無いと、RST が崩れる。
-- 図の用語は、`CONTEXT.md` に合わせる。
+- 図の用語は、`GLOSSARY.md` に合わせる。
 - 編集後は、`strictdoc export` に加えて、ブラウザで描画を確かめる。
 
 ## 要求の要約との整合
