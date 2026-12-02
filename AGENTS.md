@@ -6,15 +6,15 @@ markharness は、AI 開発における要求・機能・テストの紐づけ�
 
 - `docs/strictdoc/`: StrictDoc の文書(User Guide、Feature Map、Developer Guide、L1〜L3 の要件、Design Document)
 - `spec/Formatting.md`: 入力ファイルの書式仕様
-- `docs/adr/`: 判断の理由(ADR)。書式は MADR(Markdown Architectural Decision Records)。雛形は `docs/adr/template.md`
+- `docs/adr/`: 判断の理由(ADR)
 - `tests/acceptance.md`: 受け入れテスト仕様(MVP のあいだだけの資料)
-- `CONTEXT.md`: 用語集
+- `GLOSSARY.md`: 用語集
 
 ## ルール
 
 - StrictDoc の文書(`docs/strictdoc/`、`spec/`)を編集するときは、先に `docs/rules/strictdoc.md` を読み、従う。
 - 要件定義書(L1〜L3。UID は `MH-L1`〜`MH-L3`)を編集するときは、さらに `docs/rules/requirements.md` を読み、従う。
-- 用語は `CONTEXT.md` を使う。新しい用語を決めたら、そこに書く。
+- 用語は `GLOSSARY.md` を使う。新しい用語を決めたら、そこに書く。
 - 判断の理由は、`docs/adr/` に ADR として残す。ADR を追加・編集・削除するときは、先に `docs/rules/adr.md` を読み、従う。
 
 ## AGENTS.md の運用ルール
