@@ -44,6 +44,10 @@ StrictDoc の外に書くもの:
 - `markharness` は、文章でも小文字で書く。
 - 本家の書式に合わせる。文書の冒頭に `VERSION`、`DATE`、`PREFIX` を書き、`[GRAMMAR]` で要素を定義する。Feature Map と Design Document は `VIEW_STYLE: Narrative` とする。
 
+## Feature Map
+
+- 各 FEATURE は、`Parent` 関係で、対応する L1 の UID を指す。L1〜L3 を変えたときは、Feature Map の対応を確かめる。
+
 ## 図
 
 - 図は Mermaid で書く。`.. raw:: html` の下に、字下げして `<pre class="mermaid">` を置く。字下げが無いと、RST が崩れる。

@@ -88,6 +88,9 @@ STATEMENT: >>>
 
 コマンド: ``apply``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
 
 [[/SECTION]]
 
@@ -110,6 +113,9 @@ rename・移動しても確認と紐づけが切れない。UID照合でファ�
 
 コマンド: ``apply``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
 
 [[/SECTION]]
 
@@ -132,6 +138,9 @@ STATEMENT: >>>
 
 コマンド: ``build``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
 
 [[/SECTION]]
 
@@ -154,6 +163,11 @@ STATEMENT: >>>
 
 コマンド: ``status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+- TYPE: Parent
+  VALUE: TKT-L1-002
 
 [[/SECTION]]
 
@@ -176,6 +190,9 @@ Featureのunreviewed・suspectを検知する。確認はファイルに残り�
 
 コマンド: ``review, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
 
 [[/SECTION]]
 
@@ -198,6 +215,9 @@ Scenarioのunreviewed・suspectを検知する。
 
 コマンド: ``review, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
 
 [[/SECTION]]
 
@@ -216,10 +236,13 @@ MID: 6f0a51d8c96144ba9fa02dadb58625f7
 UID: MH-FEAT-07
 TITLE: 削除・紐づけ解除・不明参照の検知
 STATEMENT: >>>
-unreviewed・danglingを検知する。要求と関連Featureをすべて消す削除はPR差分とCODEOWNERSで確認する。
+unreviewed・danglingを検知する。要求と関連Featureをすべて消す削除はPR差分と責任者のapproveで確認する。削除は、applyの入力でremoveに書いた要素に限る。
 
-コマンド: ``status``
+コマンド: ``apply, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-004
 
 [[/SECTION]]
 
@@ -238,10 +261,13 @@ MID: 8c4c73fbc1d74dfa965e8a5cba2c2bf5
 UID: MH-FEAT-08
 TITLE: 要求の状態・出典・不明点の管理と未充足検知
 STATEMENT: >>>
-要求の状態・出典・不明点を管理し、満たす機能が無いacceptedをunsatisfiedとして検知する。
+要求の状態・出典・不明点を管理し、満たす機能が無いacceptedをunsatisfiedとして検知する。不明点が残るacceptedは、参考情報accepted_with_unknownsとして示す。
 
 コマンド: ``apply, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
 
 [[/SECTION]]
 
@@ -260,10 +286,13 @@ MID: 030d5ca85c214c22a6653ef5084b1225
 UID: MH-FEAT-09
 TITLE: 保証・検証手段の欠落の検知
 STATEMENT: >>>
-保証または検証手段の宣言が欠けた機能をunguaranteedとして検知する。
+保証または検証手段の宣言が欠けた機能をunguaranteedとして検知する。検証手段はbindで宣言する。
 
-コマンド: ``status``
+コマンド: ``bind, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
 
 [[/SECTION]]
 
@@ -282,10 +311,13 @@ MID: 77c770fa949643aab129c95adcf90236
 UID: MH-FEAT-10
 TITLE: 検証先テストの存在・変更の検知
 STATEMENT: >>>
-検証先テスト(複数可・言語非依存)の存在と内容変更をbinding_staleとして検知する。
+検証先テスト(複数可・言語非依存)の存在と内容変更をbinding_staleとして検知する。keywordが見つからない場合も検知する。bind --refreshで基準値を更新できる。
 
 コマンド: ``bind, status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
 
 [[/SECTION]]
 
@@ -308,6 +340,34 @@ authored_by: ai かつ unreviewed の機能仕様・Scenarioを可視化する�
 
 コマンド: ``status``
 <<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-006
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: a4c82513ecc649eb98aacb510c502065
+TITLE: 通常の開発フローでの運用
+
+[[SECTION]]
+MID: b618ca100cbf44a6beb45c14fcab9a50
+TITLE: 定義
+
+[FEATURE]
+MID: e89d1a1882ba43138edb352339600cf9
+UID: MH-FEAT-12
+TITLE: 通常の開発フローでの運用
+STATEMENT: >>>
+initでツールの利用を始め、apply --checkとbuild --checkで書き込まずに検査する。status --fail-onで指定した判定状態があればCIを失敗させ、status --jsonで結果と関係グラフを出力する。構造エラーがあれば、applyとbuildは書き込まずに拒否し、statusは報告して終了コード1を返す。PRとCIによる通常の開発フローの中で、確認と検査を運用する。
+
+コマンド: ``init, apply, build, status``
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
 
 [[/SECTION]]
 
