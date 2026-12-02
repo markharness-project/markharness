@@ -76,7 +76,22 @@ TITLE: 文書の書き方
 [TEXT]
 MID: 4e7a9d2c1b8f4a6e93c5d0f7b2a1e684
 STATEMENT: >>>
-文書を編集するときは、 ``docs/rules/`` のルールに従うこと。StrictDoc の文書は ``strictdoc.md`` 、要件定義書(L1〜L3)は ``requirements.md`` 、ADR は ``adr.md`` に従う。
+文書を編集するときは、 ``docs/rules/`` のルールに従うこと。StrictDoc の文書は ``strictdoc.md`` 、要件定義書(L1〜L3)は ``requirements.md`` 、ADR は ``adr.md`` に従う。文章の書き方は ``writing.md`` に従う。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 014998a5b98047218b8693ead59c5573
+TITLE: Git の運用
+
+[TEXT]
+MID: acea59a29bdf4efa8ae6defee73d828b
+STATEMENT: >>>
+- 小さな変更は、1つのPRに1つのコミットで出すこと。
+- 複数のコミットに分けるときは、各コミットを自己完結させ、コミットごとに編集後の確認(``strictdoc export`` など)を通すこと。
+- 大きな変更は、独立した複数のPRに分けること。レビューする人の負担を減らすため。
+- 競合は、開発ブランチをPRの取り込み先のブランチにrebaseして解消すること。取り込み先のブランチを開発ブランチにmergeしない。
 <<<
 
 [[/SECTION]]
