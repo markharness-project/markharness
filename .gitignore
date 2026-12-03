@@ -52,6 +52,7 @@ Thumbs.db
 !.github/
 .github/*
 !.github/copilot-instructions.md
+!.github/PULL_REQUEST_TEMPLATE.md
 !.github/instructions/
 .github/instructions/*
 !.github/instructions/github-flow.instructions.md
