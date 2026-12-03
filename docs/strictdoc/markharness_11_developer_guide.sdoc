@@ -95,3 +95,31 @@ STATEMENT: >>>
 <<<
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: 1af1096f1c2a4d6ab764468380858c7f
+TITLE: テスト
+
+[TEXT]
+MID: 2419df16d9204dd0a0cca17f85c80f3f
+STATEMENT: >>>
+判定を行う核(構成は [LINK: MH-DD] の「実装の構成」を参照)の単体テストは、Rust の単体テストとして書くこと。markharness の Scenario と Binding には入れない。
+
+理由: markharness は自分自身を使う。判定そのものに誤りがあると、自分のテストの欠落を、自分の判定で見逃す。
+<<<
+
+[[SECTION]]
+MID: 4d4b79e298a44ff3b38a402351237e6d
+TITLE: MVP のあいだ
+
+[TEXT]
+MID: 95b3712cb7ba4f1c95750425af821fee
+STATEMENT: >>>
+新しい振る舞いを足すときは、対応する受け入れ条件を ``tests/acceptance.md`` に足すこと。
+
+この小節は、MVP のあいだだけの約束である。MVP が完了し、``tests/acceptance.md`` を削除するときに、同じコミットでこの小節も削除すること。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
