@@ -55,6 +55,7 @@ Thumbs.db
 !.github/instructions/
 .github/instructions/*
 !.github/instructions/github-flow.instructions.md
+!.github/workflows/
 
 # In-progress task checklists (checklist-workflow.instructions.md). These are
 # working notes for the current task, not a permanent artifact; archive or
