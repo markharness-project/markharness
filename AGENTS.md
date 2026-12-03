@@ -14,7 +14,7 @@ markharness は、AI 開発における要求・機能・テストの紐づけ�
 
 - StrictDoc の文書(`docs/strictdoc/`、`spec/`)を編集するときは、先に `docs/rules/strictdoc.md` を読み、従う。
 - 要件定義書(L1〜L3。UID は `MH-L1`〜`MH-L3`)を編集するときは、さらに `docs/rules/requirements.md` を読み、従う。
-- このリポジトリで開発する(コミット・PR を作る)ときは、Developer Guide(`MH-DG`)を読み、従う。
+- このリポジトリでファイルを変更する・コミットする・PR を作るときは、変更する前に、Developer Guide(`MH-DG`)を読み、従う。
 - 用語は `GLOSSARY.md` を使う。新しい用語を決めたら、そこに書く。
 - 文章(文書・ADR・コメント・PR の説明)を書くときは、先に `docs/rules/writing.md` を読み、従う。
 - 判断の理由は、`docs/adr/` に ADR として残す。ADR を追加・編集・削除するときは、先に `docs/rules/adr.md` を読み、従う。
