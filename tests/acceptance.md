@@ -48,3 +48,9 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-041 | `apply` の入力に `reviewed` を書く | 構造エラーで拒否し、何も書き込まないこと。 | structure-error, review |
 | AC-042 | `mode: manual` に `targets` を持たせる | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error |
 | AC-043 | `--target` のキーワードに `#` を含む | 最初の `#` で、パスとキーワードに分けて宣言されること。 | binding |
+| AC-044 | `apply` の入力ファイルの先頭に、UTF-8 の BOM を付ける | BOM を読み飛ばし、BOM が無い場合と同じ結果になること。 | encoding |
+| AC-045 | 保存した YAML の先頭に、BOM だけを付ける | 要求本文と機能仕様の fingerprint が変わらず、判定なしになること。 | fingerprint, encoding |
+| AC-046 | 入力ファイルが UTF-16(BOM つき)、または UTF-8 として不正なバイト列を含む | UTF-8 ではないことを示す構造エラーで拒否すること。 | structure-error, encoding |
+| AC-047 | ファイルの先頭以外に BOM(U+FEFF)がある | 構造エラーで拒否すること。 | structure-error, encoding |
+| AC-048 | BOM つきの入力に `apply` を実行する | 書き出したファイルに BOM が付かないこと。 | encoding |
+| AC-049 | 検証先ファイルの先頭に、BOM だけを付ける | Binding の fingerprint が変わり、`binding_stale` になること。 | fingerprint, binding, encoding |

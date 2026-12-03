@@ -6,6 +6,16 @@ markharness が扱う入力ファイルの書式を定める。保存するの�
 
 保存する 4 種類のファイルと TestCase は、リポジトリ直下の `.markharness/` に置く。以下のパス(`requirements/` など)は、`.markharness/` からの相対パスである。ただし、Binding の `targets` の `path` は、リポジトリルートからの相対パスである。
 
+## 文字コードと BOM
+
+markharness が読む YAML(保存する4種類のファイルと、`apply` の入力ファイル)と、参照する StrictDoc の `.sdoc` は、UTF-8 とする。
+
+- ファイルの先頭にある BOM(`EF BB BF`)は、1回だけ読み飛ばす。BOM は YAML の値に入らないので、要求本文と機能仕様の fingerprint は、BOM の有無で変わらない。
+- ファイルの先頭以外に BOM(U+FEFF)があれば、構造エラーとして拒否する。
+- UTF-8 でない入力は、構造エラーとして拒否する。UTF-16・UTF-32 の BOM があるファイルと、UTF-8 として不正なバイト列を含むファイルが当たる。エラーには、UTF-8 ではないことを示す。
+- markharness が書くファイルは、BOM なしの UTF-8 とする。
+- 検証先ファイル(Binding の `targets`)は、この節の対象外とする。Binding の fingerprint は、`git add` が格納する形のバイト列から取り、正規化しないので、BOM の有無も変える。
+
 ## Requirement — `requirements/<id>.yml`
 
 ```yaml
