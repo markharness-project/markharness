@@ -733,6 +733,7 @@ STATEMENT: >>>
 - ``targets`` を持つ ``mode: manual``
 - リポジトリの外を指す ``path``
 - スキーマ違反
+- UTF-8でない入力、またはファイルの先頭以外にあるBOM( ``spec/Formatting.md`` の「文字コードと BOM」)
 <<<
 RELATIONS:
 - TYPE: Parent
