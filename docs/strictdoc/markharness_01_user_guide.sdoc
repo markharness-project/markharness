@@ -285,9 +285,9 @@ STATEMENT: >>>
 
 - **開発者(AI エージェントを含む):** 要求・機能仕様・Scenario・実装・テストコードを書き、``apply``、``build``、``bind`` を実行して push する。
 - **レビュアー:** 機能仕様が要求を満たすか、Scenario が機能仕様を保証するかを確かめ、``review`` で確認を記録して push する。責任者の判断に基づき、要求を ``accepted`` にする。
-- **責任者:** 確認済みの差分と ``status`` の結果を見て、PR を approve する。push はしない。
+- **責任者:** 確認済みの差分と ``status`` の結果を見て、最終的に判断する。push はしない。GitHub では、PR の approve で判断を示す。
 
-簡略化する場合は、開発者がレビュアーを兼ねる。このとき確認の記録は自己申告になり、責任者の最終 approve が唯一の第三者の確認となる。
+簡略化する場合は、開発者がレビュアーを兼ねる。このとき確認の記録は自己申告になり、責任者の最終判断が唯一の第三者の確認となる。1人で開発するときは、責任者も兼ね、第三者の確認は無い。この場合も、CI の ``status --fail-on`` だけで運用できる。
 <<<
 
 [[/SECTION]]
@@ -311,6 +311,8 @@ TITLE: CODEOWNERS による承認
 [TEXT]
 MID: 899e4560596a4fb9ad4fda01d5ba642d
 STATEMENT: >>>
+チームで GitHub を使うときの推奨である。1人では自分の PR を approve できないので、1人のときは省いてよい。省くと、第三者の確認は無くなる。
+
 ``reviewed`` を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にし、責任者の approve をマージ条件にする。
 
 ``reviewed.by`` は自己申告であり、AI が自分で確認記録を書くことを、ツール単体では防げない。人の判断を経ない ``review`` は、責任者が approve する際に、``reviewed`` の差分として検出する。
@@ -325,7 +327,7 @@ TITLE: 最後の push の後の approve
 [TEXT]
 MID: 55d675d871124459875b99beda12a56f
 STATEMENT: >>>
-対象ブランチでは、push で古い承認を失効させる設定にする。責任者の approve は最後の push の後に行う。approve の後に修正が出たら、修正と ``review`` を push してから、approve し直す。
+チームで GitHub を使うときの推奨である。対象ブランチでは、push で古い承認を失効させる設定にする。責任者の approve は最後の push の後に行う。approve の後に修正が出たら、修正と ``review`` を push してから、approve し直す。
 <<<
 
 [[/SECTION]]
