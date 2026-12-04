@@ -32,14 +32,14 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-018 | Featureのsatisfiesを空にする | `status` が構造エラーを報告し、終了コード1を返すこと。 | feature, structure-error | MVP |
 | AC-019 | 要求を削除し、satisfiesを残す | Featureが `dangling` になること。 | requirement | MVP |
 | AC-020 | 要求を削除し、存続するFeatureから参照も外す | Featureが `unreviewed` になり、 `review` まで残ること。 | requirement | MVP |
-| AC-021 | 要求と関連Featureをすべて削除 | 判定なしになること。この削除はPR差分と責任者のapproveで確認する。 | requirement | MVP |
+| AC-021 | 要求と関連Featureをすべて削除 | 判定なしになること。この削除はPR差分と責任者の承認で確認する。 | requirement | MVP |
 | AC-022 | acceptedなのに満たす機能が無い | `unsatisfied` になり、CIが停止すること。 | requirement | MVP |
 | AC-023 | 要求を満たす機能にScenarioが無い | `unguaranteed` になり、CIが停止すること。 | feature | 後 |
 | AC-024 | Bindingを宣言していないScenarioがある | 所属Featureが `unguaranteed` になり、CIが停止すること。 | binding | 後 |
 | AC-025 | mode: manualを宣言(targetsなし) | 判定なしになること。 | binding | 後 |
 | AC-026 | mode: automatedでtargetsが空 | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
 | AC-027 | 不明点を残したままacceptedにする | 参考情報 `accepted_with_unknowns` が表示されること。 | requirement | MVP |
-| AC-028 | AIが期待結果を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者のapproveの対象になること。 | ai, review | 後 |
+| AC-028 | AIが期待結果を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者の承認の対象になること。 | ai, review | 後 |
 | AC-029 | 検証先テストの該当箇所を削除 | Gherkinのシナリオ、RSpecの it ブロックなどを削除した場合に `binding_stale` になること。 | binding | 後 |
 | AC-030 | リリースのタグをまたぐ | 確認が残ること。 | review | MVP |
 | AC-032 | #1910の実差分を適用 | 変更前から `retry_failing_tests.feature` を既存キーワード `Fails-once` でBindingしておき、#1910 の実差分を適用すると、 `bind --refresh` まで `binding_stale` になること。 | binding | 後 |
@@ -63,7 +63,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-050 | 要求の本文を変更 | Scenarioは変化しないこと。 | scenario | 後 |
 | AC-051 | Featureの表示IDだけrename | 配下Scenarioの確認とBindingも維持されること。 | feature, scenario, binding | 後 |
 | AC-052 | Featureのsatisfiesを空にする | `apply` と `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
-| AC-053 | AIが機能仕様を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者のapproveの対象になること。 | ai, review | MVP |
+| AC-053 | AIが機能仕様を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者の承認の対象になること。 | ai, review | MVP |
 | AC-054 | 確認操作数の計測(Scenario・Bindingを含む) | 性質の異なる実PR3件(機能追加・リファクタリング・要求削除)で、PRあたりのFeature・Scenario・Bindingの確認操作数を計測すること。負担が現実的でなければ設計を見直す。 |  | 後 |
 | AC-055 | Scenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | 後 |
 | AC-056 | Scenarioの表示IDが重複、または書式に反する | `apply` と `build` が構造エラーで拒否すること。 | structure-error | 後 |
