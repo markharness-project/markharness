@@ -2,7 +2,7 @@
 
 MVP のリリース判定に使う受け入れ条件。
 
-MVP は、要求 → 機能の層が、人の確認付きで閉じる範囲である。具体的には、Requirement と Feature を読む `status`(`unsatisfied`、`dangling`、`unreviewed`、`suspect` など)と、Feature の `review` を指す。
+MVP は、1人の開発者が、空のリポジトリから最初の PR まで、要求 → 機能の層を人の確認付きで一周できる範囲である。具体的には、`init`、`apply`(Requirement と Feature)、`status`、Feature の `review` を指す。Scenario、Binding、`bind`、`build` は含めない。
 
 - 「段階」が「MVP」の AC を、MVP のリリース判定に使う。
 - 「段階」が「後」の AC は、MVP のあとに実装するふるまいを示す。MVP の判定には使わない。
@@ -51,18 +51,18 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-038 | 要求だけ変更して `review --all-suspect` | 満たすFeatureの `suspect` が消えること。 | review | MVP |
 | AC-039 | コミット前の検証先ファイルに `bind` し、そのままコミット | コミット後も `binding_stale` にならないこと。作業ツリーだけが `core.autocrlf` でCRLFになっても同じであること。 | fingerprint, binding | 後 |
 | AC-040 | 手編集で構造エラーを作り、 `status` を実行 | 構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
-| AC-041 | `apply` の入力に `reviewed` を書く | 構造エラーで拒否し、何も書き込まないこと。 | structure-error, review | 後 |
+| AC-041 | `apply` の入力に `reviewed` を書く | 構造エラーで拒否し、何も書き込まないこと。 | structure-error, review | MVP |
 | AC-042 | `mode: manual` に `targets` を持たせる | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
 | AC-043 | `--target` のキーワードに `#` を含む | 最初の `#` で、パスとキーワードに分けて宣言されること。 | binding | 後 |
-| AC-044 | `apply` の入力ファイルの先頭に、UTF-8 の BOM を付ける | BOM を読み飛ばし、BOM が無い場合と同じ結果になること。 | encoding | 後 |
+| AC-044 | `apply` の入力ファイルの先頭に、UTF-8 の BOM を付ける | BOM を読み飛ばし、BOM が無い場合と同じ結果になること。 | encoding | MVP |
 | AC-045 | 保存した YAML の先頭に、BOM だけを付ける | 要求本文と機能仕様の fingerprint が変わらず、判定なしになること。 | fingerprint, encoding | MVP |
 | AC-046 | 入力ファイルが UTF-16(BOM つき)、または UTF-8 として不正なバイト列を含む | UTF-8 ではないことを示す構造エラーで拒否すること。 | structure-error, encoding | MVP |
 | AC-047 | ファイルの先頭以外に BOM(U+FEFF)がある | 構造エラーで拒否すること。 | structure-error, encoding | MVP |
-| AC-048 | BOM つきの入力に `apply` を実行する | 書き出したファイルに BOM が付かないこと。 | encoding | 後 |
+| AC-048 | BOM つきの入力に `apply` を実行する | 書き出したファイルに BOM が付かないこと。 | encoding | MVP |
 | AC-049 | 検証先ファイルの先頭に、BOM だけを付ける | Binding の fingerprint が変わり、`binding_stale` になること。 | fingerprint, binding, encoding | 後 |
 | AC-050 | 要求の本文を変更 | Scenarioは変化しないこと。 | scenario | 後 |
 | AC-051 | Featureの表示IDだけrename | 配下Scenarioの確認とBindingも維持されること。 | feature, scenario, binding | 後 |
-| AC-052 | Featureのsatisfiesを空にする | `apply` と `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
+| AC-052 | Featureのsatisfiesを空にする | `apply` が構造エラーで拒否すること。 | feature, structure-error | MVP |
 | AC-053 | AIが機能仕様を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者の承認の対象になること。 | ai, review | MVP |
 | AC-054 | 確認操作数の計測(Scenario・Bindingを含む) | 性質の異なる実PR3件(機能追加・リファクタリング・要求削除)で、PRあたりのFeature・Scenario・Bindingの確認操作数を計測すること。負担が現実的でなければ設計を見直す。 |  | 後 |
 | AC-055 | Scenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | 後 |
@@ -70,3 +70,10 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-057 | `source` を持つ要求があり、StrictDoc を実行できない | 終了コード2を返すこと。 | requirement, strictdoc | MVP |
 | AC-058 | `source.mid` の MID が、StrictDoc の要求に無い、または複数ある | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
+| AC-060 | `init` を2回実行する | 2回目は何も変えず、結果が同じであること。すでにあるファイルとディレクトリは変わらないこと。 | init | MVP |
+| AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できない状態名であり、状態の有無にかかわらず、入力不正として終了コード2で拒否すること(終了コード1にはならない)。MVP のあいだだけの振る舞いで、M4 で指定できるようになる。 | structure-error | MVP |
+| AC-062 | `.markharness/` が無い、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
+| AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
+| AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
+| AC-065 | `apply` の入力に `scenarios` を書く | 「この版では未対応」の構造エラーで拒否し、何も書き込まないこと。 | structure-error | MVP |
+| AC-066 | `status` を実行 | 要求を単位にし、判定状態が付く機能を、満たす要求の下に出すこと。`suspect` と `dangling` には理由を添えること。 | status | MVP |
