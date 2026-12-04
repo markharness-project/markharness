@@ -125,3 +125,15 @@ STATEMENT: >>>
 [[/SECTION]]
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: e185920dfdb649d39a148bec4a9c05b5
+TITLE: StrictDoc の版
+
+[TEXT]
+MID: 2441cfb6eb484e16b6783adb26f733c1
+STATEMENT: >>>
+markharness が実行する StrictDoc の版は、CI で使う版と同じにすること。JSON 出力の形は版で変わりうる。版を上げるときは、JSON 出力を確かめ、CI の版と同じコミットで変えること。
+<<<
+
+[[/SECTION]]

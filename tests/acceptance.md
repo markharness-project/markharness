@@ -67,3 +67,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-054 | 確認操作数の計測(Scenario・Bindingを含む) | 性質の異なる実PR3件(機能追加・リファクタリング・要求削除)で、PRあたりのFeature・Scenario・Bindingの確認操作数を計測すること。負担が現実的でなければ設計を見直す。 |  | 後 |
 | AC-055 | Scenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | 後 |
 | AC-056 | Scenarioの表示IDが重複、または書式に反する | `apply` と `build` が構造エラーで拒否すること。 | structure-error | 後 |
+| AC-057 | `source` を持つ要求があり、StrictDoc を実行できない | 終了コード2を返すこと。 | requirement, strictdoc | MVP |
+| AC-058 | `source.mid` の MID が、StrictDoc の要求に無い、または複数ある | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
+| AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
