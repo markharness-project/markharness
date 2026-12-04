@@ -185,3 +185,19 @@ keywordには ``#[test]`` のように ``#`` を含むものがあり、パス�
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-CMD-BIND-001
+
+[REQUIREMENT]
+MID: 06225c76b26940c4960fc7feb5ecd06a
+UID: TKT-L3-009
+STATUS: Draft
+TAGS: l3
+TITLE: StrictDocの要求の読み取り
+STATEMENT: >>>
+StrictDocの要求は、 ``strictdoc export --formats json`` の出力から、MIDで引くこと。照合に使う値は、JSONの ``STATEMENT`` の値とし、末尾の改行を除かずに、 [LINK: TKT-L3-005] のfingerprintの規則に従うこと。
+<<<
+RATIONALE: >>>
+JSONの出力はソースのパスを持たないので、パスは参照に使わない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-EXT-001

@@ -8,7 +8,7 @@ markharness が扱う入力ファイルの書式を定める。保存するの�
 
 ## 文字コードと BOM
 
-markharness が読む YAML(保存する4種類のファイルと、`apply` の入力ファイル)と、参照する StrictDoc の `.sdoc` は、UTF-8 とする。
+markharness が読む YAML(保存する4種類のファイルと、`apply` の入力ファイル)は、UTF-8 とする。
 
 - ファイルの先頭にある BOM(`EF BB BF`)は、1回だけ読み飛ばす。BOM は YAML の値に入らないので、要求本文と機能仕様の fingerprint は、BOM の有無で変わらない。
 - ファイルの先頭以外に BOM(U+FEFF)があれば、構造エラーとして拒否する。
@@ -35,13 +35,13 @@ StrictDoc の要求を正本として参照する場合は、`statement` を書�
 uid: 01J8...
 id: retry-total-limit
 source:
-  strictdoc: docs/requirements.sdoc   # .sdoc ファイルのパス
   mid: 8c3f1e...            # StrictDoc の MID
 status: accepted            # status・origin・unknowns はこのファイルで持つ
 ```
 
-- 照合には、MID で特定した要求の STATEMENT の文字列値を使う。
-- MID が `.sdoc` に見つからなければ、`build` と `status` がエラーにする。
+- 照合には、MID で特定した要求の STATEMENT の文字列値を使う。値は、`strictdoc export --formats json` の出力から取る。
+- MID が見つからない、または複数見つかれば、構造エラーとして拒否する。
+- StrictDoc を実行できなければ、終了コード2にする。`source` を持つ要求が無ければ、StrictDoc は実行しない。
 - StrictDoc 側の要求同士の親子関係は取り込まない。
 
 ## Feature — `features/<id>/feature.yml`
@@ -139,6 +139,11 @@ requirements:
     origin: https://github.com/.../issues/1905
     statement: |
       --retry-total に達したら、以降の失敗シナリオは再試行しない。
+  - id: retry-count-limit            # statement の代わりに source を書くこともできる
+    status: accepted
+    origin: https://github.com/.../issues/1906
+    source:
+      mid: 8c3f1e...
 features:
   - uid: 01J8...                     # uid があれば既存の Feature を更新
     description: |
