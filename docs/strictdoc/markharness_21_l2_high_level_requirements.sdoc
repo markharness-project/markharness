@@ -813,7 +813,20 @@ STATEMENT: >>>
 
 - 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
 - 1: 検証エラー、または ``--fail-on`` の状態がある
-- 2: 入力不正(存在しないUID、StrictDocを実行できない、など)
+- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、など)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 0114dd5ddb6d4dc3a9b1dba522a88ed6
+UID: TKT-CMD-004
+STATUS: Draft
+TAGS: command
+TITLE: 管理ディレクトリの確認
+STATEMENT: >>>
+管理ディレクトリが無い、または設定ファイルの ``schema_version`` が未知の場合、 ``init`` 以外のコマンドは、 ``init`` の実行を促して終了コード2を返すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -831,6 +844,19 @@ TAGS: command, init
 TITLE: 初期化
 STATEMENT: >>>
 ``init`` は、ツールが使うディレクトリと設定ファイルを作成すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 98dd0e4d14c64e899b92da8448a32ccd
+UID: TKT-CMD-INIT-002
+STATUS: Draft
+TAGS: command, init
+TITLE: 初期化の冪等
+STATEMENT: >>>
+``init`` は、すでにあるファイルとディレクトリを変えず、足りないものだけを作成すること。何度実行しても、結果が同じであること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1015,6 +1041,19 @@ STATEMENT: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 86ab2299cd564483b64bf277b66edcf2
+UID: TKT-CMD-STATUS-004
+STATUS: Draft
+TAGS: command, status
+TITLE: 一覧の構成
+STATEMENT: >>>
+``status`` の一覧は、要求を単位にし、要求は常に出すこと。判定状態が付く機能は、それが満たす要求の下に出すこと。参照先の要求が存在しない機能は、参照先のUIDの下に出すこと。 ``suspect`` と ``dangling`` には、理由を添えること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
 
 [[/SECTION]]
 
