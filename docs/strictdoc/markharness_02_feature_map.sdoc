@@ -236,7 +236,7 @@ MID: 6f0a51d8c96144ba9fa02dadb58625f7
 UID: MH-FEAT-07
 TITLE: 削除・紐づけ解除・不明参照の検知
 STATEMENT: >>>
-unreviewed・danglingを検知する。要求と関連Featureをすべて消す削除はPR差分と責任者のapproveで確認する。削除は、applyの入力でremoveに書いた要素に限る。
+unreviewed・danglingを検知する。要求と関連Featureをすべて消す削除はPR差分と責任者の承認で確認する。削除は、applyの入力でremoveに書いた要素に限る。
 
 コマンド: ``apply, status``
 <<<
