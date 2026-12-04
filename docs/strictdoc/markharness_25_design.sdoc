@@ -254,7 +254,7 @@ TITLE: 運用
 [TEXT]
 MID: 5ad116db5966490fb103e92eb5b2d62d
 STATEMENT: >>>
-開発者(AI を含む)が知識と実装を書き、レビュアーが ``review`` で確認を記録し、責任者が最後に PR を approve する。確認記録を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にする。approve は最後の push の後に行い、その後の push で承認が失効する設定にする。CI は ``build --check`` と ``status --fail-on`` を実行する。
+開発者(AI を含む)が知識と実装を書き、レビュアーが ``review`` で確認を記録し、責任者が最後に判断する(GitHub では PR の approve)。確認記録を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にする。approve は最後の push の後に行い、その後の push で承認が失効する設定にする。これらはチーム運用の推奨で、1人では省いてよい。CI は ``build --check`` と ``status --fail-on`` を実行する。
 <<<
 
 [[/SECTION]]
