@@ -75,3 +75,7 @@ review-*.md
 **/output/
 # Python bytecode (strictdoc_config.py の読み込みで生成される)
 __pycache__/
+
+# Specs and tickets for the current feature (docs/agents/issue-tracker.md).
+# Working notes, not a record; delete them when the feature is done.
+.scratch/
