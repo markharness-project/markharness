@@ -8,8 +8,12 @@ use crate::plan::{Op, Plan};
 pub fn execute(plan: &Plan) -> io::Result<()> {
     for op in &plan.ops {
         match op {
-            Op::CreateDir(path) => fs::create_dir_all(path)?,
-            Op::CreateFile { path, content } => create_file(path, content)?,
+            Op::CreateDir(path) => {
+                fs::create_dir_all(path).map_err(|e| context(e, "create directory", path))?
+            }
+            Op::CreateFile { path, content } => {
+                create_file(path, content).map_err(|e| context(e, "create file", path))?
+            }
         }
     }
     Ok(())
@@ -42,4 +46,9 @@ fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> 
         }
     }
     Err(io::Error::other("could not create a temporary file"))
+}
+
+/// 失敗した操作とパスを、OS のエラーの前に足す。
+fn context(e: io::Error, operation: &str, path: &Path) -> io::Error {
+    io::Error::new(e.kind(), format!("cannot {operation} {}: {e}", path.display()))
 }
