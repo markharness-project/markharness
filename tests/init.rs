@@ -70,9 +70,9 @@ fn ac_060_init_keeps_existing_files() {
     );
 }
 
-/// L3(管理ディレクトリ): `.markharness/` は、コマンドを実行したディレクトリの直下に作る。
+/// AC-067: `.markharness/` は、コマンドを実行したディレクトリの直下に作る。
 #[test]
-fn init_creates_in_the_directory_it_runs_in() {
+fn ac_067_init_creates_in_the_directory_it_runs_in() {
     let repo = Repo::new();
     std::fs::create_dir_all(repo.path().join("sub")).unwrap();
 
@@ -110,16 +110,21 @@ fn ac_060_init_does_not_touch_unrelated_existing_files() {
     );
 }
 
-/// L3(管理ディレクトリ): すでにあるディレクトリには、`.keep` を置かない。
+/// AC-068: すでにあるディレクトリに `.keep` が無ければ、足す。ディレクトリの中身は変えない。
 #[test]
-fn init_does_not_add_keep_to_existing_directories() {
+fn ac_068_init_adds_missing_keep_to_existing_directories() {
     let repo = Repo::new();
-    std::fs::create_dir_all(repo.path().join(".markharness/features")).unwrap();
+    std::fs::create_dir_all(repo.path().join(".markharness/features/a")).unwrap();
+    std::fs::write(repo.path().join(".markharness/features/a/feature.yml"), "x").unwrap();
 
     let run = repo.run(&["init"]);
 
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     let d = run.diff();
-    assert!(!d.added.contains(&p(".markharness/features/.keep")), "{d:?}");
-    assert!(d.added.contains(&p(".markharness/requirements/.keep")), "{d:?}");
+    assert!(d.removed.is_empty() && d.changed.is_empty(), "{d:?}");
+    assert!(d.added.contains(&p(".markharness/features/.keep")), "{d:?}");
+    assert_eq!(
+        run.after[&p(".markharness/features/a/feature.yml")].as_deref(),
+        Some(&b"x"[..])
+    );
 }

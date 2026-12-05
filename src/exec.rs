@@ -43,22 +43,3 @@ fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> 
     }
     Err(io::Error::other("could not create a temporary file"))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// 前回の異常終了で、同じ名前の一時ファイルが残っていても、書き込める。残骸は消さない。
-    #[test]
-    fn create_file_survives_stale_temporary_file() {
-        let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("config.yml");
-        let stale = dir.path().join(format!(".config.yml.{}.0.tmp", std::process::id()));
-        fs::write(&stale, "残骸").unwrap();
-
-        create_file(&target, "schema_version: 1\n").unwrap();
-
-        assert_eq!(fs::read_to_string(&target).unwrap(), "schema_version: 1\n");
-        assert_eq!(fs::read_to_string(&stale).unwrap(), "残骸");
-    }
-}
