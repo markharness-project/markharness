@@ -826,7 +826,23 @@ STATUS: Draft
 TAGS: command
 TITLE: 管理ディレクトリの確認
 STATEMENT: >>>
-管理ディレクトリが無い、または設定ファイルの ``schema_version`` が未知の場合、 ``init`` 以外のコマンドは、 ``init`` の実行を促して終了コード2を返すこと。
+コマンドを実行したディレクトリに管理ディレクトリが無い、または設定ファイルの ``schema_version`` が未知の場合、 ``init`` 以外のコマンドは、 ``init`` の実行を促して終了コード2を返すこと。親ディレクトリの管理ディレクトリは探さないこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 152ef2d9c1f34912b7f6cfbbb1e53321
+UID: TKT-CMD-005
+STATUS: Draft
+TAGS: command
+TITLE: Gitの要否
+STATEMENT: >>>
+Gitを要する処理は、Bindingの ``fingerprint`` を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。
+<<<
+RATIONALE: >>>
+別の管理ツールへ移るとき、変更をBindingの ``fingerprint`` に閉じるため。
 <<<
 RELATIONS:
 - TYPE: Parent
