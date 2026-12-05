@@ -813,7 +813,7 @@ STATEMENT: >>>
 
 - 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
 - 1: 検証エラー、または ``--fail-on`` の状態がある
-- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、など)
+- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、ファイルの読み書きに失敗する、など)
 <<<
 RELATIONS:
 - TYPE: Parent
