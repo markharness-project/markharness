@@ -4,7 +4,7 @@ markharness が扱う入力ファイルの書式を定める。保存するの�
 
 すべての参照は不変の UID で行う。表示ID(`id`)は人が読むための識別子で、変更できる。表示IDは、`^[a-z0-9]+(-[a-z0-9]+)*$` に合うものに限る。UID は、26文字の大文字の ULID である。未知のフィールドは構造エラーとして拒否する。
 
-保存する 4 種類のファイルと TestCase は、リポジトリ直下の `.markharness/` に置く。以下のパス(`requirements/` など)は、`.markharness/` からの相対パスである。ただし、Binding の `targets` の `path` は、リポジトリルートからの相対パスである。
+保存する 4 種類のファイルと TestCase は、プロジェクトルート直下の `.markharness/` に置く。以下のパス(`requirements/` など)は、`.markharness/` からの相対パスである。ただし、Binding の `targets` の `path` は、プロジェクトルートからの相対パスである。
 
 ## 文字コードと BOM
 
@@ -97,14 +97,14 @@ reviewed:                   # review だけが書く
 case_uid: 01J8...
 mode: automated             # automated | manual
 targets:                    # 複数可(単体テストと E2E など)
-  - path: features/docs/cli/retry_failing_tests.feature   # リポジトリルートからの相対。区切りは /
+  - path: features/docs/cli/retry_failing_tests.feature   # プロジェクトルートからの相対。区切りは /
     keyword: "Report which attempts are retried"   # ファイル内に存在すること
     fingerprint: 7b0e...    # ファイル全体から取る
 ```
 
 - `mode: manual` は宣言だけで成立し、`targets` を持たない。持っていれば構造エラーとして拒否する。
 - `mode: automated` は `targets` を1件以上必要とする。空なら構造エラーとして拒否する。
-- `path` がリポジトリの外を指していれば、構造エラーとして拒否する。
+- `path` がプロジェクトルートの外を指していれば、構造エラーとして拒否する。
 - `keyword` は文字列の存在確認だけに使う。テストの言語には依存しない。
 - Binding は検証手段の宣言であり、実行実績や人の確認状態を表さない。
 - 対応する Scenario が無い Binding は、構造エラーとして拒否する。
