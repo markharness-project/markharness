@@ -143,7 +143,7 @@ STATUS: Draft
 TAGS: l3
 TITLE: 管理ディレクトリ
 STATEMENT: >>>
-ツールが使うファイルは、リポジトリ直下の ``.markharness/`` に置くこと。 ``init`` は、次を作成すること。
+ツールが使うファイルは、コマンドを実行したディレクトリの直下の ``.markharness/`` に置くこと。 ``.markharness/`` を置くディレクトリを、リポジトリルートとする。 ``init`` は、次を作成すること。
 
 - ``config.yml`` ( ``schema_version: 1`` を持つ)
 - ``requirements/`` 、 ``features/`` 、 ``bindings/`` 、 ``generated/``
