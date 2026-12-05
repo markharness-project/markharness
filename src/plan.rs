@@ -8,6 +8,7 @@ pub struct Plan {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Op {
+    /// 無ければ、親も含めて作る。あれば何もしない。
     CreateDir(PathBuf),
     /// 無いときだけ書く。ある場合は、実行時にも変えない。
     CreateFile { path: PathBuf, content: String },
