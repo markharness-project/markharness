@@ -305,7 +305,7 @@ STATUS: Draft
 TAGS: data-model, binding
 TITLE: Bindingファイル
 STATEMENT: >>>
-Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` 、 ``keyword`` 、 ``fingerprint`` を持ち、複数指定できること(単体テストとE2Eなど)。 ``path`` はリポジトリルートからの相対パスとし、区切りは ``/`` とすること。
+Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` 、 ``keyword`` 、 ``fingerprint`` を持ち、複数指定できること(単体テストとE2Eなど)。 ``path`` はプロジェクトルートからの相対パスとし、区切りは ``/`` とすること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -747,7 +747,7 @@ STATEMENT: >>>
 - 表示IDの重複(同じ種類で、同じディレクトリの中)と、表示IDの書式違反([LINK: TKT-L3-007])
 - 対応するScenarioが無いBinding
 - ``targets`` を持つ ``mode: manual``
-- リポジトリの外を指す ``path``
+- プロジェクトルートの外を指す ``path``
 - スキーマ違反
 - UTF-8でない入力、またはファイルの先頭以外にあるBOM( ``spec/Formatting.md`` の「文字コードと BOM」)
 <<<
