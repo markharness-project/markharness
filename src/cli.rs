@@ -28,7 +28,7 @@ pub fn run() -> i32 {
         Command::Init => {
             let root = match std::env::current_dir() {
                 Ok(p) => p,
-                Err(e) => return fail(e),
+                Err(e) => return fail(format!("cannot determine the current directory: {e}")),
             };
             match exec::execute(&init::plan(&root)) {
                 Ok(()) => 0,
