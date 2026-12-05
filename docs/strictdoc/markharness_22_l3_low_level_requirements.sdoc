@@ -148,6 +148,8 @@ STATEMENT: >>>
 - ``config.yml`` ( ``schema_version: 1`` を持つ)
 - ``requirements/`` 、 ``features/`` 、 ``bindings/`` 、 ``generated/``
 
+``init`` が作成する各ディレクトリには、空のままでもGitなどの管理に残るよう、空のファイル ``.keep`` を置くこと。すでにあるディレクトリには、置かないこと。読み込みでは、 ``.keep`` を無視し、これらのディレクトリが無い場合は、空として扱うこと。
+
 [LINK: MH-L2] と ``spec/Formatting.md`` に書いた ``requirements/`` などの相対パスは、 ``.markharness/`` からの相対とする。
 <<<
 RELATIONS:
