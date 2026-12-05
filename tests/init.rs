@@ -128,3 +128,16 @@ fn ac_068_init_adds_missing_keep_to_existing_directories() {
         Some(&b"x"[..])
     );
 }
+
+/// AC-069: `.markharness` がファイルのとき、何も書かず、終了コード 2、標準エラーに対象を含める。
+#[test]
+fn ac_069_init_fails_when_managed_path_is_a_file() {
+    let repo = Repo::new();
+    std::fs::write(repo.path().join(".markharness"), "x").unwrap();
+
+    let run = repo.run(&["init"]);
+
+    assert_eq!(run.code, 2);
+    assert!(run.stderr.contains(".markharness"), "stderr: {}", run.stderr);
+    assert_eq!(run.diff(), common::Diff::default());
+}
