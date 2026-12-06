@@ -4,6 +4,7 @@ mod init;
 mod judge;
 mod model;
 mod plan;
+mod strictdoc;
 mod validate;
 mod workspace;
 
