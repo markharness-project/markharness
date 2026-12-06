@@ -19,3 +19,12 @@ jobs:
           python-version: "3.12"
       - run: pip install strictdoc==0.30.1
       - run: strictdoc export . --output-dir "$RUNNER_TEMP/strictdoc-out"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
