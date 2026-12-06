@@ -11,10 +11,10 @@ impl TryFrom<String> for Uid {
     type Error = String;
 
     fn try_from(s: String) -> Result<Self, String> {
-        const ALPHABET: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+        const CROCKFORD_BASE32: &str = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
         // 26文字で128ビットに収まるのは、先頭が `0`〜`7` のときだけ。
         let fits = s.starts_with(|c| ('0'..='7').contains(&c));
-        if s.chars().count() == 26 && fits && s.chars().all(|c| ALPHABET.contains(c)) {
+        if s.chars().count() == 26 && fits && s.chars().all(|c| CROCKFORD_BASE32.contains(c)) {
             Ok(Uid(s))
         } else {
             Err(format!(
