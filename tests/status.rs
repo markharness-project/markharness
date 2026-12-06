@@ -424,3 +424,261 @@ fn ac_070_files_with_non_matching_names_are_ignored_unread() {
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     assert_eq!(run.diff(), Diff::default());
 }
+
+fn requirement_with(uid: &str, id: &str, status: &str, unknowns: &str) -> String {
+    format!(
+        "uid: {uid}\nid: {id}\nstatus: {status}\norigin: https://example.com/issues/1\n\
+         statement: |\n  本文\n{unknowns}"
+    )
+}
+
+fn line_of(text: &str, needle: &str) -> usize {
+    text.lines()
+        .position(|l| l.contains(needle))
+        .unwrap_or_else(|| panic!("{needle:?} が無い: {text}"))
+}
+
+#[test]
+fn ac_019_feature_referencing_a_missing_requirement_is_dangling() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let run = repo.run(&["status", "--fail-on", "dangling"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains("dangling"), "stdout: {}", run.stdout);
+    assert!(run.stdout.contains("feat-a"), "stdout: {}", run.stdout);
+    assert!(
+        run.stdout.contains(U1),
+        "理由に参照先 UID が無い: {}",
+        run.stdout
+    );
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_019_feature_referencing_a_rejected_requirement_is_dangling() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "rejected", ""),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let run = repo.run(&["status", "--fail-on", "dangling"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains("rejected"), "stdout: {}", run.stdout);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_019_dangling_does_not_stop_without_fail_on() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains("dangling"), "stdout: {}", run.stdout);
+}
+
+#[test]
+fn ac_019_only_the_missing_reference_is_dangling() {
+    let repo = valid_workspace();
+    write(
+        &repo,
+        ".markharness/features/feat-b/feature.yml",
+        feature(U3, "feat-b", &format!("[{U1}, 01J8DDDDDDDDDDDDDDDDDDDDDD]")),
+    );
+    let run = repo.run(&["status", "--fail-on", "dangling"]);
+    assert_eq!(run.code, 1);
+    assert!(run.stdout.contains("01J8DDDDDDDDDDDDDDDDDDDDDD"));
+    assert!(!run.stdout.contains("feat-a"), "stdout: {}", run.stdout);
+}
+
+#[test]
+fn ac_022_accepted_requirement_without_feature_is_unsatisfied() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    let run = repo.run(&["status", "--fail-on", "unsatisfied"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains("unsatisfied"), "stdout: {}", run.stdout);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_022_unsatisfied_does_not_stop_without_fail_on() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains("unsatisfied"), "stdout: {}", run.stdout);
+}
+
+#[test]
+fn ac_022_proposed_and_rejected_requirements_are_not_unsatisfied() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "proposed", ""),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement_with(U2, "req-b", "rejected", ""),
+    );
+    let run = repo.run(&["status", "--fail-on", "unsatisfied"]);
+    assert_eq!(run.code, 0, "stdout: {}", run.stdout);
+    assert!(
+        !run.stdout.contains("unsatisfied"),
+        "stdout: {}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_022_satisfied_requirement_passes_fail_on() {
+    let repo = valid_workspace();
+    let run = repo.run(&["status", "--fail-on", "unsatisfied,dangling"]);
+    assert_eq!(run.code, 0, "stdout: {}", run.stdout);
+}
+
+#[test]
+fn ac_027_accepted_with_unknowns_is_shown_and_never_stops() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "accepted", "unknowns:\n  - 未決の点\n"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let run = repo.run(&["status", "--fail-on", "unsatisfied,dangling"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains("accepted_with_unknowns"),
+        "stdout: {}",
+        run.stdout
+    );
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_027_proposed_requirement_with_unknowns_is_not_shown() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "proposed", "unknowns:\n  - 未決の点\n"),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0);
+    assert!(!run.stdout.contains("accepted_with_unknowns"));
+}
+
+#[test]
+fn ac_027_accepted_with_unknowns_cannot_be_a_fail_on_state() {
+    let repo = initialized();
+    let run = repo.run(&["status", "--fail-on", "accepted_with_unknowns"]);
+    assert_eq!(run.code, 2);
+    assert!(run.stderr.contains("accepted_with_unknowns"));
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_061_fail_on_with_states_unavailable_in_mvp_is_rejected_with_2() {
+    for state in ["unreviewed", "suspect", "unguaranteed", "binding_stale"] {
+        // 状態の有無にかかわらず 2 になる。構造エラーがあっても 1 にならない。
+        for repo in [initialized(), valid_workspace()] {
+            let run = repo.run(&["status", "--fail-on", state]);
+            assert_eq!(run.code, 2, "{state}: {}", run.stderr);
+            assert!(run.stderr.contains(state), "stderr: {}", run.stderr);
+            assert_eq!(run.diff(), Diff::default());
+        }
+        let repo = valid_workspace();
+        let run = repo.run(&["status", "--fail-on", &format!("dangling,{state}")]);
+        assert_eq!(run.code, 2, "{state}: {}", run.stderr);
+    }
+}
+
+#[test]
+fn ac_061_fail_on_with_unknown_state_name_is_rejected_with_2() {
+    let repo = valid_workspace();
+    let run = repo.run(&["status", "--fail-on", "nonsense"]);
+    assert_eq!(run.code, 2);
+    assert!(run.stderr.contains("nonsense"), "stderr: {}", run.stderr);
+}
+
+#[test]
+fn ac_061_rejection_takes_precedence_over_structure_errors() {
+    let repo = valid_workspace();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "other-id"),
+    );
+    let run = repo.run(&["status", "--fail-on", "unguaranteed"]);
+    assert_eq!(run.code, 2, "stderr: {}", run.stderr);
+}
+
+#[test]
+fn ac_021_deleting_requirement_and_all_its_features_leaves_no_judgment() {
+    let repo = initialized();
+    let run = repo.run(&["status", "--fail-on", "unsatisfied,dangling"]);
+    assert_eq!(run.code, 0, "stdout: {}", run.stdout);
+    for state in ["dangling", "unsatisfied", "suspect", "unreviewed"] {
+        assert!(!run.stdout.contains(state), "stdout: {}", run.stdout);
+    }
+}
+
+#[test]
+fn ac_066_features_with_a_state_are_listed_under_their_requirement_with_reason() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "rejected", ""),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement(U3, "req-b"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let out = &run.stdout;
+    let req_a = line_of(out, "req-a");
+    let feat = line_of(out, "feat-a");
+    let req_b = line_of(out, "req-b");
+    assert!(req_a < feat && feat < req_b, "stdout: {out}");
+    let reason_line = out.lines().nth(feat).unwrap();
+    assert!(
+        reason_line.contains("dangling") && reason_line.contains("rejected"),
+        "理由が無い: {out}"
+    );
+}

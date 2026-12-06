@@ -1,5 +1,6 @@
 use clap::{Parser, Subcommand};
 
+use crate::judge::{self, DanglingReason, State};
 use crate::{exec, init, validate, workspace};
 
 #[derive(Parser)]
@@ -13,8 +14,12 @@ struct Cli {
 enum Command {
     /// Create the .markharness/ directory in the current directory
     Init,
-    /// Read the .markharness/ directory and report structure errors
-    Status,
+    /// List the judgment states of requirements and features
+    Status {
+        /// Exit with 1 if any of these states exist (comma-separated)
+        #[arg(long, value_delimiter = ',', value_parser = parse_state)]
+        fail_on: Vec<State>,
+    },
 }
 
 /// 終了コード: 0 問題なし、1 状態または構造エラー、2 入力不正。
@@ -35,29 +40,76 @@ pub fn run() -> i32 {
             Ok(()) => 0,
             Err(e) => fail(e),
         },
-        Command::Status => status(&root),
+        Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
 
-fn status(root: &std::path::Path) -> i32 {
+fn parse_state(s: &str) -> Result<State, String> {
+    if let Some((_, state)) = State::NAMES.iter().find(|(name, _)| *name == s) {
+        return Ok(*state);
+    }
+    let reason = match s {
+        // 判定をまだ実装していない状態。MVP の途中で足していく。
+        "unreviewed" | "suspect" | "unguaranteed" | "binding_stale" => {
+            "is not available in this version"
+        }
+        "accepted_with_unknowns" => "is informational and cannot be used",
+        _ => "is not a state name",
+    };
+    let names: Vec<&str> = State::NAMES.iter().map(|(n, _)| *n).collect();
+    Err(format!(
+        "{s:?} {reason}; expected one of: {}",
+        names.join(", ")
+    ))
+}
+
+fn status(root: &std::path::Path, fail_on: &[State]) -> i32 {
     let mut ws = match workspace::load(root) {
         Ok(ws) => ws,
         Err(e) => return fail(e),
     };
     let cross_file = validate::validate(&ws);
     ws.errors.extend(cross_file);
-    if ws.errors.is_empty() {
-        println!(
-            "{} requirements, {} features",
-            ws.requirements.len(),
-            ws.features.len()
-        );
-        return 0;
+    if !ws.errors.is_empty() {
+        for e in &ws.errors {
+            eprintln!("structure error: {e}");
+        }
+        return 1;
     }
-    for e in &ws.errors {
-        eprintln!("structure error: {e}");
+    let report = judge::judge(&ws);
+    print_report(&report);
+    if fail_on.iter().any(|s| report.present().contains(s)) {
+        1
+    } else {
+        0
     }
-    1
+}
+
+fn print_report(report: &judge::Report) {
+    for r in &report.requirements {
+        let mut tags = Vec::new();
+        if r.unsatisfied {
+            tags.push("unsatisfied");
+        }
+        if r.accepted_with_unknowns {
+            tags.push("accepted_with_unknowns");
+        }
+        if tags.is_empty() {
+            println!("{}", r.id);
+        } else {
+            println!("{} [{}]", r.id, tags.join(", "));
+        }
+        for (feature, reason) in &r.dangling {
+            let DanglingReason::Rejected = reason;
+            println!("  {feature}: dangling (the requirement is rejected)");
+        }
+    }
+    for (uid, features) in &report.missing {
+        println!("(missing requirement {uid})");
+        for feature in features {
+            println!("  {feature}: dangling (the requirement {uid} does not exist)");
+        }
+    }
 }
 
 fn fail(e: impl std::fmt::Display) -> i32 {
