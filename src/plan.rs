@@ -7,6 +7,6 @@ pub struct Plan {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Op {
-    CreateDir(PathBuf),
-    CreateFile { path: PathBuf, content: String },
+    EnsureDir(PathBuf),
+    CreateFileIfAbsent { path: PathBuf, content: String },
 }

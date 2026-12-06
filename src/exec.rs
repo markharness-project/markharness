@@ -7,18 +7,19 @@ use crate::plan::{Op, Plan};
 pub fn execute(plan: &Plan) -> io::Result<()> {
     for op in &plan.ops {
         match op {
-            Op::CreateDir(path) => {
+            Op::EnsureDir(path) => {
                 fs::create_dir_all(path).map_err(|e| context(e, "create directory", path))?
             }
-            Op::CreateFile { path, content } => {
-                create_file(path, content).map_err(|e| context(e, "create file", path))?
+            Op::CreateFileIfAbsent { path, content } => {
+                create_file_atomically_if_absent(path, content)
+                    .map_err(|e| context(e, "create file", path))?
             }
         }
     }
     Ok(())
 }
 
-fn create_file(path: &Path, content: &str) -> io::Result<()> {
+fn create_file_atomically_if_absent(path: &Path, content: &str) -> io::Result<()> {
     let name = path.file_name().expect("file name").to_string_lossy();
     let (tmp, mut file) = create_temporary(path, &name)?;
     let written = file
