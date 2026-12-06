@@ -1,4 +1,5 @@
 use std::collections::BTreeSet;
+use std::fmt;
 use std::path::Path;
 use std::process::Command;
 
@@ -7,7 +8,16 @@ use serde_json::Value;
 use crate::model::Body;
 use crate::workspace::{StructureError, Workspace};
 
-pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), String> {
+#[derive(Debug)]
+pub struct StrictdocError(String);
+
+impl fmt::Display for StrictdocError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), StrictdocError> {
     let sources: Vec<(&String, &str)> = ws
         .requirements
         .iter()
@@ -32,9 +42,9 @@ pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), String> {
     Ok(())
 }
 
-fn export(root: &Path) -> Result<String, String> {
-    let out =
-        tempfile::tempdir().map_err(|e| format!("cannot create a temporary directory: {e}"))?;
+fn export(root: &Path) -> Result<String, StrictdocError> {
+    let out = tempfile::tempdir()
+        .map_err(|e| StrictdocError(format!("cannot create a temporary directory: {e}")))?;
     let output = Command::new("strictdoc")
         .args(["export", "--formats", "json", "--output-dir"])
         .arg(out.path())
@@ -42,7 +52,7 @@ fn export(root: &Path) -> Result<String, String> {
         .arg(".")
         .current_dir(root)
         .output()
-        .map_err(|e| format!("cannot run `strictdoc`: {e}"))?;
+        .map_err(|e| StrictdocError(format!("cannot run `strictdoc`: {e}")))?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -51,26 +61,29 @@ fn export(root: &Path) -> Result<String, String> {
         } else {
             stderr
         };
-        return Err(format!(
+        return Err(StrictdocError(format!(
             "`strictdoc export` failed ({}):\n{}",
             output.status,
             detail.trim_end()
-        ));
+        )));
     }
     let file = out.path().join("json").join("index.json");
     let bytes = std::fs::read(&file).map_err(|e| {
-        format!(
+        StrictdocError(format!(
             "cannot read the output of `strictdoc export` ({}): {e}",
             file.display()
-        )
+        ))
     })?;
     String::from_utf8(bytes)
-        .map_err(|_| "the output of `strictdoc export` is not UTF-8".to_string())
+        .map_err(|_| StrictdocError("the output of `strictdoc export` is not UTF-8".to_string()))
 }
 
-fn requirement_mids(json: &str) -> Result<BTreeSet<String>, String> {
-    let root: Value = serde_json::from_str(json)
-        .map_err(|e| format!("cannot parse the output of `strictdoc export`: {e}"))?;
+fn requirement_mids(json: &str) -> Result<BTreeSet<String>, StrictdocError> {
+    let root: Value = serde_json::from_str(json).map_err(|e| {
+        StrictdocError(format!(
+            "cannot parse the output of `strictdoc export`: {e}"
+        ))
+    })?;
     let mut mids = BTreeSet::new();
     let mut stack = vec![&root];
     while let Some(value) = stack.pop() {
