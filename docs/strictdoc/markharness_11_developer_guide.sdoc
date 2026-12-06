@@ -161,6 +161,8 @@ TITLE: StrictDoc の版
 MID: 2441cfb6eb484e16b6783adb26f733c1
 STATEMENT: >>>
 markharness が実行する StrictDoc の版は、CI で使う版と同じにすること。JSON 出力の形は版で変わりうる。版を上げるときは、JSON 出力を確かめ、CI の版と同じコミットで変えること。
+
+最新版の StrictDoc で ``cargo test`` を走らせる定期ジョブ(``strictdoc-latest``)は、上流の変化を知るための確認用であり、版の基準ではない。このジョブが失敗したら、失敗した版を調べ、JSON 出力の読み取りを直すか、版を固定したままにするかを決めること。
 <<<
 
 [[/SECTION]]

@@ -1,0 +1,29 @@
+name: StrictDoc latest
+
+# 最新版の StrictDoc で、テストを走らせる。上流の変化で、JSON 出力の読み取りが壊れたことを、
+# PR と無関係に知るための確認用。PR の CI(ci.yml)は、版を固定している。
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/strictdoc-latest.yml
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --upgrade strictdoc
+      - run: strictdoc --version
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup default stable
+      - run: cargo test
