@@ -9,13 +9,6 @@ pub enum State {
     Unsatisfied,
 }
 
-impl State {
-    pub const NAMES: [(&'static str, State); 2] = [
-        ("dangling", State::Dangling),
-        ("unsatisfied", State::Unsatisfied),
-    ];
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DanglingReason {
     Rejected,

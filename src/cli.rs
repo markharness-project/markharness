@@ -64,18 +64,34 @@ pub fn run() -> Exit {
     }
 }
 
+enum StateName {
+    Judged(State),
+    NotYetAvailable,
+    Informational,
+}
+
+const STATE_NAMES: [(&str, StateName); 7] = [
+    ("dangling", StateName::Judged(State::Dangling)),
+    ("unsatisfied", StateName::Judged(State::Unsatisfied)),
+    ("unreviewed", StateName::NotYetAvailable),
+    ("suspect", StateName::NotYetAvailable),
+    ("unguaranteed", StateName::NotYetAvailable),
+    ("binding_stale", StateName::NotYetAvailable),
+    ("accepted_with_unknowns", StateName::Informational),
+];
+
 fn parse_state(s: &str) -> Result<State, String> {
-    if let Some((_, state)) = State::NAMES.iter().find(|(name, _)| *name == s) {
-        return Ok(*state);
-    }
-    let reason = match s {
-        "unreviewed" | "suspect" | "unguaranteed" | "binding_stale" => {
-            "is not available in this version"
-        }
-        "accepted_with_unknowns" => "is informational and cannot be used",
-        _ => "is not a state name",
+    let reason = match STATE_NAMES.iter().find(|(name, _)| *name == s) {
+        Some((_, StateName::Judged(state))) => return Ok(*state),
+        Some((_, StateName::NotYetAvailable)) => "is not available in this version",
+        Some((_, StateName::Informational)) => "is informational and cannot be used",
+        None => "is not a state name",
     };
-    let names: Vec<&str> = State::NAMES.iter().map(|(n, _)| *n).collect();
+    let names: Vec<&str> = STATE_NAMES
+        .iter()
+        .filter(|(_, kind)| matches!(kind, StateName::Judged(_)))
+        .map(|(name, _)| *name)
+        .collect();
     Err(format!(
         "{s:?} {reason}; expected one of: {}",
         names.join(", ")
