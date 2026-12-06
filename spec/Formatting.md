@@ -44,7 +44,7 @@ status: accepted            # status・origin・unknowns はこのファイル�
 ```
 
 - 照合には、MID で特定した要求の STATEMENT の文字列値を使う。値は、`strictdoc export --formats json` の出力から取る。
-- MID が見つからない、または複数見つかれば、構造エラーとして拒否する。
+- MID が見つからなければ、構造エラーとして拒否する。
 - StrictDoc を実行できなければ、終了コード2にする。`source` を持つ要求が無ければ、StrictDoc は実行しない。
 - StrictDoc 側の要求同士の親子関係は取り込まない。
 

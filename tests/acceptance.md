@@ -68,7 +68,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-055 | Scenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | 後 |
 | AC-056 | Scenarioの表示IDが、書式に反する、またはファイル名と食い違う | `apply` と `build` が構造エラーで拒否すること。 | structure-error | 後 |
 | AC-057 | `source` を持つ要求があり、StrictDoc を実行できない | 終了コード2を返すこと。 | requirement, strictdoc | MVP |
-| AC-058 | `source.mid` の MID が、StrictDoc の要求に無い、または複数ある | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
+| AC-058 | `source.mid` の MID が、StrictDoc の要求に無い | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
 | AC-060 | `init` を2回実行する | 2回目は何も変えず、結果が同じであること。すでにあるファイルとディレクトリは変わらず、足りないものだけが作られること。 | init | MVP |
 | AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できない状態名であり、状態の有無にかかわらず、入力不正として終了コード2で拒否すること(終了コード1にはならない)。MVP のあいだだけの振る舞いで、M4 で指定できるようになる。 | structure-error | MVP |
