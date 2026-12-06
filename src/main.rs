@@ -9,5 +9,5 @@ mod validate;
 mod workspace;
 
 fn main() {
-    std::process::exit(cli::run());
+    std::process::exit(cli::run().code());
 }

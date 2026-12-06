@@ -22,12 +22,33 @@ enum Command {
     },
 }
 
-pub fn run() -> i32 {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Exit {
+    Ok,
+    Findings,
+    InvalidInput,
+}
+
+impl Exit {
+    pub fn code(self) -> i32 {
+        match self {
+            Exit::Ok => 0,
+            Exit::Findings => 1,
+            Exit::InvalidInput => 2,
+        }
+    }
+}
+
+pub fn run() -> Exit {
     let cli = match Cli::try_parse() {
         Ok(cli) => cli,
         Err(e) => {
             let _ = e.print();
-            return if e.use_stderr() { 2 } else { 0 };
+            return if e.use_stderr() {
+                Exit::InvalidInput
+            } else {
+                Exit::Ok
+            };
         }
     };
     let root = match std::env::current_dir() {
@@ -36,7 +57,7 @@ pub fn run() -> i32 {
     };
     match cli.command {
         Command::Init => match exec::execute(&init::plan(&root)) {
-            Ok(()) => 0,
+            Ok(()) => Exit::Ok,
             Err(e) => fail(e),
         },
         Command::Status { fail_on } => status(&root, &fail_on),
@@ -61,7 +82,7 @@ fn parse_state(s: &str) -> Result<State, String> {
     ))
 }
 
-fn status(root: &std::path::Path, fail_on: &[State]) -> i32 {
+fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
     let mut ws = match workspace::load(root) {
         Ok(ws) => ws,
         Err(e) => return fail(e),
@@ -75,14 +96,14 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> i32 {
         for e in &ws.errors {
             eprintln!("structure error: {e}");
         }
-        return 1;
+        return Exit::Findings;
     }
     let report = judge::judge(&ws);
     print_report(&report);
     if fail_on.iter().any(|s| report.present().contains(s)) {
-        1
+        Exit::Findings
     } else {
-        0
+        Exit::Ok
     }
 }
 
@@ -113,7 +134,7 @@ fn print_report(report: &judge::Report) {
     }
 }
 
-fn fail(e: impl std::fmt::Display) -> i32 {
+fn fail(e: impl std::fmt::Display) -> Exit {
     eprintln!("error: {e}");
-    2
+    Exit::InvalidInput
 }
