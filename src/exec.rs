@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 use crate::plan::{Op, Plan};
 
-/// `Plan` を書く唯一の場所。
 pub fn execute(plan: &Plan) -> io::Result<()> {
     for op in &plan.ops {
         match op {
@@ -19,9 +18,6 @@ pub fn execute(plan: &Plan) -> io::Result<()> {
     Ok(())
 }
 
-/// 無いときだけ作る。中身を書いた一時ファイルをハードリンクで置くので、
-/// 途中の状態が見えず、既存のファイルは上書きしない。
-/// 一時ファイルの名前が、残骸や別のプロセスと重なったときは、次の名前に進める。
 fn create_file(path: &Path, content: &str) -> io::Result<()> {
     let name = path.file_name().expect("file name").to_string_lossy();
     let (tmp, mut file) = create_temporary(path, &name)?;
@@ -50,7 +46,6 @@ fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> 
     Err(io::Error::other("could not create a temporary file"))
 }
 
-/// 失敗した操作とパスを、OS のエラーの前に足す。
 fn context(e: io::Error, operation: &str, path: &Path) -> io::Error {
     io::Error::new(
         e.kind(),

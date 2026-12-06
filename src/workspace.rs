@@ -1,6 +1,3 @@
-//! `.markharness/` を読み、`Workspace` にする。ファイルシステムとの境界の1つ。
-//! 文字コードの検査と YAML の読み込みもここで行い、型に合わないファイルは構造エラーとして集める。
-
 use std::fmt;
 use std::fs;
 use std::io;
@@ -14,7 +11,6 @@ use crate::model::{DisplayId, Feature, Requirement};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
-/// 構造エラー。`path` はプロジェクトルートからの相対で、区切りは `/`。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StructureError {
     pub path: String,
@@ -29,17 +25,13 @@ impl fmt::Display for StructureError {
 
 #[derive(Debug, Default)]
 pub struct Workspace {
-    /// 読めたものだけ。(プロジェクトルートからの相対パス, 要素)
     pub requirements: Vec<(String, Requirement)>,
     pub features: Vec<(String, Feature)>,
-    /// 読み込みで見つかった構造エラー。
     pub errors: Vec<StructureError>,
 }
 
-/// 読み込めない理由。どちらも入力不正(終了コード 2)にする。
 #[derive(Debug)]
 pub enum LoadError {
-    /// `init` が必要。管理ディレクトリが無い、または `schema_version` が未知。
     NotInitialized(String),
     Io(io::Error),
 }
@@ -55,7 +47,6 @@ impl fmt::Display for LoadError {
     }
 }
 
-/// 実行したディレクトリ(プロジェクトルート)の `.markharness/` を読む。
 pub fn load(root: &Path) -> Result<Workspace, LoadError> {
     let base = root.join(MANAGED_DIR);
     check_config(&base)?;
@@ -109,7 +100,6 @@ fn check_config(base: &Path) -> Result<(), LoadError> {
     }
 }
 
-/// `requirements/<id>.yml`。名前に合わないものは読まずに無視する。
 fn list_requirement_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, LoadError> {
     let mut out = Vec::new();
     for (name, path, is_file) in entries(dir)? {
@@ -121,7 +111,6 @@ fn list_requirement_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)
     Ok(out)
 }
 
-/// `features/<id>/feature.yml`。名前に合わないもの、`feature.yml` 以外は読まずに無視する。
 fn list_feature_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, LoadError> {
     let mut out = Vec::new();
     for (name, path, is_file) in entries(dir)? {
@@ -136,7 +125,6 @@ fn list_feature_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, L
     Ok(out)
 }
 
-/// 名前の昇順(出力を決定的にする)。UTF-8 でない名前は、書式に合わないので除く。
 fn entries(dir: &Path) -> Result<Vec<(String, std::path::PathBuf, bool)>, LoadError> {
     let read = fs::read_dir(dir).map_err(|e| io_error(e, "read directory", dir))?;
     let mut out = Vec::new();
@@ -175,7 +163,6 @@ fn read_entity<T: DeserializeOwned>(
     }
 }
 
-/// YAML のバイト列を UTF-8 の文字列にする。先頭の BOM は1回だけ読み飛ばす。
 fn decode(bytes: Vec<u8>) -> Result<String, String> {
     const NOT_UTF8: &str = "the file is not UTF-8";
     if bytes.starts_with(&[0xFF, 0xFE])

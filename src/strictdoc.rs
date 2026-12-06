@@ -1,6 +1,3 @@
-//! StrictDoc の実行と、MID による要求の引き当て。外部との境界の1つ。
-//! `strictdoc export --formats json` の出力だけで読む。独自のパーサーは持たない。
-
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
@@ -10,10 +7,6 @@ use serde_json::Value;
 use crate::model::Body;
 use crate::workspace::{StructureError, Workspace};
 
-/// `source` を持つ要求の MID が、StrictDoc の要求にあるかを確かめる。無ければ、構造エラーにする。
-/// 本文の利用(fingerprint)は、チケット 08 で足す。
-/// `source` を持つ要求が無ければ、StrictDoc を実行しない。
-/// `Err` は StrictDoc を実行できない場合で、入力不正(終了コード 2)にする。
 pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), String> {
     let sources: Vec<(&String, &str)> = ws
         .requirements
@@ -39,14 +32,13 @@ pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), String> {
     Ok(())
 }
 
-/// プロジェクトルートで `strictdoc export --formats json` を実行し、JSON を返す。
-/// 設定ファイル(`strictdoc_config.py`)の探索はルートで行われる。出力は一時ディレクトリへ出す。
 fn export(root: &Path) -> Result<String, String> {
     let out =
         tempfile::tempdir().map_err(|e| format!("cannot create a temporary directory: {e}"))?;
     let output = Command::new("strictdoc")
         .args(["export", "--formats", "json", "--output-dir"])
         .arg(out.path())
+        // StrictDoc は、設定ファイル(`strictdoc_config.py`)を、最初の入力パスで探す。
         .arg(".")
         .current_dir(root)
         .output()
@@ -76,8 +68,6 @@ fn export(root: &Path) -> Result<String, String> {
         .map_err(|_| "the output of `strictdoc export` is not UTF-8".to_string())
 }
 
-/// JSON の中の要求の MID を集める。
-/// 要求とは、`MID` と文字列の `STATEMENT` を持つ、`REQUIREMENT` 型のノード。
 fn requirement_mids(json: &str) -> Result<BTreeSet<String>, String> {
     let root: Value = serde_json::from_str(json)
         .map_err(|e| format!("cannot parse the output of `strictdoc export`: {e}"))?;

@@ -1,13 +1,8 @@
-//! 永続エンティティの型。型に合わない入力は、読み込みで構造エラーになる。
-//! 後続のコマンドが読むフィールドを含むので、いまは使われないものがある。
-#![allow(dead_code)]
-
 use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::Deserialize;
 
-/// UID。26文字の大文字の ULID(Crockford base32)。
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(try_from = "String")]
 pub struct Uid(String);
@@ -35,7 +30,6 @@ impl fmt::Display for Uid {
     }
 }
 
-/// 表示ID。`^[a-z0-9]+(-[a-z0-9]+)*$` に合う。ファイル名にも使う。
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(try_from = "String")]
 pub struct DisplayId(String);
@@ -70,7 +64,6 @@ impl TryFrom<String> for DisplayId {
     }
 }
 
-/// Feature が満たす要求の UID。1件以上で、空の値は作れない。
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "Vec<Uid>")]
 pub struct Satisfies(Vec<Uid>);
@@ -114,7 +107,6 @@ pub struct Source {
     pub mid: String,
 }
 
-/// 要求の本文の持ち方。`statement` を持つか、StrictDoc の要求を `source` で指すかの、どちらか一方。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Body {
     Statement(String),
@@ -168,7 +160,6 @@ impl TryFrom<RawRequirement> for Requirement {
     }
 }
 
-/// `review` が書く確認記録。
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Reviewed {

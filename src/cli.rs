@@ -22,7 +22,6 @@ enum Command {
     },
 }
 
-/// 終了コード: 0 問題なし、1 状態または構造エラー、2 入力不正。
 pub fn run() -> i32 {
     let cli = match Cli::try_parse() {
         Ok(cli) => cli,
@@ -49,7 +48,6 @@ fn parse_state(s: &str) -> Result<State, String> {
         return Ok(*state);
     }
     let reason = match s {
-        // 判定をまだ実装していない状態。MVP の途中で足していく。
         "unreviewed" | "suspect" | "unguaranteed" | "binding_stale" => {
             "is not available in this version"
         }
