@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 
 use crate::judge::{self, DanglingReason, State};
-use crate::{exec, init, validate, workspace};
+use crate::{exec, init, strictdoc, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -70,6 +70,9 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> i32 {
     };
     let cross_file = validate::validate(&ws);
     ws.errors.extend(cross_file);
+    if let Err(e) = strictdoc::resolve(root, &mut ws) {
+        return fail(e);
+    }
     if !ws.errors.is_empty() {
         for e in &ws.errors {
             eprintln!("structure error: {e}");

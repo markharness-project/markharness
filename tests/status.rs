@@ -327,15 +327,6 @@ fn ac_040_requirement_needs_exactly_one_of_statement_and_source() {
 }
 
 #[test]
-fn requirement_with_source_instead_of_statement_is_readable() {
-    let repo = valid_workspace();
-    let text = format!("uid: {U1}\nid: req-a\nsource:\n  mid: abc\nstatus: accepted\norigin: x\n");
-    write(&repo, ".markharness/requirements/req-a.yml", text);
-    let run = status(&repo);
-    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
-}
-
-#[test]
 fn stored_feature_with_reviewed_is_readable() {
     let repo = valid_workspace();
     let text = format!(
@@ -681,4 +672,76 @@ fn ac_066_features_with_a_state_are_listed_under_their_requirement_with_reason()
         reason_line.contains("dangling") && reason_line.contains("rejected"),
         "理由が無い: {out}"
     );
+}
+
+const MID_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+/// StrictDoc の文書。`MID_A` を持つ要求が1件ある。
+fn strictdoc_fixture(repo: &Repo) {
+    write(
+        repo,
+        "docs/req.sdoc",
+        format!(
+            "[DOCUMENT]\nTITLE: Fixture\nOPTIONS:\n  ENABLE_MID: True\n\n\
+             [REQUIREMENT]\nMID: {MID_A}\nSTATEMENT: 本文A\n"
+        ),
+    );
+}
+
+fn source_requirement(uid: &str, id: &str, mid: &str) -> String {
+    format!(
+        "uid: {uid}\nid: {id}\nstatus: accepted\norigin: https://example.com/issues/1\n\
+         source:\n  mid: {mid}\n"
+    )
+}
+
+fn with_source(mid: &str) -> Repo {
+    let repo = initialized();
+    strictdoc_fixture(&repo);
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        source_requirement(U1, "req-a", mid),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    repo
+}
+
+#[test]
+fn ac_058_unique_mid_is_resolved_without_writing_anything() {
+    let repo = with_source(MID_A);
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_058_mid_not_in_strictdoc_is_a_structure_error() {
+    let repo = with_source("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    let run = status(&repo);
+    assert_structure_error(&run, "requirements/req-a.yml");
+    assert!(run.stderr.contains("not found"), "stderr: {}", run.stderr);
+}
+
+#[test]
+fn ac_057_strictdoc_not_runnable_exits_with_2() {
+    let repo = with_source(MID_A);
+    let empty = tempfile::tempdir().unwrap();
+    let run = repo.run_with_path(empty.path(), &["status"]);
+    assert_eq!(run.code, 2, "stderr: {}", run.stderr);
+    assert!(run.stderr.contains("strictdoc"), "stderr: {}", run.stderr);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_057_strictdoc_is_not_run_without_source_requirements() {
+    let repo = valid_workspace();
+    let empty = tempfile::tempdir().unwrap();
+    let run = repo.run_with_path(empty.path(), &["status"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(run.diff(), Diff::default());
 }

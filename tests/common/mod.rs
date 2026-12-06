@@ -74,14 +74,24 @@ impl Repo {
         self.run_in(Path::new(""), args)
     }
 
+    /// `PATH` を差し替えて実行する。外部コマンドを見つけられない状況を作る。
+    pub fn run_with_path(&self, path: &Path, args: &[&str]) -> Run {
+        self.run_with(Path::new(""), args, Some(path))
+    }
+
     /// リポジトリ内の `subdir`(ルートからの相対)をカレントにして実行する。
     pub fn run_in(&self, subdir: &Path, args: &[&str]) -> Run {
+        self.run_with(subdir, args, None)
+    }
+
+    fn run_with(&self, subdir: &Path, args: &[&str], path: Option<&Path>) -> Run {
         let before = self.snapshot();
-        let output = Command::new(env!("CARGO_BIN_EXE_markharness"))
-            .args(args)
-            .current_dir(self.path().join(subdir))
-            .output()
-            .expect("run markharness");
+        let mut command = Command::new(env!("CARGO_BIN_EXE_markharness"));
+        command.args(args).current_dir(self.path().join(subdir));
+        if let Some(path) = path {
+            command.env("PATH", path);
+        }
+        let output = command.output().expect("run markharness");
         let after = self.snapshot();
         Run {
             code: output.status.code().expect("exit code"),
