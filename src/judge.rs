@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::model::{RequirementStatus, Uid};
+use crate::model::{DisplayId, RequirementStatus, Uid};
 use crate::workspace::Workspace;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -11,16 +11,16 @@ pub enum State {
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct RequirementEntry {
-    pub id: String,
+    pub id: DisplayId,
     pub unsatisfied: bool,
     pub accepted_with_unknowns: bool,
-    pub dangling_features: Vec<String>,
+    pub dangling_features: Vec<DisplayId>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
     pub requirements: Vec<RequirementEntry>,
-    pub missing: BTreeMap<Uid, Vec<String>>,
+    pub missing: BTreeMap<Uid, Vec<DisplayId>>,
 }
 
 impl Report {
@@ -46,7 +46,7 @@ pub fn judge(ws: &Workspace) -> Report {
         .requirements
         .iter()
         .map(|(_, r)| RequirementEntry {
-            id: r.id.as_str().to_string(),
+            id: r.id.clone(),
             unsatisfied: false,
             accepted_with_unknowns: r.status == RequirementStatus::Accepted
                 && !r.unknowns.is_empty(),
@@ -60,21 +60,16 @@ pub fn judge(ws: &Workspace) -> Report {
         .map(|(i, (_, r))| (&r.uid, i))
         .collect();
     let mut satisfied = vec![false; requirements.len()];
-    let mut missing: BTreeMap<Uid, Vec<String>> = BTreeMap::new();
+    let mut missing: BTreeMap<Uid, Vec<DisplayId>> = BTreeMap::new();
 
     for (_, f) in &ws.features {
         for uid in f.satisfies.as_slice() {
             match index.get(uid) {
-                None => missing
-                    .entry(uid.clone())
-                    .or_default()
-                    .push(f.id.as_str().to_string()),
+                None => missing.entry(uid.clone()).or_default().push(f.id.clone()),
                 Some(&i) => {
                     satisfied[i] = true;
                     if ws.requirements[i].1.status == RequirementStatus::Rejected {
-                        requirements[i]
-                            .dangling_features
-                            .push(f.id.as_str().to_string());
+                        requirements[i].dangling_features.push(f.id.clone());
                     }
                 }
             }
