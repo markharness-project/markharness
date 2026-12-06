@@ -185,6 +185,35 @@ fn ac_037_same_display_id_in_two_files_is_a_structure_error() {
 }
 
 #[test]
+fn ac_071_same_uid_across_requirement_and_feature() {
+    let repo = valid_workspace();
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U1, "feat-a", &format!("[{U1}]")),
+    );
+    let run = status(&repo);
+    assert_structure_error(&run, "requirements/req-a.yml");
+    assert!(
+        run.stderr.contains("features/feat-a/feature.yml"),
+        "stderr: {}",
+        run.stderr
+    );
+}
+
+#[test]
+fn ac_071_same_uid_between_two_requirements() {
+    let repo = valid_workspace();
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement(U1, "req-b"),
+    );
+    let run = status(&repo);
+    assert_structure_error(&run, "requirements/req-b.yml");
+}
+
+#[test]
 fn ac_037_display_id_violating_the_format_in_a_requirement() {
     let repo = valid_workspace();
     write(
