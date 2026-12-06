@@ -15,8 +15,14 @@ pub fn plan(repo_root: &Path) -> Plan {
         let dir = base.join(name);
         ops.push(Op::CreateDir(dir.clone()));
         // 空のままでも Git などの管理に残るよう、空のファイルを置く。
-        ops.push(Op::CreateFile { path: dir.join(".keep"), content: String::new() });
+        ops.push(Op::CreateFile {
+            path: dir.join(".keep"),
+            content: String::new(),
+        });
     }
-    ops.push(Op::CreateFile { path: base.join("config.yml"), content: CONFIG.to_string() });
+    ops.push(Op::CreateFile {
+        path: base.join("config.yml"),
+        content: CONFIG.to_string(),
+    });
     Plan { ops }
 }
