@@ -11,9 +11,32 @@ use crate::model::{DisplayId, Feature, Requirement};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RelPath(String);
+
+impl RelPath {
+    pub fn requirement(id: &str) -> RelPath {
+        RelPath(format!("{MANAGED_DIR}/requirements/{id}.yml"))
+    }
+
+    pub fn feature(id: &str) -> RelPath {
+        RelPath(format!("{MANAGED_DIR}/features/{id}/feature.yml"))
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for RelPath {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StructureError {
-    pub path: String,
+    pub path: RelPath,
     pub message: String,
 }
 
@@ -25,8 +48,8 @@ impl fmt::Display for StructureError {
 
 #[derive(Debug, Default)]
 pub struct Workspace {
-    pub requirements: Vec<(String, Requirement)>,
-    pub features: Vec<(String, Feature)>,
+    pub requirements: Vec<(RelPath, Requirement)>,
+    pub features: Vec<(RelPath, Feature)>,
     pub errors: Vec<StructureError>,
 }
 
@@ -52,13 +75,13 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
     check_config(&base)?;
     let mut ws = Workspace::default();
     for (name, entry_path) in list_requirement_files(&base.join("requirements"))? {
-        let rel = format!("{MANAGED_DIR}/requirements/{name}");
+        let rel = RelPath::requirement(name.strip_suffix(".yml").unwrap_or(&name));
         if let Some(r) = read_entity(&entry_path, &rel, &mut ws.errors)? {
             ws.requirements.push((rel, r));
         }
     }
     for (dir, entry_path) in list_feature_files(&base.join("features"))? {
-        let rel = format!("{MANAGED_DIR}/features/{dir}/feature.yml");
+        let rel = RelPath::feature(&dir);
         if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
             ws.features.push((rel, f));
         }
@@ -145,7 +168,7 @@ fn entries(dir: &Path) -> Result<Vec<(String, std::path::PathBuf, bool)>, LoadEr
 
 fn read_entity<T: DeserializeOwned>(
     path: &Path,
-    rel: &str,
+    rel: &RelPath,
     errors: &mut Vec<StructureError>,
 ) -> Result<Option<T>, LoadError> {
     let bytes = fs::read(path).map_err(|e| io_error(e, "read file", path))?;
@@ -155,7 +178,7 @@ fn read_entity<T: DeserializeOwned>(
         Ok(v) => Ok(Some(v)),
         Err(message) => {
             errors.push(StructureError {
-                path: rel.to_string(),
+                path: rel.clone(),
                 message,
             });
             Ok(None)

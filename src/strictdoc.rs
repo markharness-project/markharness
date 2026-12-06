@@ -6,7 +6,7 @@ use std::process::Command;
 use serde_json::Value;
 
 use crate::model::Body;
-use crate::workspace::{StructureError, Workspace};
+use crate::workspace::{RelPath, StructureError, Workspace};
 
 #[derive(Debug)]
 pub struct StrictdocError(String);
@@ -18,7 +18,7 @@ impl fmt::Display for StrictdocError {
 }
 
 pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), StrictdocError> {
-    let sources: Vec<(&String, &str)> = ws
+    let sources: Vec<(&RelPath, &str)> = ws
         .requirements
         .iter()
         .filter_map(|(path, r)| match &r.body {
