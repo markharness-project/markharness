@@ -1,6 +1,6 @@
 use clap::{Parser, Subcommand};
 
-use crate::judge::{self, DanglingReason, State};
+use crate::judge::{self, State};
 use crate::{exec, init, strictdoc, validate, workspace};
 
 #[derive(Parser)]
@@ -137,8 +137,7 @@ fn print_report(report: &judge::Report) {
         } else {
             println!("{} [{}]", r.id, tags.join(", "));
         }
-        for (feature, reason) in &r.dangling {
-            let DanglingReason::Rejected = reason;
+        for feature in &r.dangling_features {
             println!("  {feature}: dangling (the requirement is rejected)");
         }
     }
