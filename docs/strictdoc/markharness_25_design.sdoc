@@ -242,7 +242,7 @@ TITLE: 外部ツールとの連携
 [TEXT]
 MID: 2834260116104cfaae9b5cefaa3ed199
 STATEMENT: >>>
-要求の正本を StrictDoc に置く場合、Requirement は MID で要求を指す。照合には、``strictdoc export --formats json`` の出力から、MID で特定した要求の STATEMENT を使う。MID が見つからない、または複数あれば、構造エラーにする。StrictDoc を実行できなければ、終了コード2にする。StrictDoc 側の要求同士の親子関係は取り込まない。
+要求の正本を StrictDoc に置く場合、Requirement は MID で要求を指す。照合には、``strictdoc export --formats json`` の出力から、MID で特定した要求の STATEMENT を使う。MID が見つからなければ、構造エラーにする。StrictDoc を実行できなければ、終了コード2にする。StrictDoc 側の要求同士の親子関係は取り込まない。
 <<<
 
 [[/SECTION]]

@@ -458,7 +458,7 @@ STATUS: Draft
 TAGS: data-model, strictdoc, structure-error
 TITLE: MIDの不在と重複
 STATEMENT: >>>
-指定したMIDがStrictDocの要求に見つからない、または複数見つかる場合、構造エラーとすること。
+指定したMIDがStrictDocの要求に見つからない場合、構造エラーとすること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -762,7 +762,7 @@ STATUS: Draft
 TAGS: structure-error
 TITLE: statusの構造エラー
 STATEMENT: >>>
-``status`` は、保存されたファイルに構造エラー([LINK: TKT-SE-001])がある場合、それを報告して終了コード1を返すこと。StrictDocのMIDが見つからない、または複数見つかる場合も同じとする。
+``status`` は、保存されたファイルに構造エラー([LINK: TKT-SE-001])がある場合、それを報告して終了コード1を返すこと。StrictDocのMIDが見つからない場合も同じとする。
 <<<
 RELATIONS:
 - TYPE: Parent
