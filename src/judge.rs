@@ -9,17 +9,12 @@ pub enum State {
     Unsatisfied,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DanglingReason {
-    Rejected,
-}
-
 #[derive(Debug, PartialEq, Eq)]
 pub struct RequirementEntry {
     pub id: String,
     pub unsatisfied: bool,
     pub accepted_with_unknowns: bool,
-    pub dangling: Vec<(String, DanglingReason)>,
+    pub dangling_features: Vec<String>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -34,7 +29,12 @@ impl Report {
         if self.requirements.iter().any(|r| r.unsatisfied) {
             out.insert(State::Unsatisfied);
         }
-        if !self.missing.is_empty() || self.requirements.iter().any(|r| !r.dangling.is_empty()) {
+        if !self.missing.is_empty()
+            || self
+                .requirements
+                .iter()
+                .any(|r| !r.dangling_features.is_empty())
+        {
             out.insert(State::Dangling);
         }
         out
@@ -50,7 +50,7 @@ pub fn judge(ws: &Workspace) -> Report {
             unsatisfied: false,
             accepted_with_unknowns: r.status == RequirementStatus::Accepted
                 && !r.unknowns.is_empty(),
-            dangling: Vec::new(),
+            dangling_features: Vec::new(),
         })
         .collect();
     let index: BTreeMap<&Uid, usize> = ws
@@ -73,8 +73,8 @@ pub fn judge(ws: &Workspace) -> Report {
                     satisfied[i] = true;
                     if ws.requirements[i].1.status == RequirementStatus::Rejected {
                         requirements[i]
-                            .dangling
-                            .push((f.id.as_str().to_string(), DanglingReason::Rejected));
+                            .dangling_features
+                            .push(f.id.as_str().to_string());
                     }
                 }
             }
@@ -127,7 +127,7 @@ mod tests {
     fn rejected_requirement_makes_the_pair_dangling_and_not_unsatisfied() {
         let r = judge(&ws(vec![req("rejected", "")], vec![feat(U1)]));
         assert_eq!(r.present(), BTreeSet::from([State::Dangling]));
-        assert_eq!(r.requirements[0].dangling.len(), 1);
+        assert_eq!(r.requirements[0].dangling_features.len(), 1);
     }
 
     #[test]
