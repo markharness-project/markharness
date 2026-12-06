@@ -50,6 +50,12 @@ impl DisplayId {
     }
 }
 
+impl fmt::Display for DisplayId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 impl TryFrom<String> for DisplayId {
     type Error = String;
 
