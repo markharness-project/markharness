@@ -1,5 +1,3 @@
-//! 読み込んだ `Workspace` の構造エラーを検査する純粋関数。ファイルは触らない。
-
 use std::collections::BTreeMap;
 
 use crate::init::MANAGED_DIR;
@@ -12,8 +10,6 @@ pub fn validate(ws: &Workspace) -> Vec<StructureError> {
     errors
 }
 
-/// ファイル名(Feature ではディレクトリ名)が `id` と食い違う要素を、構造エラーにする。
-/// この規則で、同じ種類の表示IDの重複も防げる。同じディレクトリに同じファイル名は置けないため。
 fn id_mismatches(ws: &Workspace) -> Vec<StructureError> {
     let requirements = ws.requirements.iter().map(|(path, r)| {
         (
@@ -39,7 +35,6 @@ fn id_mismatches(ws: &Workspace) -> Vec<StructureError> {
         .collect()
 }
 
-/// 同じ UID を持つファイルを、すべて構造エラーにする。要素の種類をまたいで見る。
 fn duplicate_uids(ws: &Workspace) -> Vec<StructureError> {
     let mut seen: BTreeMap<&Uid, Vec<&String>> = BTreeMap::new();
     for (path, r) in &ws.requirements {

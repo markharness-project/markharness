@@ -1,13 +1,8 @@
-//! 読み込んだ `Workspace` から判定状態を計算する純粋関数。ファイルは触らない。
-//! 判定状態は計算値で、保存しない。
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{RequirementStatus, Uid};
 use crate::workspace::Workspace;
 
-/// `--fail-on` に指定できる判定状態。判定を実装した状態だけを持つ。
-/// `unreviewed` と `suspect` は、チケット 08・09 で足す。それまでは、`--fail-on` で拒否する。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
     Dangling,
@@ -21,7 +16,6 @@ impl State {
     ];
 }
 
-/// `dangling` の理由。参照先が存在しない場合は、要求が無いので `Report::missing` に入る。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DanglingReason {
     Rejected,
@@ -32,14 +26,12 @@ pub struct RequirementEntry {
     pub id: String,
     pub unsatisfied: bool,
     pub accepted_with_unknowns: bool,
-    /// この要求を参照して `dangling` になる Feature の表示ID。
     pub dangling: Vec<(String, DanglingReason)>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Report {
     pub requirements: Vec<RequirementEntry>,
-    /// 存在しない要求の UID と、それを参照する Feature の表示ID。
     pub missing: BTreeMap<Uid, Vec<String>>,
 }
 
