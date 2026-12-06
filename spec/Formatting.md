@@ -4,6 +4,8 @@ markharness が扱う入力ファイルの書式を定める。保存するの�
 
 すべての参照は不変の UID で行う。表示ID(`id`)は人が読むための識別子で、変更できる。表示IDは、`^[a-z0-9]+(-[a-z0-9]+)*$` に合うものに限る。UID は、26文字の大文字の ULID である。未知のフィールドは構造エラーとして拒否する。
 
+ファイル名は表示IDで決まる。Requirement は `requirements/<id>.yml`、Feature は `features/<id>/feature.yml`、Scenario は `features/<feature-id>/<scenario-id>.yml` に置く。ファイル名(Feature ではディレクトリ名)が `id` と食い違えば、構造エラーとして拒否する。同じディレクトリに同じファイル名は置けないので、同じ種類の表示IDの重複は、この規則で防ぐ。
+
 保存する 4 種類のファイルと TestCase は、プロジェクトルート直下の `.markharness/` に置く。以下のパス(`requirements/` など)は、`.markharness/` からの相対パスである。ただし、Binding の `targets` の `path` は、プロジェクトルートからの相対パスである。
 
 ## 文字コードと BOM
@@ -28,6 +30,8 @@ statement: |                # 確認の照合対象
 unknowns:                   # 当時の資料で確定できない点
   - 閾値の比較が >= か >
 ```
+
+必須のフィールドは、`uid`、`id`、`status`、`origin` と、`statement` または `source` のどちらか一方である。`unknowns` は省略できる。`statement` と `source` を両方書く、またはどちらも書かないときは、構造エラーとして拒否する。
 
 StrictDoc の要求を正本として参照する場合は、`statement` を書かず、`source` で指す。
 
@@ -64,6 +68,8 @@ reviewed:                   # review だけが書く
     01J8...: 9f2c...
   authored_by: human        # 確認時の authored_by
 ```
+
+必須のフィールドは、`uid`、`id`、`title`、`authored_by`、`description`、`satisfies` である。`procedures` と `reviewed` は省略できる。`reviewed` が無い Feature は、確認されていない。
 
 `satisfies` が空の Feature は、構造エラーとして拒否する。
 
