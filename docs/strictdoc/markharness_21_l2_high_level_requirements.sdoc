@@ -744,7 +744,7 @@ STATEMENT: >>>
 - ``targets`` が空の ``mode: automated``
 - 未知のフィールド
 - UIDの重複
-- 表示IDの重複(同じ種類で、同じディレクトリの中)と、表示IDの書式違反([LINK: TKT-L3-007])
+- 表示IDの書式違反([LINK: TKT-L3-007])と、ファイル名(Featureではディレクトリ名)と食い違う表示ID
 - 対応するScenarioが無いBinding
 - ``targets`` を持つ ``mode: manual``
 - プロジェクトルートの外を指す ``path``

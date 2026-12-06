@@ -47,7 +47,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-034 | Featureの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | MVP |
 | AC-035 | `remove` でScenarioを削除 | そのBindingも削除され、 `build` がTestCaseの生成物を削除し、 `build --check` が差分として検出すること。 | scenario, binding | 後 |
 | AC-036 | 対応するScenarioが無いBindingがある | `apply` と `build` が構造エラーで拒否し、 `status` が終了コード1を返すこと。 | binding, structure-error | 後 |
-| AC-037 | Requirement・Featureの表示IDが重複、または書式に反する | `status` が構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
+| AC-037 | Requirement・Featureの表示IDが、書式に反する、またはファイル名(Featureではディレクトリ名)と食い違う | `status` が構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
 | AC-038 | 要求だけ変更して `review --all-suspect` | 満たすFeatureの `suspect` が消えること。 | review | MVP |
 | AC-039 | コミット前の検証先ファイルに `bind` し、そのままコミット | コミット後も `binding_stale` にならないこと。作業ツリーだけが `core.autocrlf` でCRLFになっても同じであること。 | fingerprint, binding | 後 |
 | AC-040 | 手編集で構造エラーを作り、 `status` を実行 | 構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
@@ -66,7 +66,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-053 | AIが機能仕様を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者の承認の対象になること。 | ai, review | MVP |
 | AC-054 | 確認操作数の計測(Scenario・Bindingを含む) | 性質の異なる実PR3件(機能追加・リファクタリング・要求削除)で、PRあたりのFeature・Scenario・Bindingの確認操作数を計測すること。負担が現実的でなければ設計を見直す。 |  | 後 |
 | AC-055 | Scenarioの `authored_by` を `ai` から `human` に書き換え | `unreviewed` になること。 | ai, review | 後 |
-| AC-056 | Scenarioの表示IDが重複、または書式に反する | `apply` と `build` が構造エラーで拒否すること。 | structure-error | 後 |
+| AC-056 | Scenarioの表示IDが、書式に反する、またはファイル名と食い違う | `apply` と `build` が構造エラーで拒否すること。 | structure-error | 後 |
 | AC-057 | `source` を持つ要求があり、StrictDoc を実行できない | 終了コード2を返すこと。 | requirement, strictdoc | MVP |
 | AC-058 | `source.mid` の MID が、StrictDoc の要求に無い、または複数ある | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
