@@ -102,10 +102,11 @@ fn requirement_mids(json: &str) -> Result<BTreeSet<String>, StrictdocError> {
 }
 
 fn requirement_mid(map: &serde_json::Map<String, Value>) -> Option<&str> {
-    if map.get("_NODE_TYPE")?.as_str()? != "REQUIREMENT" {
+    let is_requirement = map.get("_NODE_TYPE").and_then(Value::as_str) == Some("REQUIREMENT");
+    let has_statement = map.get("STATEMENT").is_some_and(Value::is_string);
+    if !(is_requirement && has_statement) {
         return None;
     }
-    map.get("STATEMENT")?.as_str()?;
     map.get("MID")?.as_str()
 }
 
