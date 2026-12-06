@@ -25,7 +25,9 @@ pub fn execute(plan: &Plan) -> io::Result<()> {
 fn create_file(path: &Path, content: &str) -> io::Result<()> {
     let name = path.file_name().expect("file name").to_string_lossy();
     let (tmp, mut file) = create_temporary(path, &name)?;
-    let written = file.write_all(content.as_bytes()).and_then(|()| file.sync_all());
+    let written = file
+        .write_all(content.as_bytes())
+        .and_then(|()| file.sync_all());
     drop(file);
     let linked = written.and_then(|()| fs::hard_link(&tmp, path));
     let _ = fs::remove_file(&tmp);
@@ -50,5 +52,8 @@ fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> 
 
 /// 失敗した操作とパスを、OS のエラーの前に足す。
 fn context(e: io::Error, operation: &str, path: &Path) -> io::Error {
-    io::Error::new(e.kind(), format!("cannot {operation} {}: {e}", path.display()))
+    io::Error::new(
+        e.kind(),
+        format!("cannot {operation} {}: {e}", path.display()),
+    )
 }
