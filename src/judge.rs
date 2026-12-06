@@ -88,6 +88,7 @@ pub fn judge(ws: &Workspace) -> Report {
 mod tests {
     use super::*;
     use crate::model::{Feature, Requirement};
+    use crate::workspace::RelPath;
 
     const U1: &str = "01J8AAAAAAAAAAAAAAAAAAAAAA";
     const U2: &str = "01J8BBBBBBBBBBBBBBBBBBBBBB";
@@ -111,9 +112,12 @@ mod tests {
         Workspace {
             requirements: requirements
                 .into_iter()
-                .map(|r| (String::new(), r))
+                .map(|r| (RelPath::requirement(r.id.as_str()), r))
                 .collect(),
-            features: features.into_iter().map(|f| (String::new(), f)).collect(),
+            features: features
+                .into_iter()
+                .map(|f| (RelPath::feature(f.id.as_str()), f))
+                .collect(),
             errors: Vec::new(),
         }
     }
