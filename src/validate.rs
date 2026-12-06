@@ -4,12 +4,12 @@ use crate::model::Uid;
 use crate::workspace::{RelPath, StructureError, Workspace};
 
 pub fn validate(ws: &Workspace) -> Vec<StructureError> {
-    let mut errors = id_mismatches(ws);
+    let mut errors = ids_not_matching_path(ws);
     errors.extend(duplicate_uids(ws));
     errors
 }
 
-fn id_mismatches(ws: &Workspace) -> Vec<StructureError> {
+fn ids_not_matching_path(ws: &Workspace) -> Vec<StructureError> {
     let requirements = ws
         .requirements
         .iter()
@@ -50,4 +50,43 @@ fn duplicate_uids(ws: &Workspace) -> Vec<StructureError> {
             })
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Requirement;
+
+    fn req(uid: &str) -> Requirement {
+        serde_yaml_ng::from_str(&format!(
+            "uid: {uid}
+id: req-a
+status: accepted
+origin: o
+statement: s
+"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn the_same_display_id_in_two_files_is_a_structure_error() {
+        let ws = Workspace {
+            requirements: vec![
+                (
+                    RelPath::requirement("req-a"),
+                    req("01J8AAAAAAAAAAAAAAAAAAAAAA"),
+                ),
+                (
+                    RelPath::requirement("req-b"),
+                    req("01J8BBBBBBBBBBBBBBBBBBBBBB"),
+                ),
+            ],
+            features: Vec::new(),
+            errors: Vec::new(),
+        };
+        let errors = validate(&ws);
+        assert_eq!(errors.len(), 1);
+        assert_eq!(errors[0].path, RelPath::requirement("req-b"));
+    }
 }
