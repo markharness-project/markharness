@@ -1,6 +1,7 @@
 mod cli;
 mod exec;
 mod init;
+mod judge;
 mod model;
 mod plan;
 mod validate;
