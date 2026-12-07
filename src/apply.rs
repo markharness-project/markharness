@@ -428,23 +428,27 @@ fn build_feature(
     }
 }
 
-/// UID はそのまま使う。表示IDは、`requirements` から UID に直す。
+/// UID も表示IDも、`requirements` にある要求に当たるものだけを、UID にする。
 fn resolve_satisfies(
     refs: Vec<String>,
     requirements: &[(RelPath, Requirement)],
 ) -> Result<Satisfies, String> {
     let uids = refs
         .into_iter()
-        .map(|r| {
-            if let Ok(uid) = Uid::try_from(r.clone()) {
-                return Ok(uid);
-            }
-            let id = DisplayId::try_from(r)?;
-            requirements
+        .map(|r| match Uid::try_from(r.clone()) {
+            Ok(uid) => requirements
                 .iter()
-                .find(|(_, q)| q.id == id)
-                .map(|(_, q)| q.uid.clone())
-                .ok_or_else(|| format!("no requirement has the display ID {id}"))
+                .any(|(_, q)| q.uid == uid)
+                .then_some(uid.clone())
+                .ok_or_else(|| format!("no requirement has the UID {uid}")),
+            Err(_) => {
+                let id = DisplayId::try_from(r)?;
+                requirements
+                    .iter()
+                    .find(|(_, q)| q.id == id)
+                    .map(|(_, q)| q.uid.clone())
+                    .ok_or_else(|| format!("no requirement has the display ID {id}"))
+            }
         })
         .collect::<Result<Vec<_>, String>>()?;
     Satisfies::try_from(uids)
