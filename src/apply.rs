@@ -60,12 +60,12 @@ struct FeatureDecl {
 #[derive(Debug, PartialEq, Eq)]
 pub enum ApplyError {
     Structure(Vec<String>),
-    Unsupported(String),
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct Applied {
     pub plan: Plan,
+    pub planned: Workspace,
     pub report: Vec<String>,
 }
 
@@ -154,11 +154,6 @@ pub fn apply(
     let input: Input =
         serde_yaml_ng::from_str(&text).map_err(|e| ApplyError::Structure(vec![e.to_string()]))?;
     reject_forbidden(&input)?;
-    if input.requirements.iter().any(|d| d.source.is_some()) {
-        return Err(ApplyError::Unsupported(
-            "`source` is not available in this version".into(),
-        ));
-    }
 
     let mut requirements = ws.requirements.clone();
     let mut features = ws.features.clone();
@@ -183,7 +178,7 @@ pub fn apply(
         &mut requirements,
         &mut changes,
         |old, decl| match old {
-            Some(old) => Ok(update_requirement(old, decl)),
+            Some(old) => update_requirement(old, decl),
             None => create_requirement(decl, &mut *new_uid),
         },
     );
@@ -209,15 +204,15 @@ pub fn apply(
             post.iter().map(|e| e.to_string()).collect(),
         ));
     }
-    Ok(into_applied(root, &after, changes))
+    Ok(into_applied(root, after, changes))
 }
 
-fn into_applied(root: &Path, after: &Workspace, changes: Changes) -> Applied {
-    let kept: BTreeSet<&RelPath> = after
+fn into_applied(root: &Path, after: Workspace, changes: Changes) -> Applied {
+    let kept: BTreeSet<RelPath> = after
         .requirements
         .iter()
-        .map(|(p, _)| p)
-        .chain(after.features.iter().map(|(p, _)| p))
+        .map(|(p, _)| p.clone())
+        .chain(after.features.iter().map(|(p, _)| p.clone()))
         .collect();
     let mut report = changes.report;
     let mut ops = Vec::new();
@@ -245,6 +240,7 @@ fn into_applied(root: &Path, after: &Workspace, changes: Changes) -> Applied {
     ops.extend(dirs);
     Applied {
         plan: Plan { ops },
+        planned: after,
         report,
     }
 }
@@ -358,28 +354,48 @@ fn create_requirement(
     new_uid: &mut dyn FnMut() -> Uid,
 ) -> Result<Requirement, String> {
     let missing = |name: &str| missing(name, "requirement");
+    let id = decl.id.ok_or_else(|| missing("id"))?;
+    let status = decl.status.ok_or_else(|| missing("status"))?;
+    let origin = decl.origin.ok_or_else(|| missing("origin"))?;
+    let body = match (decl.statement, decl.source) {
+        (Some(s), None) => Body::Statement(s),
+        (None, Some(s)) => Body::Source(s),
+        (Some(_), Some(_)) => return Err(BOTH_BODIES.into()),
+        (None, None) => return Err(missing("statement` or `source")),
+    };
     Ok(Requirement {
         uid: new_uid(),
-        id: decl.id.ok_or_else(|| missing("id"))?,
-        status: decl.status.ok_or_else(|| missing("status"))?,
-        origin: decl.origin.ok_or_else(|| missing("origin"))?,
-        body: Body::Statement(decl.statement.ok_or_else(|| missing("statement"))?),
+        id,
+        status,
+        origin,
+        body,
         unknowns: decl.unknowns.unwrap_or_default(),
     })
 }
 
-fn update_requirement(old: &Requirement, decl: RequirementDecl) -> Requirement {
-    Requirement {
+const BOTH_BODIES: &str = "`statement` and `source` are mutually exclusive";
+
+fn update_requirement(old: &Requirement, decl: RequirementDecl) -> Result<Requirement, String> {
+    let body = match (decl.statement, decl.source) {
+        (Some(_), Some(_)) => return Err(BOTH_BODIES.into()),
+        (Some(s), None) => Body::Statement(s),
+        (None, Some(s)) => Body::Source(s),
+        (None, None) => old.body.clone(),
+    };
+    if std::mem::discriminant(&body) != std::mem::discriminant(&old.body) {
+        return Err(
+            "cannot switch between `statement` and `source`; remove the requirement and create it again"
+                .into(),
+        );
+    }
+    Ok(Requirement {
         uid: old.uid.clone(),
         id: decl.id.unwrap_or_else(|| old.id.clone()),
         status: decl.status.unwrap_or(old.status),
         origin: decl.origin.unwrap_or_else(|| old.origin.clone()),
-        body: match decl.statement {
-            Some(s) => Body::Statement(s),
-            None => old.body.clone(),
-        },
+        body,
         unknowns: decl.unknowns.unwrap_or_else(|| old.unknowns.clone()),
-    }
+    })
 }
 
 fn build_feature(
