@@ -49,7 +49,6 @@ struct FeatureDecl {
     title: Option<String>,
     authored_by: Option<AuthoredBy>,
     description: Option<String>,
-    /// 要求の UID、または表示ID。
     satisfies: Option<Vec<String>>,
     procedures: Option<BTreeMap<String, Vec<String>>>,
     #[serde(default, deserialize_with = "present")]
@@ -70,10 +69,8 @@ pub struct Applied {
     pub report: Vec<String>,
 }
 
-/// `apply` が作る・更新する・消す要素。
 trait Element: Clone {
     const KIND: &'static str;
-    /// 要素ごとにディレクトリを持つ。要素を消して空になったら、ディレクトリも消す。
     const OWNS_DIR: bool;
     fn uid(&self) -> &Uid;
     fn id(&self) -> &DisplayId;
@@ -144,8 +141,7 @@ struct Changes {
     removed: Vec<Removed>,
     report: Vec<String>,
     errors: Vec<String>,
-    /// 宣言または `remove` に書いた UID。UID は、1回しか書けない。
-    named: BTreeSet<Uid>,
+    seen_uids: BTreeSet<Uid>,
 }
 
 pub fn apply(
@@ -169,10 +165,10 @@ pub fn apply(
     let mut changes = Changes::default();
 
     for (n, uid) in input.remove.iter().enumerate() {
-        if !changes.named.insert(uid.clone()) {
-            changes
-                .errors
-                .push(format!("remove[{n}]: UID {uid} is declared more than once"));
+        if !changes.seen_uids.insert(uid.clone()) {
+            changes.errors.push(format!(
+                "remove[{n}]: UID {uid} appears more than once in the input"
+            ));
         } else if !take(&mut requirements, uid, &mut changes)
             && !take(&mut features, uid, &mut changes)
         {
@@ -191,7 +187,6 @@ pub fn apply(
             None => create_requirement(decl, &mut *new_uid),
         },
     );
-    // 表示IDで指された要求を、宣言と削除を反映した集合から探す。
     declare(
         "features",
         input.features,
@@ -217,7 +212,6 @@ pub fn apply(
     Ok(into_applied(root, &after, changes))
 }
 
-/// 書き込みを先に並べ、削除をあとに並べる。書き込み先と同じパスは、消さない。
 fn into_applied(root: &Path, after: &Workspace, changes: Changes) -> Applied {
     let kept: BTreeSet<&RelPath> = after
         .requirements
@@ -255,7 +249,6 @@ fn into_applied(root: &Path, after: &Workspace, changes: Changes) -> Applied {
     }
 }
 
-/// `uid` の要素を、`entries` から外す。見つからなければ `false`。
 fn take<E: Element>(entries: &mut Vec<(RelPath, E)>, uid: &Uid, changes: &mut Changes) -> bool {
     let Some(i) = entries.iter().position(|(_, e)| e.uid() == uid) else {
         return false;
@@ -268,7 +261,6 @@ fn take<E: Element>(entries: &mut Vec<(RelPath, E)>, uid: &Uid, changes: &mut Ch
     true
 }
 
-/// 宣言を、`uid` があれば更新、無ければ作成として、`entries` に反映する。
 fn declare<E: Element, D: Declaration>(
     section: &str,
     decls: Vec<D>,
@@ -280,10 +272,10 @@ fn declare<E: Element, D: Declaration>(
         let label = format!("{section}[{n}]");
         let existing = match decl.uid() {
             Some(uid) => {
-                if !changes.named.insert(uid.clone()) {
-                    changes
-                        .errors
-                        .push(format!("{label}: UID {uid} is declared more than once"));
+                if !changes.seen_uids.insert(uid.clone()) {
+                    changes.errors.push(format!(
+                        "{label}: UID {uid} appears more than once in the input"
+                    ));
                     continue;
                 }
                 match entries.iter().position(|(_, e)| e.uid() == uid) {
@@ -390,7 +382,6 @@ fn update_requirement(old: &Requirement, decl: RequirementDecl) -> Requirement {
     }
 }
 
-/// 更新では、書かなかったフィールドと `reviewed` を、既存の値のままにする。
 fn build_feature(
     old: Option<&Feature>,
     decl: FeatureDecl,
@@ -428,7 +419,6 @@ fn build_feature(
     }
 }
 
-/// UID も表示IDも、`requirements` にある要求に当たるものだけを、UID にする。
 fn resolve_satisfies(
     refs: Vec<String>,
     requirements: &[(RelPath, Requirement)],
