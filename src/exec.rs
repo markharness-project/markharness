@@ -22,6 +22,17 @@ pub fn execute(plan: &Plan) -> io::Result<()> {
                 }
                 _ => {}
             },
+            Op::RemoveDirIfEmpty(path) => match fs::remove_dir(path) {
+                Err(e)
+                    if !matches!(
+                        e.kind(),
+                        io::ErrorKind::NotFound | io::ErrorKind::DirectoryNotEmpty
+                    ) =>
+                {
+                    return Err(context(e, "remove directory", path));
+                }
+                _ => {}
+            },
         }
     }
     Ok(())

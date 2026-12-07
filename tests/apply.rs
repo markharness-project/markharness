@@ -210,17 +210,10 @@ fn an_unknown_uid_is_rejected_without_writing() {
 }
 
 #[test]
-fn input_not_available_in_this_version_is_invalid_input() {
+fn source_is_invalid_input_in_this_version() {
     let repo = initialized();
-    for input in [
-        "features: []\n",
-        "features:\n",
-        "remove: []\n",
-        "remove:\n",
-        "requirements:\n  - id: a\n    status: accepted\n    origin: o\n    source:\n      mid: m\n",
-    ] {
-        assert_rejected_without_writing(&apply(&repo, input), 2, "not available in this version");
-    }
+    let input = "requirements:\n  - id: a\n    status: accepted\n    origin: o\n    source:\n      mid: m\n";
+    assert_rejected_without_writing(&apply(&repo, input), 2, "not available in this version");
 }
 
 #[test]
@@ -267,4 +260,341 @@ fn swapping_two_display_ids_keeps_both_files() {
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     assert!(read(&repo, ".markharness/requirements/req-b.yml").contains(uid_a));
     assert!(read(&repo, ".markharness/requirements/req-a.yml").contains(uid_b));
+}
+
+const NEW_FEATURE: &str = "features:
+  - id: feat-a
+    title: 題名
+    authored_by: human
+    description: |
+      仕様
+    satisfies: [req-a]
+";
+
+fn with_requirement() -> (Repo, String) {
+    let repo = initialized();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    (repo, uid)
+}
+
+fn feature_yaml(uid: &str, id: &str, satisfies: &str) -> String {
+    format!(
+        "uid: {uid}\nid: {id}\ntitle: 題名\nauthored_by: human\ndescription: |\n  仕様\n\
+         satisfies:\n- {satisfies}\n"
+    )
+}
+
+#[test]
+fn creating_a_feature_by_display_id_issues_a_uid_and_stores_the_requirement_uid() {
+    let (repo, req) = with_requirement();
+    let run = apply(&repo, NEW_FEATURE);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let uid = issued_uid(&run);
+    assert_eq!(
+        run.diff().added,
+        vec![
+            p(".markharness/features/feat-a"),
+            p(".markharness/features/feat-a/feature.yml")
+        ]
+    );
+    assert_eq!(
+        read(&repo, ".markharness/features/feat-a/feature.yml"),
+        feature_yaml(&uid, "feat-a", &req)
+    );
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn a_feature_can_point_to_a_requirement_declared_in_the_same_input() {
+    let repo = initialized();
+    let run = apply(&repo, format!("{NEW_REQUIREMENT}{NEW_FEATURE}"));
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let req = issued_uid(&run);
+    assert!(read(&repo, ".markharness/features/feat-a/feature.yml").contains(&req));
+}
+
+#[test]
+fn satisfies_accepts_a_uid() {
+    let (repo, req) = with_requirement();
+    let input = NEW_FEATURE.replace("[req-a]", &format!("[{req}]"));
+    let run = apply(&repo, input);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, ".markharness/features/feat-a/feature.yml").contains(&req));
+}
+
+#[test]
+fn ac_073_a_display_id_that_matches_no_requirement_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = NEW_FEATURE.replace("[req-a]", "[req-zzz]");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "req-zzz");
+}
+
+#[test]
+fn ac_052_an_empty_satisfies_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let created = NEW_FEATURE.replace("[req-a]", "[]");
+    assert_rejected_without_writing(&apply(&repo, created), 1, "satisfies");
+
+    let uid = issued_uid(&apply(&repo, NEW_FEATURE));
+    let updated = format!("features:\n  - uid: {uid}\n    satisfies: []\n");
+    assert_rejected_without_writing(&apply(&repo, updated), 1, "satisfies");
+}
+
+#[test]
+fn a_new_feature_without_satisfies_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = NEW_FEATURE.replace("    satisfies: [req-a]\n", "");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "`satisfies` is required");
+}
+
+#[test]
+fn ac_041_reviewed_on_a_feature_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = format!("{NEW_FEATURE}    reviewed:\n      by: alice\n");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "reviewed");
+    let null = format!("{NEW_FEATURE}    reviewed:\n");
+    assert_rejected_without_writing(&apply(&repo, null), 1, "reviewed");
+}
+
+#[test]
+fn ac_065_scenarios_on_a_feature_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = format!("{NEW_FEATURE}    scenarios: []\n");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "not supported in this version");
+    let null = format!("{NEW_FEATURE}    scenarios:\n");
+    assert_rejected_without_writing(&apply(&repo, null), 1, "not supported in this version");
+}
+
+#[test]
+fn updating_a_feature_by_uid_changes_only_the_written_fields() {
+    let (repo, req) = with_requirement();
+    let uid = issued_uid(&apply(&repo, NEW_FEATURE));
+
+    let run = apply(
+        &repo,
+        format!("features:\n  - uid: {uid}\n    title: 新しい題名\n    authored_by: ai\n"),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(
+        read(&repo, ".markharness/features/feat-a/feature.yml"),
+        feature_yaml(&uid, "feat-a", &req)
+            .replace("title: 題名", "title: 新しい題名")
+            .replace("authored_by: human", "authored_by: ai")
+    );
+}
+
+#[test]
+fn the_written_procedures_replace_the_stored_ones() {
+    let (repo, _) = with_requirement();
+    let created = format!("{NEW_FEATURE}    procedures:\n      p1: [a]\n      p2: [b]\n");
+    let uid = issued_uid(&apply(&repo, created));
+
+    let run = apply(
+        &repo,
+        format!("features:\n  - uid: {uid}\n    procedures:\n      p3: [c]\n"),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let stored = read(&repo, ".markharness/features/feat-a/feature.yml");
+    assert!(stored.contains("p3:") && !stored.contains("p1:") && !stored.contains("p2:"));
+}
+
+fn reviewed_feature(repo: &Repo, req: &str) -> (String, String) {
+    let uid = issued_uid(&apply(repo, NEW_FEATURE));
+    let stored = read(repo, ".markharness/features/feat-a/feature.yml");
+    let reviewed = format!(
+        "reviewed:\n  by: alice\n  description: 5d1a\n  requirements:\n    {req}: 9f2c\n  \
+         authored_by: human\n"
+    );
+    fs::write(
+        repo.path().join(".markharness/features/feat-a/feature.yml"),
+        format!("{stored}{reviewed}"),
+    )
+    .unwrap();
+    (uid, reviewed)
+}
+
+#[test]
+fn ac_012_renaming_a_feature_keeps_its_uid_and_reviewed() {
+    let (repo, req) = with_requirement();
+    let (uid, reviewed) = reviewed_feature(&repo, &req);
+
+    let run = apply(
+        &repo,
+        format!("features:\n  - uid: {uid}\n    id: feat-b\n"),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let d = run.diff();
+    assert_eq!(
+        d.removed,
+        vec![
+            p(".markharness/features/feat-a"),
+            p(".markharness/features/feat-a/feature.yml")
+        ]
+    );
+    assert_eq!(
+        d.added,
+        vec![
+            p(".markharness/features/feat-b"),
+            p(".markharness/features/feat-b/feature.yml")
+        ]
+    );
+    assert!(
+        run.stdout
+            .contains(".markharness/features/feat-a/feature.yml")
+    );
+    let stored = read(&repo, ".markharness/features/feat-b/feature.yml");
+    assert!(stored.starts_with(&format!("uid: {uid}\nid: feat-b\n")));
+    assert!(stored.ends_with(&reviewed), "{stored}");
+}
+
+#[test]
+fn ac_074_renaming_a_feature_keeps_the_files_other_than_feature_yml() {
+    let (repo, _) = with_requirement();
+    let uid = issued_uid(&apply(&repo, NEW_FEATURE));
+    fs::write(
+        repo.path().join(".markharness/features/feat-a/note.txt"),
+        "memo",
+    )
+    .unwrap();
+
+    let run = apply(
+        &repo,
+        format!("features:\n  - uid: {uid}\n    id: feat-b\n"),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(read(&repo, ".markharness/features/feat-a/note.txt"), "memo");
+}
+
+#[test]
+fn remove_deletes_a_feature_and_a_requirement() {
+    let (repo, req) = with_requirement();
+    let feat = issued_uid(&apply(&repo, NEW_FEATURE));
+
+    let run = apply(&repo, format!("remove: [{feat}, {req}]\n"));
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let d = run.diff();
+    assert_eq!(
+        d.removed,
+        vec![
+            p(".markharness/features/feat-a"),
+            p(".markharness/features/feat-a/feature.yml"),
+            p(".markharness/requirements/req-a.yml"),
+        ]
+    );
+    assert_eq!((d.added, d.changed), (vec![], vec![]));
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn ac_019_removing_only_the_requirement_leaves_the_feature_dangling() {
+    let (repo, req) = with_requirement();
+    apply(&repo, NEW_FEATURE);
+
+    let run = apply(&repo, format!("remove: [{req}]\n"));
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(repo.run(&["status"]).stdout.contains("dangling"));
+}
+
+#[test]
+fn remove_with_an_unknown_uid_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    assert_rejected_without_writing(
+        &apply(&repo, format!("remove: [{U1}]\n")),
+        1,
+        "no element has the UID",
+    );
+}
+
+#[test]
+fn a_uid_both_removed_and_declared_is_rejected_without_writing() {
+    let (repo, req) = with_requirement();
+    let input = format!("requirements:\n  - uid: {req}\n    status: rejected\nremove: [{req}]\n");
+    assert_rejected_without_writing(
+        &apply(&repo, input),
+        1,
+        "appears more than once in the input",
+    );
+}
+
+#[test]
+fn a_feature_display_id_used_twice_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = format!("{NEW_FEATURE}{}", &NEW_FEATURE["features:\n".len()..]);
+    assert_rejected_without_writing(&apply(&repo, input), 1, "more than one");
+}
+
+#[test]
+fn a_feature_and_a_requirement_may_share_a_display_id() {
+    let (repo, _) = with_requirement();
+    let run = apply(&repo, NEW_FEATURE.replace("feat-a", "req-a"));
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+}
+
+#[test]
+fn an_unknown_feature_uid_is_rejected_without_writing() {
+    let repo = initialized();
+    let input = format!("features:\n  - uid: {U1}\n    title: t\n");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "no feature has the UID");
+}
+
+#[test]
+fn ac_072_a_uid_in_satisfies_that_matches_no_requirement_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
+    let input = NEW_FEATURE.replace("[req-a]", &format!("[{U1}]"));
+    assert_rejected_without_writing(&apply(&repo, input), 1, "no requirement has the UID");
+}
+
+#[test]
+fn updating_a_feature_without_satisfies_does_not_check_the_stored_references() {
+    let (repo, req) = with_requirement();
+    let feat = issued_uid(&apply(&repo, NEW_FEATURE));
+    assert_eq!(
+        apply(
+            &repo,
+            format!(
+                "remove: [{req}]
+"
+            )
+        )
+        .code,
+        0
+    );
+
+    let run = apply(
+        &repo,
+        format!(
+            "features:
+  - uid: {feat}
+    title: 新
+"
+        ),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(repo.run(&["status"]).stdout.contains("dangling"));
+}
+
+#[test]
+fn a_uid_removed_twice_is_rejected_without_writing() {
+    let (repo, req) = with_requirement();
+    assert_rejected_without_writing(
+        &apply(
+            &repo,
+            format!(
+                "remove: [{req}, {req}]
+"
+            ),
+        ),
+        1,
+        "appears more than once in the input",
+    );
 }
