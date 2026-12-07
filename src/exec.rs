@@ -14,6 +14,14 @@ pub fn execute(plan: &Plan) -> io::Result<()> {
                 create_file_atomically_if_absent(path, content)
                     .map_err(|e| context(e, "create file", path))?
             }
+            Op::WriteFile { path, content } => replace_file_atomically(path, content)
+                .map_err(|e| context(e, "write file", path))?,
+            Op::Remove(path) => match fs::remove_file(path) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => {
+                    return Err(context(e, "remove file", path));
+                }
+                _ => {}
+            },
         }
     }
     Ok(())
@@ -32,6 +40,20 @@ fn create_file_atomically_if_absent(path: &Path, content: &str) -> io::Result<()
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
         other => other,
     }
+}
+
+fn replace_file_atomically(path: &Path, content: &str) -> io::Result<()> {
+    let name = path.file_name().expect("file name").to_string_lossy();
+    let (tmp, mut file) = create_temporary(path, &name)?;
+    let written = file
+        .write_all(content.as_bytes())
+        .and_then(|()| file.sync_all());
+    drop(file);
+    let replaced = written.and_then(|()| fs::rename(&tmp, path));
+    if replaced.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    replaced
 }
 
 fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> {
