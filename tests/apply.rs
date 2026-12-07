@@ -714,5 +714,17 @@ fn ac_075_remove_and_create_again_switches_the_body_kind() {
     let input = format!("{}remove: [{uid}]\n", source_input(MID_A));
     let run = apply(&repo, input);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
-    assert!(read(&repo, ".markharness/requirements/req-a.yml").contains("source:"));
+    let new_uid = issued_uid(&run);
+    assert_eq!(
+        read(&repo, ".markharness/requirements/req-a.yml"),
+        format!(
+            "uid: {new_uid}
+id: req-a
+status: accepted
+origin: o
+source:
+  mid: {MID_A}
+"
+        )
+    );
 }
