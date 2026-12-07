@@ -544,13 +544,38 @@ fn an_unknown_feature_uid_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_072_an_unknown_uid_in_satisfies_is_stored_as_is_and_judged_dangling() {
-    let repo = initialized();
+fn ac_072_a_uid_in_satisfies_that_matches_no_requirement_is_rejected_without_writing() {
+    let (repo, _) = with_requirement();
     let input = NEW_FEATURE.replace("[req-a]", &format!("[{U1}]"));
+    assert_rejected_without_writing(&apply(&repo, input), 1, "no requirement has the UID");
+}
 
-    let run = apply(&repo, input);
+#[test]
+fn updating_a_feature_without_satisfies_does_not_check_the_stored_references() {
+    let (repo, req) = with_requirement();
+    let feat = issued_uid(&apply(&repo, NEW_FEATURE));
+    assert_eq!(
+        apply(
+            &repo,
+            format!(
+                "remove: [{req}]
+"
+            )
+        )
+        .code,
+        0
+    );
+
+    let run = apply(
+        &repo,
+        format!(
+            "features:
+  - uid: {feat}
+    title: 新
+"
+        ),
+    );
 
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
-    assert!(read(&repo, ".markharness/features/feat-a/feature.yml").contains(U1));
     assert!(repo.run(&["status"]).stdout.contains("dangling"));
 }
