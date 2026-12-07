@@ -456,9 +456,12 @@ MID: aeacd378c5094695bb44f70d74876130
 UID: TKT-DM-EXT-002
 STATUS: Draft
 TAGS: data-model, strictdoc, structure-error
-TITLE: MIDの不在と重複
+TITLE: MIDの不在
 STATEMENT: >>>
 指定したMIDがStrictDocの要求に見つからない場合、構造エラーとすること。
+<<<
+RATIONALE: >>>
+MIDの重複は、StrictDoc自身が拒否する。このときStrictDocを実行できないので、終了コードは2になる([LINK: TKT-DM-EXT-004])。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -973,6 +976,22 @@ TAGS: command, apply
 TITLE: 更新の範囲
 STATEMENT: >>>
 ``apply`` は、入力に書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 3b8e5f0a7c2d4e91a6d4c8f2b0e7a315
+UID: TKT-CMD-APPLY-008
+STATUS: Draft
+TAGS: command, apply, structure-error
+TITLE: 本文の種類の固定
+STATEMENT: >>>
+``apply`` は、既存のRequirementの本文を、 ``statement`` から ``source`` へ、または ``source`` から ``statement`` へ切り替える入力を、構造エラーとして拒否すること。
+<<<
+RATIONALE: >>>
+切り替えは、照合の対象を、保存した本文からStrictDocの要求へ(またはその逆へ)変える。意図しない切り替えを防ぐため、 ``remove`` で消して作り直す。
 <<<
 RELATIONS:
 - TYPE: Parent
