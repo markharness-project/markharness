@@ -183,6 +183,8 @@ TITLE: review <uid...>
 MID: d538685b9eaf464eb8dde0cdf6b1cc5f
 STATEMENT: >>>
 Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で ``unreviewed`` の要素を、``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認する。
+
+確認者には git の ``user.name`` を記録する。Feature でない UID、満たす要求が存在しない Feature、未設定の ``user.name`` のどれかがあると、何も書かずに終了コード2で拒否する。
 <<<
 
 [[/SECTION]]
