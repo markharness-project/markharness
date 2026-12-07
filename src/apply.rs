@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use serde_yaml_ng::{Mapping, Value};
+use serde_yaml_ng::Value;
 
 use crate::model::{Body, DisplayId, Requirement, RequirementStatus, Source, Uid};
 use crate::plan::{Op, Plan};
@@ -14,8 +14,15 @@ use crate::workspace::{self, RelPath, Workspace};
 struct Input {
     #[serde(default)]
     requirements: Vec<RequirementDecl>,
-    features: Option<Vec<Mapping>>,
+    #[serde(default, deserialize_with = "present")]
+    features: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
     remove: Option<Value>,
+}
+
+/// キーが書いてあれば、値が null でも `Some` にする。
+fn present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(d).map(Some)
 }
 
 #[derive(Debug, Deserialize)]
@@ -159,11 +166,12 @@ fn reject_forbidden(input: &Input) -> Result<(), ApplyError> {
             errors.push(format!("requirements[{n}]: {REVIEWED}"));
         }
     }
-    for (n, feature) in input.features.iter().flatten().enumerate() {
-        if feature.contains_key("reviewed") {
+    let features = input.features.as_ref().and_then(Value::as_sequence);
+    for (n, feature) in features.into_iter().flatten().enumerate() {
+        if has_key(feature, "reviewed") {
             errors.push(format!("features[{n}]: {REVIEWED}"));
         }
-        if feature.contains_key("scenarios") {
+        if has_key(feature, "scenarios") {
             errors.push(format!("features[{n}]: {SCENARIOS}"));
         }
     }
@@ -172,6 +180,10 @@ fn reject_forbidden(input: &Input) -> Result<(), ApplyError> {
     } else {
         Err(ApplyError::Structure(errors))
     }
+}
+
+fn has_key(entry: &Value, key: &str) -> bool {
+    entry.as_mapping().is_some_and(|m| m.contains_key(key))
 }
 
 fn create(decl: RequirementDecl, new_uid: &mut dyn FnMut() -> Uid) -> Result<Requirement, String> {
