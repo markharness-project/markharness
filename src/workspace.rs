@@ -1,7 +1,7 @@
 use std::fmt;
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -25,6 +25,10 @@ impl RelPath {
 
     pub fn as_str(&self) -> &str {
         &self.0
+    }
+
+    pub fn under(&self, root: &Path) -> PathBuf {
+        root.join(&self.0)
     }
 }
 
@@ -186,7 +190,7 @@ fn read_entity<T: DeserializeOwned>(
     }
 }
 
-fn decode(bytes: Vec<u8>) -> Result<String, String> {
+pub fn decode(bytes: Vec<u8>) -> Result<String, String> {
     const NOT_UTF8: &str = "the file is not UTF-8";
     if bytes.starts_with(&[0xFF, 0xFE])
         || bytes.starts_with(&[0xFE, 0xFF])

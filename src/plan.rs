@@ -9,4 +9,6 @@ pub struct Plan {
 pub enum Op {
     EnsureDir(PathBuf),
     CreateFileIfAbsent { path: PathBuf, content: String },
+    WriteFile { path: PathBuf, content: String },
+    Remove(PathBuf),
 }
