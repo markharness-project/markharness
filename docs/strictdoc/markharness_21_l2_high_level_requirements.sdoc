@@ -1142,7 +1142,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 複数指定と一括確認
 STATEMENT: >>>
-``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。
+``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。UIDの指定と、これらの指定を、併用できること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1155,14 +1155,30 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 確認できないときの拒否
 STATEMENT: >>>
-``review`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。複数のUIDを指定したときは、1件でも当てはまれば、どのUIDも確認しないこと。
+``review`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。UIDを指定したときは、1件でも当てはまれば、どのUIDも確認しないこと。
 
 - 指定したUIDが、Featureに当たらない
-- 満たす要求が存在しないFeatureを指定した
-- gitの ``user.name`` が未設定である
+- 指定したFeatureが満たす要求が、存在しない
+- gitの ``user.name`` が未設定である(確認する要素が0件のときも同じ)
 <<<
 RATIONALE: >>>
 確認者が空の確認記録や、要求本文の照合値を欠いた確認記録を書かないため。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 65b2208c35ec40b4a237c487a1d08aac
+UID: TKT-CMD-REVIEW-006
+STATUS: Draft
+TAGS: command, review
+TITLE: 一括確認で確認できない要素
+STATEMENT: >>>
+``--all-unreviewed`` と ``--all-suspect`` が選んだ要素のうち、確認できないもの(満たす要求が存在しないFeature)は、確認せずに飛ばし、ほかを確認すること。飛ばした要素があるときは、確認した分を書いたうえで、終了コード1を返すこと。
+<<<
+RATIONALE: >>>
+一括の対象はツールが選ぶので、利用者の入力の誤りではない。1件のために、ほかの確認を止めない。飛ばした要素は、 ``dangling`` として ``status`` が報告し続ける。
 <<<
 RELATIONS:
 - TYPE: Parent

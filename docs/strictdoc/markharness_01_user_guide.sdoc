@@ -185,6 +185,11 @@ STATEMENT: >>>
 Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で ``unreviewed`` の要素を、``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認する。
 
 確認者には git の ``user.name`` を記録する。Feature でない UID、満たす要求が存在しない Feature、未設定の ``user.name`` のどれかがあると、何も書かずに終了コード2で拒否する。
+
+UID を指定したときは、確認できない UID が1件でもあれば、何も書かずに終了コード2で拒否する。``--all-unreviewed`` と ``--all-suspect`` が選んだ要素のうち、確認できないもの(満たす要求が存在しない Feature)は、飛ばして、ほかを確認する。飛ばした要素があると、終了コード1を返す。終了コード1でも、確認した分の記録は書かれている。確認した要素は標準出力に、飛ばした要素と理由は標準エラーに出す。
+
+- ``review --all-unreviewed``: 確認できない Feature があれば、それを飛ばして、ほかを確認し、終了コード1を返す
+- ``review <uid> --all-suspect``: ``<uid>`` が確認できなければ、何も書かずに終了コード2を返す
 <<<
 
 [[/SECTION]]
