@@ -11,4 +11,5 @@ pub enum Op {
     CreateFileIfAbsent { path: PathBuf, content: String },
     WriteFile { path: PathBuf, content: String },
     Remove(PathBuf),
+    RemoveDirIfEmpty(PathBuf),
 }
