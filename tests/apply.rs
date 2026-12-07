@@ -403,7 +403,6 @@ fn the_written_procedures_replace_the_stored_ones() {
     assert!(stored.contains("p3:") && !stored.contains("p1:") && !stored.contains("p2:"));
 }
 
-/// 確認記録つきの Feature。`review` が無いので、ファイルを直接置く。
 fn reviewed_feature(repo: &Repo, req: &str) -> (String, String) {
     let uid = issued_uid(&apply(repo, NEW_FEATURE));
     let stored = read(repo, ".markharness/features/feat-a/feature.yml");
@@ -519,7 +518,11 @@ fn remove_with_an_unknown_uid_is_rejected_without_writing() {
 fn a_uid_both_removed_and_declared_is_rejected_without_writing() {
     let (repo, req) = with_requirement();
     let input = format!("requirements:\n  - uid: {req}\n    status: rejected\nremove: [{req}]\n");
-    assert_rejected_without_writing(&apply(&repo, input), 1, "more than once");
+    assert_rejected_without_writing(
+        &apply(&repo, input),
+        1,
+        "appears more than once in the input",
+    );
 }
 
 #[test]
@@ -578,4 +581,20 @@ fn updating_a_feature_without_satisfies_does_not_check_the_stored_references() {
 
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     assert!(repo.run(&["status"]).stdout.contains("dangling"));
+}
+
+#[test]
+fn a_uid_removed_twice_is_rejected_without_writing() {
+    let (repo, req) = with_requirement();
+    assert_rejected_without_writing(
+        &apply(
+            &repo,
+            format!(
+                "remove: [{req}, {req}]
+"
+            ),
+        ),
+        1,
+        "appears more than once in the input",
+    );
 }
