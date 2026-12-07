@@ -209,11 +209,119 @@ fn an_unknown_uid_is_rejected_without_writing() {
     assert_rejected_without_writing(&apply(&repo, input), 1, "no requirement has the UID");
 }
 
-#[test]
-fn source_is_invalid_input_in_this_version() {
+const MID_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+fn with_strictdoc() -> Repo {
     let repo = initialized();
-    let input = "requirements:\n  - id: a\n    status: accepted\n    origin: o\n    source:\n      mid: m\n";
-    assert_rejected_without_writing(&apply(&repo, input), 2, "not available in this version");
+    fs::create_dir_all(repo.path().join("docs")).unwrap();
+    let sdoc = format!(
+        "[DOCUMENT]\nTITLE: Fixture\nOPTIONS:\n  ENABLE_MID: True\n\n[REQUIREMENT]\nMID: {MID_A}\nSTATEMENT: 本文A\n"
+    );
+    fs::write(repo.path().join("docs/req.sdoc"), sdoc).unwrap();
+    repo
+}
+
+fn source_input(mid: &str) -> String {
+    let head = "requirements:
+  - id: req-a
+    status: accepted
+    origin: o
+";
+    format!(
+        "{head}    source:
+      mid: {mid}
+"
+    )
+}
+
+#[test]
+fn ac_059_source_mid_creates_a_requirement_without_a_statement() {
+    let repo = with_strictdoc();
+    let run = apply(&repo, source_input(MID_A));
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let uid = issued_uid(&run);
+    assert_eq!(
+        read(&repo, ".markharness/requirements/req-a.yml"),
+        format!(
+            "uid: {uid}
+id: req-a
+status: accepted
+origin: o
+source:
+  mid: {MID_A}
+"
+        )
+    );
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn ac_059_a_mid_missing_from_strictdoc_is_rejected_without_writing() {
+    let repo = with_strictdoc();
+    let run = apply(&repo, source_input("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+    assert_rejected_without_writing(&run, 1, "not found");
+}
+
+#[test]
+fn ac_059_statement_and_source_together_are_rejected() {
+    let repo = with_strictdoc();
+    let input = format!(
+        "{}    statement: s
+",
+        source_input(MID_A)
+    );
+    assert_rejected_without_writing(&apply(&repo, input), 1, "mutually exclusive");
+}
+
+#[test]
+fn ac_075_switching_statement_to_source_is_rejected_without_writing() {
+    let repo = with_strictdoc();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    let input = format!(
+        "requirements:
+  - uid: {uid}
+    source:
+      mid: {MID_A}
+"
+    );
+    assert_rejected_without_writing(&apply(&repo, input), 1, "cannot switch");
+}
+
+#[test]
+fn ac_075_switching_source_to_statement_is_rejected_without_writing() {
+    let repo = with_strictdoc();
+    let uid = issued_uid(&apply(&repo, source_input(MID_A)));
+    let input = format!(
+        "requirements:
+  - uid: {uid}
+    statement: s
+"
+    );
+    assert_rejected_without_writing(&apply(&repo, input), 1, "cannot switch");
+}
+
+#[test]
+fn ac_075_updating_the_mid_of_a_source_requirement_is_allowed() {
+    let repo = with_strictdoc();
+    let uid = issued_uid(&apply(&repo, source_input(MID_A)));
+    let input = format!(
+        "requirements:
+  - uid: {uid}
+    source:
+      mid: {MID_A}
+    status: rejected
+"
+    );
+    assert_eq!(apply(&repo, input).code, 0);
+}
+
+#[test]
+fn ac_057_apply_without_strictdoc_exits_with_2_and_writes_nothing() {
+    let repo = with_strictdoc();
+    fs::write(repo.path().join("input.yml"), source_input(MID_A)).unwrap();
+    let empty = tempfile::tempdir().unwrap();
+    let run = repo.run_with_path(empty.path(), &["apply", "input.yml"]);
+    assert_rejected_without_writing(&run, 2, "strictdoc");
 }
 
 #[test]
@@ -596,5 +704,27 @@ fn a_uid_removed_twice_is_rejected_without_writing() {
         ),
         1,
         "appears more than once in the input",
+    );
+}
+
+#[test]
+fn ac_075_remove_and_create_again_switches_the_body_kind() {
+    let repo = with_strictdoc();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    let input = format!("{}remove: [{uid}]\n", source_input(MID_A));
+    let run = apply(&repo, input);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let new_uid = issued_uid(&run);
+    assert_eq!(
+        read(&repo, ".markharness/requirements/req-a.yml"),
+        format!(
+            "uid: {new_uid}
+id: req-a
+status: accepted
+origin: o
+source:
+  mid: {MID_A}
+"
+        )
     );
 }
