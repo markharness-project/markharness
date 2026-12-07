@@ -34,7 +34,6 @@ fn p(s: &str) -> PathBuf {
     PathBuf::from(s)
 }
 
-/// 発行された UID を、標準出力から取る。
 fn issued_uid(run: &Run) -> String {
     let start = run.stdout.find('(').expect("UID in stdout") + 1;
     run.stdout[start..start + 26].to_string()

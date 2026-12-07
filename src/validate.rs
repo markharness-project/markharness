@@ -6,7 +6,7 @@ use crate::workspace::{RelPath, StructureError, Workspace};
 pub fn validate(ws: &Workspace) -> Vec<StructureError> {
     let mut errors = ids_not_matching_path(ws);
     errors.extend(duplicate_uids(ws));
-    errors.extend(duplicate_paths(ws));
+    errors.extend(display_ids_used_twice(ws));
     errors
 }
 
@@ -29,8 +29,7 @@ fn ids_not_matching_path(ws: &Workspace) -> Vec<StructureError> {
         .collect()
 }
 
-/// 読み込んだ状態では起こらない。`apply` が作る反映後の状態で、表示IDが重なる場合を拒否する。
-fn duplicate_paths(ws: &Workspace) -> Vec<StructureError> {
+fn display_ids_used_twice(ws: &Workspace) -> Vec<StructureError> {
     let mut seen: BTreeMap<&RelPath, usize> = BTreeMap::new();
     for (path, _) in &ws.requirements {
         *seen.entry(path).or_default() += 1;
