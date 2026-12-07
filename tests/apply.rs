@@ -706,3 +706,13 @@ fn a_uid_removed_twice_is_rejected_without_writing() {
         "appears more than once in the input",
     );
 }
+
+#[test]
+fn ac_075_remove_and_create_again_switches_the_body_kind() {
+    let repo = with_strictdoc();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    let input = format!("{}remove: [{uid}]\n", source_input(MID_A));
+    let run = apply(&repo, input);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, ".markharness/requirements/req-a.yml").contains("source:"));
+}
