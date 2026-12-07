@@ -1,6 +1,8 @@
 use clap::{Parser, Subcommand};
 
+use crate::apply::{self, ApplyError};
 use crate::judge::{self, State};
+use crate::model::Uid;
 use crate::{exec, init, strictdoc, validate, workspace};
 
 #[derive(Parser)]
@@ -14,6 +16,11 @@ struct Cli {
 enum Command {
     /// Create the .markharness/ directory in the current directory
     Init,
+    /// Create or update requirements as declared in an input file
+    Apply {
+        /// The input file (YAML)
+        file: std::path::PathBuf,
+    },
     /// List the judgment states of requirements and features
     Status {
         /// Exit with 1 if any of these states exist (comma-separated)
@@ -60,6 +67,7 @@ pub fn run() -> Exit {
             Ok(()) => Exit::Ok,
             Err(e) => fail(e),
         },
+        Command::Apply { file } => apply(&root, &file),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -96,6 +104,46 @@ fn parse_state(s: &str) -> Result<State, String> {
         "{s:?} {reason}; expected one of: {}",
         names.join(", ")
     ))
+}
+
+fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
+    let mut ws = match workspace::load(root) {
+        Ok(ws) => ws,
+        Err(e) => return fail(e),
+    };
+    let cross_file = validate::validate(&ws);
+    ws.errors.extend(cross_file);
+    if !ws.errors.is_empty() {
+        for e in &ws.errors {
+            eprintln!("structure error: {e}");
+        }
+        return Exit::Findings;
+    }
+    let bytes = match std::fs::read(file) {
+        Ok(b) => b,
+        Err(e) => return fail(format!("cannot read file {}: {e}", file.display())),
+    };
+    let mut new_uid = || {
+        Uid::try_from(ulid::Ulid::generate().to_string()).expect("a generated ULID is a valid UID")
+    };
+    match apply::apply(root, &ws, bytes, &mut new_uid) {
+        Ok(applied) => match exec::execute(&applied.plan) {
+            Ok(()) => {
+                for line in &applied.report {
+                    println!("{line}");
+                }
+                Exit::Ok
+            }
+            Err(e) => fail(e),
+        },
+        Err(ApplyError::Structure(errors)) => {
+            for e in &errors {
+                eprintln!("structure error: {}: {e}", file.display());
+            }
+            Exit::Findings
+        }
+        Err(ApplyError::Unsupported(message)) => fail(message),
+    }
 }
 
 fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {

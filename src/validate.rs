@@ -6,6 +6,7 @@ use crate::workspace::{RelPath, StructureError, Workspace};
 pub fn validate(ws: &Workspace) -> Vec<StructureError> {
     let mut errors = ids_not_matching_path(ws);
     errors.extend(duplicate_uids(ws));
+    errors.extend(duplicate_paths(ws));
     errors
 }
 
@@ -24,6 +25,24 @@ fn ids_not_matching_path(ws: &Workspace) -> Vec<StructureError> {
         .map(|(path, id, expected)| StructureError {
             path: path.clone(),
             message: format!("display ID {id:?} does not match the file name; expected {expected}"),
+        })
+        .collect()
+}
+
+/// 読み込んだ状態では起こらない。`apply` が作る反映後の状態で、表示IDが重なる場合を拒否する。
+fn duplicate_paths(ws: &Workspace) -> Vec<StructureError> {
+    let mut seen: BTreeMap<&RelPath, usize> = BTreeMap::new();
+    for (path, _) in &ws.requirements {
+        *seen.entry(path).or_default() += 1;
+    }
+    for (path, _) in &ws.features {
+        *seen.entry(path).or_default() += 1;
+    }
+    seen.into_iter()
+        .filter(|(_, n)| *n > 1)
+        .map(|(path, _)| StructureError {
+            path: path.clone(),
+            message: "the display ID is used by more than one element".to_string(),
         })
         .collect()
 }
