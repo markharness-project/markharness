@@ -16,7 +16,7 @@ struct Cli {
 enum Command {
     /// Create the .markharness/ directory in the current directory
     Init,
-    /// Create or update requirements as declared in an input file
+    /// Create, update, or remove requirements and features as declared in an input file
     Apply {
         /// The input file (YAML)
         file: std::path::PathBuf,
