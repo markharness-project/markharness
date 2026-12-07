@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use clap::{Parser, Subcommand};
 
 use crate::apply::{self, ApplyError};
@@ -24,8 +26,14 @@ enum Command {
     /// Record that the given features were reviewed
     Review {
         /// UIDs of the features to review
-        #[arg(required = true, value_parser = parse_uid)]
+        #[arg(required_unless_present_any = ["all_unreviewed", "all_suspect"], value_parser = parse_uid)]
         uids: Vec<Uid>,
+        /// Also review every unreviewed feature
+        #[arg(long)]
+        all_unreviewed: bool,
+        /// Also review every suspect feature
+        #[arg(long)]
+        all_suspect: bool,
     },
     /// List the judgment states of requirements and features
     Status {
@@ -74,7 +82,11 @@ pub fn run() -> Exit {
             Err(e) => fail(e),
         },
         Command::Apply { file } => apply(&root, &file),
-        Command::Review { uids } => review(&root, &uids),
+        Command::Review {
+            uids,
+            all_unreviewed,
+            all_suspect,
+        } => review(&root, &uids, all_unreviewed, all_suspect),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -88,8 +100,8 @@ enum StateName {
 const STATE_NAMES: [(&str, StateName); 7] = [
     ("dangling", StateName::Judged(State::Dangling)),
     ("unsatisfied", StateName::Judged(State::Unsatisfied)),
-    ("unreviewed", StateName::NotYetAvailable),
-    ("suspect", StateName::NotYetAvailable),
+    ("unreviewed", StateName::Judged(State::Unreviewed)),
+    ("suspect", StateName::Judged(State::Suspect)),
     ("unguaranteed", StateName::NotYetAvailable),
     ("binding_stale", StateName::NotYetAvailable),
     ("accepted_with_unknowns", StateName::Informational),
@@ -181,27 +193,33 @@ fn parse_uid(s: &str) -> Result<Uid, String> {
     Uid::try_from(s.to_string())
 }
 
-fn review(root: &std::path::Path, uids: &[Uid]) -> Exit {
+fn review(root: &std::path::Path, uids: &[Uid], all_unreviewed: bool, all_suspect: bool) -> Exit {
     let ws = match load_checked(root) {
         Ok(ws) => ws,
         Err(exit) => return exit,
     };
+    let selected = review::selected(&judge::judge(&ws), all_unreviewed, all_suspect);
     let reviewer = match review::reviewer_name(root) {
         Ok(name) => name,
         Err(e) => return fail(e),
     };
-    let reviewing = match review::plan(root, &ws, uids, &reviewer) {
+    let reviewing = match review::plan(root, &ws, uids, &selected, &reviewer) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
-    match exec::execute(&reviewing.plan) {
-        Ok(()) => {
-            for line in &reviewing.report {
-                println!("{line}");
-            }
-            Exit::Ok
-        }
-        Err(e) => fail(e),
+    if let Err(e) = exec::execute(&reviewing.plan) {
+        return fail(e);
+    }
+    for line in &reviewing.reviewed {
+        println!("{line}");
+    }
+    for line in &reviewing.skipped {
+        eprintln!("{line}");
+    }
+    if reviewing.skipped.is_empty() {
+        Exit::Ok
+    } else {
+        Exit::Findings
     }
 }
 
@@ -233,14 +251,48 @@ fn print_report(report: &judge::Report) {
         } else {
             println!("{} [{}]", r.id, tags.join(", "));
         }
-        for feature in &r.dangling_features {
-            println!("  {feature}: dangling (the requirement is rejected)");
-        }
+        print_features_under(report, &r.uid, RequirementIs::Rejectable);
     }
-    for (uid, features) in &report.missing {
+    let known: BTreeSet<&Uid> = report.requirements.iter().map(|r| &r.uid).collect();
+    let missing: BTreeSet<&Uid> = report
+        .features
+        .iter()
+        .flat_map(|f| &f.dangling_requirements)
+        .filter(|uid| !known.contains(uid))
+        .collect();
+    for uid in missing {
         println!("(missing requirement {uid})");
-        for feature in features {
-            println!("  {feature}: dangling (the requirement {uid} does not exist)");
+        print_features_under(report, uid, RequirementIs::Missing);
+    }
+}
+
+#[derive(PartialEq)]
+enum RequirementIs {
+    Rejectable,
+    Missing,
+}
+
+fn print_features_under(report: &judge::Report, uid: &Uid, requirement: RequirementIs) {
+    for f in &report.features {
+        let mut marks = Vec::new();
+        if f.unreviewed {
+            marks.push("unreviewed".to_string());
+        }
+        if f.suspect_requirements.contains(uid) {
+            marks.push(
+                "suspect (the statement of the requirement differs from the reviewed one)"
+                    .to_string(),
+            );
+        }
+        if f.dangling_requirements.contains(uid) {
+            marks.push(if requirement == RequirementIs::Rejectable {
+                "dangling (the requirement is rejected)".to_string()
+            } else {
+                format!("dangling (the requirement {uid} does not exist)")
+            });
+        }
+        if !marks.is_empty() && f.satisfies.contains(uid) {
+            println!("  {}: {}", f.id, marks.join(", "));
         }
     }
 }

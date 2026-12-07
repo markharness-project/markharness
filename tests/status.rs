@@ -492,7 +492,8 @@ fn ac_019_only_the_missing_reference_is_dangling() {
     let run = repo.run(&["status", "--fail-on", "dangling"]);
     assert_eq!(run.code, 1);
     assert!(run.stdout.contains("01J8DDDDDDDDDDDDDDDDDDDDDD"));
-    assert!(!run.stdout.contains("feat-a"), "stdout: {}", run.stdout);
+    let feat_a = run.stdout.lines().find(|l| l.contains("feat-a")).unwrap();
+    assert!(!feat_a.contains("dangling"), "stdout: {}", run.stdout);
 }
 
 #[test]
@@ -598,7 +599,7 @@ fn ac_027_accepted_with_unknowns_cannot_be_a_fail_on_state() {
 
 #[test]
 fn ac_061_fail_on_with_states_unavailable_in_mvp_is_rejected_with_2() {
-    for state in ["unreviewed", "suspect", "unguaranteed", "binding_stale"] {
+    for state in ["unguaranteed", "binding_stale"] {
         // 状態の有無にかかわらず 2 になる。構造エラーがあっても 1 にならない。
         for repo in [initialized(), valid_workspace()] {
             let run = repo.run(&["status", "--fail-on", state]);

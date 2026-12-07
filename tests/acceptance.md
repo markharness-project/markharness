@@ -73,7 +73,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-060 | `init` を2回実行する | 2回目は何も変えず、結果が同じであること。すでにあるファイルとディレクトリは変わらず、足りないものだけが作られること。 | init | MVP |
 | AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できない状態名であり、状態の有無にかかわらず、入力不正として終了コード2で拒否すること(終了コード1にはならない)。MVP のあいだだけの振る舞いで、M4 で指定できるようになる。 | structure-error | MVP |
 | AC-062 | 実行したディレクトリに `.markharness/` が無い(親ディレクトリにだけある場合を含む)、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
-| AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。`unreviewed` と `suspect` の判定が入るまでは、暫定として、この2つの状態名を `--fail-on` で拒否する(終了コード2)。 | review | MVP |
+| AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
 | AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
 | AC-065 | `apply` の入力に `scenarios` を書く | 「この版では未対応」の構造エラーで拒否し、何も書き込まないこと。 | structure-error | MVP |
 | AC-066 | `status` を実行 | 要求を単位にし、判定状態が付く機能を、満たす要求の下に出すこと。`suspect` と `dangling` には理由を添えること。 | status | MVP |
@@ -88,4 +88,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-075 | `apply` の入力で、`statement` を持つ既存の Requirement に `source` を書く(または、`source` を持つ既存の Requirement に `statement` を書く) | `apply` が構造エラーで拒否し、何も書き込まないこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-076 | `review` に、Feature に当たらない UID(存在しない UID、要求の UID を含む)を指定する | 何も書き込まず、終了コード2を返すこと。複数の UID のうち1件でも当たれば、どの UID も確認しないこと。 | review | MVP |
 | AC-077 | 満たす要求が存在しない Feature に `review` を実行する | 何も書き込まず、終了コード2を返すこと。 | review, feature | MVP |
-| AC-078 | git の `user.name` が未設定で `review` を実行する | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-078 | git の `user.name` が未設定で `review` を実行する(一括の対象が0件のときを含む) | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-079 | `--all-unreviewed` が選んだ要素に、満たす要求が存在しないFeatureが含まれる | そのFeatureを飛ばし、ほかを確認して、終了コード1を返すこと。標準エラーに、飛ばしたFeatureのUIDを含めること。 | review, feature | MVP |
+| AC-080 | UIDを指定し、`--all-suspect` を併用する。指定したUIDが確認できない | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-081 | 確認する要素が0件で、`review --all-unreviewed` を実行する | 何も書き込まず、終了コード0を返すこと。 | review | MVP |
