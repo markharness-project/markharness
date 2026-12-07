@@ -214,7 +214,9 @@ fn input_not_available_in_this_version_is_invalid_input() {
     let repo = initialized();
     for input in [
         "features: []\n",
+        "features:\n",
         "remove: []\n",
+        "remove:\n",
         "requirements:\n  - id: a\n    status: accepted\n    origin: o\n    source:\n      mid: m\n",
     ] {
         assert_rejected_without_writing(&apply(&repo, input), 2, "not available in this version");
