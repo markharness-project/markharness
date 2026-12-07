@@ -60,6 +60,10 @@ impl Repo {
         Repo { dir }
     }
 
+    pub fn set_git_config(&self, key: &str, value: &str) {
+        git(self.path(), &["config", key, value]);
+    }
+
     pub fn path(&self) -> &Path {
         self.dir.path()
     }
@@ -76,21 +80,33 @@ impl Repo {
 
     /// `PATH` を差し替えて実行する。外部コマンドを見つけられない状況を作る。
     pub fn run_with_path(&self, path: &Path, args: &[&str]) -> Run {
-        self.run_with(Path::new(""), args, Some(path))
+        self.run_with(Path::new(""), args, Some(path), &[])
+    }
+
+    pub fn run_without_global_git_config(&self, args: &[&str]) -> Run {
+        let envs = [("GIT_CONFIG_GLOBAL", "NUL"), ("GIT_CONFIG_SYSTEM", "NUL")];
+        self.run_with(Path::new(""), args, None, &envs)
     }
 
     /// リポジトリ内の `subdir`(ルートからの相対)をカレントにして実行する。
     pub fn run_in(&self, subdir: &Path, args: &[&str]) -> Run {
-        self.run_with(subdir, args, None)
+        self.run_with(subdir, args, None, &[])
     }
 
-    fn run_with(&self, subdir: &Path, args: &[&str], path: Option<&Path>) -> Run {
+    fn run_with(
+        &self,
+        subdir: &Path,
+        args: &[&str],
+        path: Option<&Path>,
+        envs: &[(&str, &str)],
+    ) -> Run {
         let before = self.snapshot();
         let mut command = Command::new(env!("CARGO_BIN_EXE_markharness"));
         command.args(args).current_dir(self.path().join(subdir));
         if let Some(path) = path {
             command.env("PATH", path);
         }
+        command.envs(envs.iter().copied());
         let output = command.output().expect("run markharness");
         let after = self.snapshot();
         Run {

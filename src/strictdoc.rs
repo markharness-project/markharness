@@ -1,11 +1,11 @@
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
 
-use crate::model::Body;
+use crate::model::{Body, Requirement};
 use crate::workspace::{RelPath, StructureError, Workspace};
 
 #[derive(Debug)]
@@ -18,27 +18,31 @@ impl fmt::Display for StrictdocError {
 }
 
 pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), StrictdocError> {
-    let sources: Vec<(&RelPath, &str)> = ws
+    let sources: Vec<(&RelPath, &Requirement, &str)> = ws
         .requirements
         .iter()
         .filter_map(|(path, r)| match &r.body {
-            Body::Source(s) => Some((path, s.mid.as_str())),
+            Body::Source(s) => Some((path, r, s.mid.as_str())),
             Body::Statement(_) => None,
         })
         .collect();
     if sources.is_empty() {
         return Ok(());
     }
-    let mids = requirement_mids(&export(root)?)?;
-    let errors: Vec<StructureError> = sources
-        .into_iter()
-        .filter(|(_, mid)| !mids.contains(*mid))
-        .map(|(path, mid)| StructureError {
-            path: path.clone(),
-            message: format!("MID {mid:?} is not found in the StrictDoc requirements"),
-        })
-        .collect();
+    let statements = requirement_statements(&export(root)?)?;
+    let mut errors = Vec::new();
+    let mut resolved = Vec::new();
+    for (path, r, mid) in sources {
+        match statements.get(mid) {
+            Some(statement) => resolved.push((r.uid.clone(), statement.clone())),
+            None => errors.push(StructureError {
+                path: path.clone(),
+                message: format!("MID {mid:?} is not found in the StrictDoc requirements"),
+            }),
+        }
+    }
     ws.errors.extend(errors);
+    ws.source_statements.extend(resolved);
     Ok(())
 }
 
@@ -78,19 +82,19 @@ fn export(root: &Path) -> Result<String, StrictdocError> {
         .map_err(|_| StrictdocError("the output of `strictdoc export` is not UTF-8".to_string()))
 }
 
-fn requirement_mids(json: &str) -> Result<BTreeSet<String>, StrictdocError> {
+fn requirement_statements(json: &str) -> Result<BTreeMap<String, String>, StrictdocError> {
     let root: Value = serde_json::from_str(json).map_err(|e| {
         StrictdocError(format!(
             "cannot parse the output of `strictdoc export`: {e}"
         ))
     })?;
-    let mut mids = BTreeSet::new();
+    let mut statements = BTreeMap::new();
     let mut stack = vec![&root];
     while let Some(value) = stack.pop() {
         match value {
             Value::Object(map) => {
-                if let Some(mid) = requirement_mid(map) {
-                    mids.insert(mid.to_string());
+                if let Some((mid, statement)) = requirement_statement(map) {
+                    statements.insert(mid.to_string(), statement.to_string());
                 }
                 stack.extend(map.values());
             }
@@ -98,16 +102,15 @@ fn requirement_mids(json: &str) -> Result<BTreeSet<String>, StrictdocError> {
             _ => {}
         }
     }
-    Ok(mids)
+    Ok(statements)
 }
 
-fn requirement_mid(map: &serde_json::Map<String, Value>) -> Option<&str> {
-    let is_requirement = map.get("_NODE_TYPE").and_then(Value::as_str) == Some("REQUIREMENT");
-    let has_statement = map.get("STATEMENT").is_some_and(Value::is_string);
-    if !(is_requirement && has_statement) {
+fn requirement_statement(map: &serde_json::Map<String, Value>) -> Option<(&str, &str)> {
+    if map.get("_NODE_TYPE").and_then(Value::as_str) != Some("REQUIREMENT") {
         return None;
     }
-    map.get("MID")?.as_str()
+    let statement = map.get("STATEMENT")?.as_str()?;
+    Some((map.get("MID")?.as_str()?, statement))
 }
 
 #[cfg(test)]
@@ -123,7 +126,10 @@ mod tests {
 
     #[test]
     fn only_requirements_with_a_statement_count() {
-        let mids = requirement_mids(JSON).unwrap();
-        assert_eq!(mids, BTreeSet::from(["a".to_string()]));
+        let statements = requirement_statements(JSON).unwrap();
+        assert_eq!(
+            statements,
+            BTreeMap::from([("a".to_string(), "one".to_string())])
+        );
     }
 }
