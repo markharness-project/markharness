@@ -1,7 +1,5 @@
 use sha2::{Digest, Sha256};
 
-/// 要求の `statement` と機能の `description` の fingerprint(TKT-DM-FP-001)。
-/// 正規化は CRLF → LF だけ。連続空白・タブ・インデント・末尾改行は保つ。
 pub fn of_text(text: &str) -> String {
     let normalized = text.replace("\r\n", "\n");
     let digest = Sha256::digest(normalized.as_bytes());

@@ -9,7 +9,6 @@ const U1: &str = "01J8AAAAAAAAAAAAAAAAAAAAAA";
 const U2: &str = "01J8BBBBBBBBBBBBBBBBBBBBBB";
 const FEATURE_FILE: &str = ".markharness/features/feat-a/feature.yml";
 
-// SHA-256(UTF-8)。テストの外で python の hashlib から求めた。
 const STATEMENT: &str = "6b2676d80da84264c9c704f58ab4ba961651f6e4de14d639e54431c44fd5da8e";
 const NEW_STATEMENT: &str = "f8ea4d156d0fbd09d63018cf8e37ba017c8321f894f04366d355809a9b7e64c9";
 const DESCRIPTION: &str = "dae208138c140d9d2a0bbf93c03511129e54cb84016805001c944e1ceaf98c02";
@@ -208,7 +207,6 @@ fn review_with_a_structure_error_exits_one_without_writing() {
 #[test]
 fn review_of_a_source_requirement_records_the_strictdoc_statement() {
     const MID: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    // StrictDoc の STATEMENT「本文A」の SHA-256。python の hashlib で求めた。
     const SOURCE_STATEMENT: &str =
         "f0289bcf310434292569a1740087b472a8485988bdd465394bd130fbe8952b29";
     let repo = workspace("human", "機能仕様");

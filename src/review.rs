@@ -11,8 +11,6 @@ pub struct Reviewing {
     pub report: Vec<String>,
 }
 
-/// 指定した Feature に、現在の内容の確認記録を書く計画を作る。
-/// 1件でも確認できなければ、何も書かない。
 pub fn plan(
     root: &Path,
     ws: &Workspace,
@@ -59,7 +57,6 @@ pub fn plan(
     })
 }
 
-/// 確認者。git の `user.name`。
 pub fn reviewer_name(root: &Path) -> Result<String, String> {
     let output = Command::new("git")
         .args(["config", "user.name"])
