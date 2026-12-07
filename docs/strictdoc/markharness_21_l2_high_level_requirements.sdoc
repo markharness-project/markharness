@@ -1148,6 +1148,26 @@ RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-003
 
+[REQUIREMENT]
+MID: 433da5ae2f6a4efaa75c5f9f25a1deab
+UID: TKT-CMD-REVIEW-005
+STATUS: Draft
+TAGS: command, review
+TITLE: 確認できないときの拒否
+STATEMENT: >>>
+``review`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。複数のUIDを指定したときは、1件でも当てはまれば、どのUIDも確認しないこと。
+
+- 指定したUIDが、Featureに当たらない
+- 満たす要求が存在しないFeatureを指定した
+- gitの ``user.name`` が未設定である
+<<<
+RATIONALE: >>>
+確認者が空の確認記録や、要求本文の照合値を欠いた確認記録を書かないため。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
 [[/SECTION]]
 
 [[SECTION]]

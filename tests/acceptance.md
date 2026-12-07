@@ -86,3 +86,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-073 | `apply` の入力で、`satisfies` に、どの要求にも当たらない表示IDを書く | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, structure-error | MVP |
 | AC-074 | Feature を rename または削除し、元の `features/<id>/` が空になる | 空になったディレクトリも削除すること。`feature.yml` 以外のファイルがあれば、残すこと。 | feature | MVP |
 | AC-075 | `apply` の入力で、`statement` を持つ既存の Requirement に `source` を書く(または、`source` を持つ既存の Requirement に `statement` を書く) | `apply` が構造エラーで拒否し、何も書き込まないこと。 | requirement, strictdoc, structure-error | MVP |
+| AC-076 | `review` に、Feature に当たらない UID(存在しない UID、要求の UID を含む)を指定する | 何も書き込まず、終了コード2を返すこと。複数の UID のうち1件でも当たれば、どの UID も確認しないこと。 | review | MVP |
+| AC-077 | 満たす要求が存在しない Feature に `review` を実行する | 何も書き込まず、終了コード2を返すこと。 | review, feature | MVP |
+| AC-078 | git の `user.name` が未設定で `review` を実行する | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
