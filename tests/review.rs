@@ -186,13 +186,9 @@ fn a_feature_whose_requirement_is_missing_is_rejected_without_writing() {
 }
 
 #[test]
-fn review_needs_a_uid_and_rejects_bulk_options_for_now() {
+fn review_needs_a_uid_or_a_bulk_option() {
     let repo = workspace("human", "機能仕様");
     assert_rejected_without_writing(&repo.run(&["review"]), "required");
-    assert_rejected_without_writing(
-        &repo.run(&["review", "--all-unreviewed"]),
-        "--all-unreviewed",
-    );
 }
 
 #[test]
@@ -242,5 +238,318 @@ fn ac_078_review_without_a_git_user_name_is_rejected_without_writing() {
     );
     write(&repo, FEATURE_FILE, &feature("human", "機能仕様"));
     let run = repo.run_without_global_git_config(&["review", U2]);
+    assert_rejected_without_writing(&run, "user.name");
+}
+
+const U3: &str = "01J8CCCCCCCCCCCCCCCCCCCCCC";
+const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
+const REQ_FILE: &str = ".markharness/requirements/req-a.yml";
+
+fn reviewed_workspace() -> Repo {
+    let repo = workspace("human", "機能仕様");
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    repo
+}
+
+fn all_clear(repo: &Repo) {
+    let run = repo.run(&[
+        "status",
+        "--fail-on",
+        "unreviewed,suspect,dangling,unsatisfied",
+    ]);
+    assert_eq!(run.code, 0, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert!(!run.stdout.contains("unreviewed"), "{}", run.stdout);
+    assert!(!run.stdout.contains("suspect"), "{}", run.stdout);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+fn assert_stops_with(repo: &Repo, state: &str) -> Run {
+    let run = repo.run(&["status", "--fail-on", state]);
+    assert_eq!(run.code, 1, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert!(run.stdout.contains(state), "{}", run.stdout);
+    assert_eq!(run.diff(), Diff::default());
+    run
+}
+
+#[test]
+fn a_feature_never_reviewed_is_unreviewed() {
+    let repo = workspace("human", "機能仕様");
+    assert_stops_with(&repo, "unreviewed");
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_001_a_changed_requirement_makes_the_feature_suspect() {
+    let repo = reviewed_workspace();
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = assert_stops_with(&repo, "suspect");
+    assert!(!run.stdout.contains("unreviewed"), "{}", run.stdout);
+}
+
+#[test]
+fn ac_066_a_suspect_feature_is_listed_under_the_requirement_with_a_reason() {
+    let repo = reviewed_workspace();
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let lines: Vec<&str> = run.stdout.lines().collect();
+    let req = lines.iter().position(|l| l.contains("req-a")).unwrap();
+    let feature = lines.iter().position(|l| l.contains("feat-a")).unwrap();
+    assert_eq!(feature, req + 1, "{}", run.stdout);
+    assert!(
+        lines[feature].contains("suspect (") && lines[feature].contains("statement"),
+        "理由が無い: {}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_004_a_change_of_consecutive_spaces_in_the_requirement_makes_the_feature_suspect() {
+    let repo = workspace("human", "機能仕様");
+    write(&repo, REQ_FILE, &requirement("A  B"));
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+    write(&repo, REQ_FILE, &requirement("A B"));
+    assert_stops_with(&repo, "suspect");
+}
+
+#[test]
+fn ac_006_line_ending_changes_alone_leave_no_state() {
+    let repo = reviewed_workspace();
+    for rel in [REQ_FILE, FEATURE_FILE] {
+        let text = read(&repo, rel).replace('\n', "\r\n");
+        write(&repo, rel, &text);
+    }
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_009_a_feature_reviewed_against_another_statement_is_suspect() {
+    let repo = workspace("human", "機能仕様");
+    let mut text = feature("human", "機能仕様");
+    text.push_str(&format!(
+        "reviewed:\n  by: bob\n  description: {DESCRIPTION}\n  requirements:\n    {U1}: {NEW_STATEMENT}\n  authored_by: human\n"
+    ));
+    write(&repo, FEATURE_FILE, &text);
+    assert_stops_with(&repo, "suspect");
+}
+
+#[test]
+fn ac_012_renaming_only_the_display_id_of_a_feature_leaves_no_state() {
+    let repo = reviewed_workspace();
+    let text = read(&repo, FEATURE_FILE).replace("id: feat-a", "id: feat-b");
+    fs::remove_dir_all(repo.path().join(".markharness/features/feat-a")).unwrap();
+    write(&repo, ".markharness/features/feat-b/feature.yml", &text);
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_017_dropping_one_of_two_satisfies_makes_the_feature_unreviewed_until_review() {
+    let repo = workspace("human", "機能仕様");
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        &format!("uid: {U3}\nid: req-b\nstatus: proposed\norigin: o\nstatement: |\n  別の本文\n"),
+    );
+    write(
+        &repo,
+        FEATURE_FILE,
+        &feature("human", "機能仕様").replace(
+            &format!("satisfies: [{U1}]"),
+            &format!("satisfies: [{U1}, {U3}]"),
+        ),
+    );
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+    write(
+        &repo,
+        FEATURE_FILE,
+        &read(&repo, FEATURE_FILE).replace(&format!("- {U3}\n"), ""),
+    );
+    assert_stops_with(&repo, "unreviewed");
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_020_dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed() {
+    let repo = workspace("human", "機能仕様");
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        &format!("uid: {U3}\nid: req-b\nstatus: accepted\norigin: o\nstatement: |\n  別\n"),
+    );
+    write(
+        &repo,
+        FEATURE_FILE,
+        &feature("human", "機能仕様").replace(
+            &format!("satisfies: [{U1}]"),
+            &format!("satisfies: [{U1}, {U3}]"),
+        ),
+    );
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    fs::remove_file(repo.path().join(".markharness/requirements/req-b.yml")).unwrap();
+    write(
+        &repo,
+        FEATURE_FILE,
+        &read(&repo, FEATURE_FILE).replace(&format!("- {U3}\n"), ""),
+    );
+    let run = assert_stops_with(&repo, "unreviewed");
+    assert!(!run.stdout.contains("dangling"), "{}", run.stdout);
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_034_rewriting_authored_by_from_ai_to_human_makes_the_feature_unreviewed() {
+    let repo = workspace("ai", "機能仕様");
+    assert_eq!(repo.run(&["review", U2]).code, 0);
+    all_clear(&repo);
+    write(
+        &repo,
+        FEATURE_FILE,
+        &read(&repo, FEATURE_FILE).replacen("authored_by: ai", "authored_by: human", 1),
+    );
+    assert_stops_with(&repo, "unreviewed");
+}
+
+#[test]
+fn ac_045_a_bom_on_the_stored_files_leaves_no_state() {
+    let repo = reviewed_workspace();
+    for rel in [REQ_FILE, FEATURE_FILE] {
+        let mut bytes = vec![0xEF, 0xBB, 0xBF];
+        bytes.extend(fs::read(repo.path().join(rel)).unwrap());
+        fs::write(repo.path().join(rel), bytes).unwrap();
+    }
+    all_clear(&repo);
+}
+
+fn second_feature(repo: &Repo) {
+    write(
+        repo,
+        ".markharness/features/feat-b/feature.yml",
+        &format!(
+            "uid: {U3}\nid: feat-b\ntitle: 題名\nauthored_by: human\ndescription: |\n  別の仕様\nsatisfies: [{U1}]\n"
+        ),
+    );
+}
+
+#[test]
+fn ac_038_review_all_suspect_clears_suspect_and_only_suspect() {
+    let repo = reviewed_workspace();
+    second_feature(&repo);
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = repo.run(&["review", "--all-suspect"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U2) && !run.stdout.contains(U3),
+        "{}",
+        run.stdout
+    );
+    assert_eq!(
+        run.diff(),
+        Diff {
+            changed: vec![PathBuf::from(FEATURE_FILE)],
+            ..Diff::default()
+        }
+    );
+    let status = repo.run(&["status", "--fail-on", "suspect"]);
+    assert_eq!(status.code, 0, "{}", status.stdout);
+    assert_stops_with(&repo, "unreviewed");
+}
+
+#[test]
+fn review_all_unreviewed_reviews_every_unreviewed_feature_and_no_other() {
+    let repo = reviewed_workspace();
+    second_feature(&repo);
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = repo.run(&["review", "--all-unreviewed"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U3) && !run.stdout.contains(U2),
+        "{}",
+        run.stdout
+    );
+    assert_stops_with(&repo, "suspect");
+    assert_eq!(repo.run(&["status", "--fail-on", "unreviewed"]).code, 0);
+}
+
+#[test]
+fn the_bulk_options_and_explicit_uids_combine_without_reviewing_twice() {
+    let repo = reviewed_workspace();
+    second_feature(&repo);
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = repo.run(&["review", U2, "--all-suspect", "--all-unreviewed"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(run.stdout.matches(U2).count(), 1, "{}", run.stdout);
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_081_a_bulk_review_with_nothing_to_review_writes_nothing_and_succeeds() {
+    let repo = reviewed_workspace();
+    let run = repo.run(&["review", "--all-unreviewed", "--all-suspect"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+fn with_unreviewable_feature(repo: &Repo) {
+    second_feature(repo);
+    write(
+        repo,
+        ".markharness/features/feat-c/feature.yml",
+        &format!(
+            "uid: {U4}
+id: feat-c
+title: 題名
+authored_by: human
+description: |
+  仕様
+satisfies: [{U3}]
+"
+        ),
+    );
+}
+
+#[test]
+fn ac_079_a_bulk_review_skips_what_it_cannot_review_and_exits_one() {
+    let repo = workspace("human", "機能仕様");
+    with_unreviewable_feature(&repo);
+    let run = repo.run(&["review", "--all-unreviewed"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U2) && run.stdout.contains(U3),
+        "{}",
+        run.stdout
+    );
+    assert!(run.stderr.contains(U4), "{}", run.stderr);
+    assert!(!run.stdout.contains(U4), "{}", run.stdout);
+    assert_eq!(
+        run.diff(),
+        Diff {
+            changed: vec![
+                PathBuf::from(FEATURE_FILE),
+                PathBuf::from(".markharness/features/feat-b/feature.yml"),
+            ],
+            ..Diff::default()
+        }
+    );
+}
+
+#[test]
+fn ac_080_a_given_uid_that_cannot_be_reviewed_stops_the_whole_command() {
+    let repo = workspace("human", "機能仕様");
+    with_unreviewable_feature(&repo);
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let run = repo.run(&["review", U4, "--all-unreviewed"]);
+    assert_rejected_without_writing(&run, "does not exist");
+}
+
+#[test]
+fn a_bulk_review_with_nothing_to_review_still_needs_a_git_user_name() {
+    let repo = Repo::new();
+    assert_eq!(repo.run(&["init"]).code, 0);
+    let run = repo.run_without_global_git_config(&["review", "--all-unreviewed"]);
     assert_rejected_without_writing(&run, "user.name");
 }
