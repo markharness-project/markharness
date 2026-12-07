@@ -70,7 +70,7 @@ impl TryFrom<String> for DisplayId {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(try_from = "Vec<Uid>")]
 pub struct Satisfies(Vec<Uid>);
 
@@ -100,7 +100,7 @@ pub enum RequirementStatus {
     Rejected,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AuthoredBy {
     Human,
@@ -166,7 +166,7 @@ impl TryFrom<RawRequirement> for Requirement {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Reviewed {
     pub by: String,
@@ -175,7 +175,7 @@ pub struct Reviewed {
     pub authored_by: AuthoredBy,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Feature {
     pub uid: Uid,
@@ -184,7 +184,8 @@ pub struct Feature {
     pub authored_by: AuthoredBy,
     pub description: String,
     pub satisfies: Satisfies,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub procedures: BTreeMap<String, Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub reviewed: Option<Reviewed>,
 }
