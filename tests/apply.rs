@@ -241,3 +241,28 @@ fn a_missing_input_file_is_invalid_input() {
     assert_eq!(run.code, 2);
     assert_eq!(run.diff(), Diff::default());
 }
+
+#[test]
+fn swapping_two_display_ids_keeps_both_files() {
+    let repo = initialized();
+    let both = "requirements:
+  - {id: req-a, status: accepted, origin: o, statement: A}
+  - {id: req-b, status: accepted, origin: o, statement: B}
+";
+    let run = apply(&repo, both);
+    let uid_a = run.stdout.lines().next().unwrap();
+    let uid_a = &uid_a[uid_a.find('(').unwrap() + 1..][..26];
+    let uid_b = run.stdout.lines().nth(1).unwrap();
+    let uid_b = &uid_b[uid_b.find('(').unwrap() + 1..][..26];
+
+    let run = apply(
+        &repo,
+        format!(
+            "requirements:\n  - {{uid: {uid_a}, id: req-b}}\n  - {{uid: {uid_b}, id: req-a}}\n"
+        ),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, ".markharness/requirements/req-b.yml").contains(uid_a));
+    assert!(read(&repo, ".markharness/requirements/req-a.yml").contains(uid_b));
+}
