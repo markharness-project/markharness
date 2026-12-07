@@ -127,22 +127,32 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
         Uid::try_from(ulid::Ulid::generate().to_string()).expect("a generated ULID is a valid UID")
     };
     match apply::apply(root, &ws, bytes, &mut new_uid) {
-        Ok(applied) => match exec::execute(&applied.plan) {
-            Ok(()) => {
-                for line in &applied.report {
-                    println!("{line}");
-                }
-                Exit::Ok
+        Ok(mut applied) => {
+            if let Err(e) = strictdoc::resolve(root, &mut applied.planned) {
+                return fail(e);
             }
-            Err(e) => fail(e),
-        },
+            if !applied.planned.errors.is_empty() {
+                for e in &applied.planned.errors {
+                    eprintln!("structure error: {e}");
+                }
+                return Exit::Findings;
+            }
+            match exec::execute(&applied.plan) {
+                Ok(()) => {
+                    for line in &applied.report {
+                        println!("{line}");
+                    }
+                    Exit::Ok
+                }
+                Err(e) => fail(e),
+            }
+        }
         Err(ApplyError::Structure(errors)) => {
             for e in &errors {
                 eprintln!("structure error: {}: {e}", file.display());
             }
             Exit::Findings
         }
-        Err(ApplyError::Unsupported(message)) => fail(message),
     }
 }
 
