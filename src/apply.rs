@@ -9,7 +9,6 @@ use crate::plan::{Op, Plan};
 use crate::validate;
 use crate::workspace::{self, RelPath, Workspace};
 
-/// `apply` の入力。`reviewed` と `scenarios` は、型に持たない。書いてあれば拒否する。
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Input {
@@ -37,9 +36,7 @@ struct RequirementDecl {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ApplyError {
-    /// 入力が、保存形式か `apply` の書式に反する。終了コード 1。
     Structure(Vec<String>),
-    /// この版では実装していない入力。終了コード 2。
     Unsupported(String),
 }
 
@@ -142,8 +139,6 @@ pub fn apply(
             post.iter().map(|e| e.to_string()).collect(),
         ));
     }
-    // 書き込みを先にし、失敗しても旧ファイルが残るようにする。
-    // 別の要求が新しく使うパスは、消さない。
     let written: BTreeSet<&RelPath> = after.requirements.iter().map(|(p, _)| p).collect();
     let mut ops = ops_write;
     ops.extend(
