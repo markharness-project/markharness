@@ -102,6 +102,7 @@ statement: s
             ],
             features: Vec::new(),
             errors: Vec::new(),
+            ..Default::default()
         };
         let errors = validate(&ws);
         assert_eq!(errors.len(), 1);

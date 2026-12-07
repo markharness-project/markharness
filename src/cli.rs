@@ -3,7 +3,7 @@ use clap::{Parser, Subcommand};
 use crate::apply::{self, ApplyError};
 use crate::judge::{self, State};
 use crate::model::Uid;
-use crate::{exec, init, strictdoc, validate, workspace};
+use crate::{exec, init, review, strictdoc, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -20,6 +20,12 @@ enum Command {
     Apply {
         /// The input file (YAML)
         file: std::path::PathBuf,
+    },
+    /// Record that the given features were reviewed
+    Review {
+        /// UIDs of the features to review
+        #[arg(required = true, value_parser = parse_uid)]
+        uids: Vec<Uid>,
     },
     /// List the judgment states of requirements and features
     Status {
@@ -68,6 +74,7 @@ pub fn run() -> Exit {
             Err(e) => fail(e),
         },
         Command::Apply { file } => apply(&root, &file),
+        Command::Review { uids } => review(&root, &uids),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -156,22 +163,53 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
     }
 }
 
-fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
-    let mut ws = match workspace::load(root) {
-        Ok(ws) => ws,
-        Err(e) => return fail(e),
-    };
+fn load_checked(root: &std::path::Path) -> Result<workspace::Workspace, Exit> {
+    let mut ws = workspace::load(root).map_err(fail)?;
     let cross_file = validate::validate(&ws);
     ws.errors.extend(cross_file);
-    if let Err(e) = strictdoc::resolve(root, &mut ws) {
-        return fail(e);
+    strictdoc::resolve(root, &mut ws).map_err(fail)?;
+    if ws.errors.is_empty() {
+        return Ok(ws);
     }
-    if !ws.errors.is_empty() {
-        for e in &ws.errors {
-            eprintln!("structure error: {e}");
+    for e in &ws.errors {
+        eprintln!("structure error: {e}");
+    }
+    Err(Exit::Findings)
+}
+
+fn parse_uid(s: &str) -> Result<Uid, String> {
+    Uid::try_from(s.to_string())
+}
+
+fn review(root: &std::path::Path, uids: &[Uid]) -> Exit {
+    let ws = match load_checked(root) {
+        Ok(ws) => ws,
+        Err(exit) => return exit,
+    };
+    let reviewer = match review::reviewer_name(root) {
+        Ok(name) => name,
+        Err(e) => return fail(e),
+    };
+    let reviewing = match review::plan(root, &ws, uids, &reviewer) {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    match exec::execute(&reviewing.plan) {
+        Ok(()) => {
+            for line in &reviewing.report {
+                println!("{line}");
+            }
+            Exit::Ok
         }
-        return Exit::Findings;
+        Err(e) => fail(e),
     }
+}
+
+fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
+    let ws = match load_checked(root) {
+        Ok(ws) => ws,
+        Err(exit) => return exit,
+    };
     let report = judge::judge(&ws);
     print_report(&report);
     if fail_on.iter().any(|s| report.present().contains(s)) {
