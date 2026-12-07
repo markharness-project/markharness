@@ -85,3 +85,4 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-072 | `apply` の入力で、`satisfies` に、どの要求にも当たらない UID を書く | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, structure-error | MVP |
 | AC-073 | `apply` の入力で、`satisfies` に、どの要求にも当たらない表示IDを書く | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, structure-error | MVP |
 | AC-074 | Feature を rename または削除し、元の `features/<id>/` が空になる | 空になったディレクトリも削除すること。`feature.yml` 以外のファイルがあれば、残すこと。 | feature | MVP |
+| AC-075 | `apply` の入力で、`statement` を持つ既存の Requirement に `source` を書く(または、`source` を持つ既存の Requirement に `statement` を書く) | `apply` が構造エラーで拒否し、何も書き込まないこと。 | requirement, strictdoc, structure-error | MVP |
