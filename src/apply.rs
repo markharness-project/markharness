@@ -71,7 +71,7 @@ pub fn apply(
     }
 
     let mut requirements = ws.requirements.clone();
-    let mut ops_remove = Vec::new();
+    let mut removed = Vec::new();
     let mut ops_write = Vec::new();
     let mut report = Vec::new();
     let mut errors = Vec::new();
@@ -113,7 +113,7 @@ pub fn apply(
                 report.push(format!("updated requirement {} ({})", r.id, r.uid));
                 if old_path != new_path {
                     report.push(format!("removed {old_path}"));
-                    ops_remove.push(Op::Remove(old_path.under(root)));
+                    removed.push(old_path);
                 }
                 requirements[i] = (new_path.clone(), r.clone());
             }
@@ -142,9 +142,18 @@ pub fn apply(
             post.iter().map(|e| e.to_string()).collect(),
         ));
     }
-    ops_remove.extend(ops_write);
+    // 書き込みを先にし、失敗しても旧ファイルが残るようにする。
+    // 別の要求が新しく使うパスは、消さない。
+    let written: BTreeSet<&RelPath> = after.requirements.iter().map(|(p, _)| p).collect();
+    let mut ops = ops_write;
+    ops.extend(
+        removed
+            .into_iter()
+            .filter(|p| !written.contains(p))
+            .map(|p| Op::Remove(p.under(root))),
+    );
     Ok(Applied {
-        plan: Plan { ops: ops_remove },
+        plan: Plan { ops },
         report,
     })
 }
