@@ -163,7 +163,6 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
     }
 }
 
-/// 保存したファイルを読み、構造エラーが無いことを確かめる。
 fn load_checked(root: &std::path::Path) -> Result<workspace::Workspace, Exit> {
     let mut ws = workspace::load(root).map_err(fail)?;
     let cross_file = validate::validate(&ws);

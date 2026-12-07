@@ -56,12 +56,10 @@ pub struct Workspace {
     pub requirements: Vec<(RelPath, Requirement)>,
     pub features: Vec<(RelPath, Feature)>,
     pub errors: Vec<StructureError>,
-    /// `source` を持つ要求の本文。StrictDoc から読んだあとに入る。
     pub source_statements: BTreeMap<Uid, String>,
 }
 
 impl Workspace {
-    /// 照合に使う要求の本文。`source` の本文を、まだ読んでいないときは `None`。
     pub fn statement_of<'a>(&'a self, r: &'a Requirement) -> Option<&'a str> {
         match &r.body {
             Body::Statement(s) => Some(s),

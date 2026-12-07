@@ -60,7 +60,6 @@ impl Repo {
         Repo { dir }
     }
 
-    /// このリポジトリだけの Git 設定を書く。
     pub fn set_git_config(&self, key: &str, value: &str) {
         git(self.path(), &["config", key, value]);
     }
@@ -84,7 +83,6 @@ impl Repo {
         self.run_with(Path::new(""), args, Some(path), &[])
     }
 
-    /// 利用者・システムの Git 設定を読ませずに実行する。リポジトリ自身の設定だけが効く。
     pub fn run_without_global_git_config(&self, args: &[&str]) -> Run {
         let envs = [("GIT_CONFIG_GLOBAL", "NUL"), ("GIT_CONFIG_SYSTEM", "NUL")];
         self.run_with(Path::new(""), args, None, &envs)
