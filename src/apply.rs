@@ -197,6 +197,7 @@ pub fn apply(
         requirements,
         features,
         errors: Vec::new(),
+        ..Default::default()
     };
     let post = validate::validate(&after);
     if !post.is_empty() {

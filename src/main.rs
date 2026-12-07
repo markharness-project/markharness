@@ -1,10 +1,12 @@
 mod apply;
 mod cli;
 mod exec;
+mod fingerprint;
 mod init;
 mod judge;
 mod model;
 mod plan;
+mod review;
 mod strictdoc;
 mod validate;
 mod workspace;

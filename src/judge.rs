@@ -119,6 +119,7 @@ mod tests {
                 .map(|f| (RelPath::feature(f.id.as_str()), f))
                 .collect(),
             errors: Vec::new(),
+            ..Default::default()
         }
     }
 
