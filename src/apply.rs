@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use serde_yaml_ng::Value;
+use serde_yaml_ng::{Mapping, Value};
 
 use crate::model::{Body, DisplayId, Requirement, RequirementStatus, Source, Uid};
 use crate::plan::{Op, Plan};
@@ -14,10 +14,8 @@ use crate::workspace::{self, RelPath, Workspace};
 struct Input {
     #[serde(default)]
     requirements: Vec<RequirementDecl>,
-    features: Option<Value>,
+    features: Option<Vec<Mapping>>,
     remove: Option<Value>,
-    reviewed: Option<Value>,
-    scenarios: Option<Value>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,7 +29,6 @@ struct RequirementDecl {
     source: Option<Source>,
     unknowns: Option<Vec<String>>,
     reviewed: Option<Value>,
-    scenarios: Option<Value>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -154,23 +151,20 @@ pub fn apply(
 }
 
 fn reject_forbidden(input: &Input) -> Result<(), ApplyError> {
+    const REVIEWED: &str = "`reviewed` cannot be written; only `review` records it";
+    const SCENARIOS: &str = "`scenarios` is not supported in this version";
     let mut errors = Vec::new();
-    if input.reviewed.is_some() {
-        errors.push("`reviewed` cannot be written; only `review` records it".to_string());
-    }
-    if input.scenarios.is_some() {
-        errors.push("`scenarios` is not supported in this version".to_string());
-    }
     for (n, d) in input.requirements.iter().enumerate() {
         if d.reviewed.is_some() {
-            errors.push(format!(
-                "requirements[{n}]: `reviewed` cannot be written; only `review` records it"
-            ));
+            errors.push(format!("requirements[{n}]: {REVIEWED}"));
         }
-        if d.scenarios.is_some() {
-            errors.push(format!(
-                "requirements[{n}]: `scenarios` is not supported in this version"
-            ));
+    }
+    for (n, feature) in input.features.iter().flatten().enumerate() {
+        if feature.contains_key("reviewed") {
+            errors.push(format!("features[{n}]: {REVIEWED}"));
+        }
+        if feature.contains_key("scenarios") {
+            errors.push(format!("features[{n}]: {SCENARIOS}"));
         }
     }
     if errors.is_empty() {
