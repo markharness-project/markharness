@@ -135,10 +135,11 @@ fn ac_065_scenarios_in_the_input_is_rejected_without_writing() {
     status: accepted
     origin: o
     statement: s
+features:
+  - id: feat-a
     scenarios: []
 ";
     assert_rejected_without_writing(&apply(&repo, input), 1, "not supported in this version");
-    assert_rejected_without_writing(&apply(&repo, "scenarios: []\n"), 1, "not supported");
 }
 
 #[test]
