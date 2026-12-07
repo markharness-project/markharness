@@ -82,3 +82,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-069 | `.markharness` が、ディレクトリではなくファイルとして在る状態で `init` を実行 | 何も書かず、終了コード2を返し、標準エラーに失敗した対象( `.markharness` )を含めること。 | init | MVP |
 | AC-070 | 管理ディレクトリの中に、書式仕様に定めた名前に合わないファイル( `.keep` を含む)がある状態で `status` を実行 | そのファイルを読まず、構造エラーにしないこと。 | status | MVP |
 | AC-071 | RequirementとFeatureの間を含め、2つのファイルが同じUIDを持つ | `status` が構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
+| AC-072 | `apply` の入力で、`satisfies` に存在しない UID を書く | UID をそのまま保存し、`status` が `dangling` にすること。 | feature, requirement | MVP |
+| AC-073 | `apply` の入力で、`satisfies` に、どの要求にも当たらない表示IDを書く | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, structure-error | MVP |
+| AC-074 | Feature を rename または削除し、元の `features/<id>/` が空になる | 空になったディレクトリも削除すること。`feature.yml` 以外のファイルがあれば、残すこと。 | feature | MVP |
