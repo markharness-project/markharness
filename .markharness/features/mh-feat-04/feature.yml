@@ -1,0 +1,12 @@
+uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: mh-feat-04
+title: 要求 → 機能 → 保証の一覧
+authored_by: ai
+description: |
+  利用者は、`status` を実行する。
+  `status` は、要求ごとに、それを満たす機能と、機能ごとの保証・検証手段・確認の状態を、一覧する。
+  判定状態は、満たす機能の下に出る。`suspect` と `dangling` には、理由が付く。
+satisfies:
+- 01M9ASS3P8G5G6P635ZSAER119
+- 01M9ASS3P8HDRZT8RV9RWGJXV1
+- 01M9ASS3P8XVS22YXQ9EYEC0F1

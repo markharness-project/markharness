@@ -1,0 +1,14 @@
+uid: 01M9ASS3P8XM2X9DK79G124RH4
+id: mh-feat-01
+title: 人間可読テスト知識と機能仕様の記述
+authored_by: ai
+description: |
+  利用者は、入力ファイルに、機能の仕様(description)と、手順・期待結果・共通手順を持つ Scenario を、宣言的に書く。
+  `apply` は、書いた内容を、人が読める形でファイルに残す。
+satisfies:
+- 01M9ASS3P6SZPEW5HYS9PAK2G7
+- 01M9ASS3P6WNRFKF881YJAVA42
+- 01M9ASS3P6YGQVQA0S88AX954X
+- 01M9ASS3P605SG3PSY2P7Y70F3
+- 01M9ASS3P61N46DE5VAWVY0ZER
+- 01M9ASS3P6GV2VHKKF3NQG3YNX
