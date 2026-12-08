@@ -1,0 +1,25 @@
+uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: mh-feat-06
+title: 保証と機能の対応の確認
+authored_by: ai
+description: |
+  利用者は、`review` で、Scenario の確認を記録する。
+  確認の記録は、ファイルに残る。
+  確認の記録が無い Scenario は、`status` が `unreviewed` と判定する。
+  確認のあとに、Scenario や機能仕様が変わると、`status` が `unreviewed` または `suspect` と判定する。
+satisfies:
+- 01M9ASS3P6X7G8E0EQ2GZ6TC5R
+- 01M9ASS3P7V0191JKD09ATS0A4
+- 01M9ASS3P7930VDBF7EQAE5TT6
+- 01M9ASS3P7566ECCMPS988T6AR
+- 01M9ASS3P8XBDA991G9RB7HE4E
+reviewed:
+  by: M.Yusuke
+  description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  requirements:
+    01M9ASS3P6X7G8E0EQ2GZ6TC5R: e3fa4761dedfba7265095abd448cacc950d4c952edbcae2d6f015d24390c1003
+    01M9ASS3P7566ECCMPS988T6AR: 53c8405e22cb87ad7d9c116bf3d80d8fee2bc247425bc6603deb7b58250b3ca4
+    01M9ASS3P7930VDBF7EQAE5TT6: d88e3886faeaa989e60891fbad5ece6a1b7805f0ac611820f7e5f99bca0af8d6
+    01M9ASS3P7V0191JKD09ATS0A4: 915021bc34b28af6c4daa0cda0cb69e951400c22ec4bda116ddc139b8475fde1
+    01M9ASS3P8XBDA991G9RB7HE4E: f08fea673744fd231ad4bba9f885254d4e37d443b751f61bcf5cd91ce42b6366
+  authored_by: ai

@@ -1,0 +1,15 @@
+uid: 01M9ASS3P9SSZT8YDG929454FA
+id: mh-feat-11
+title: AI作成の未確認要素の可視化
+authored_by: ai
+description: |
+  利用者は、`status` で、`authored_by` が `ai` で `unreviewed` の機能仕様と Scenario を見分ける。
+  人が確かめていないものが、一目で分かる。
+satisfies:
+- 01M9ASS3P7N5DPJ81DMN2RE667
+reviewed:
+  by: M.Yusuke
+  description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed
+  requirements:
+    01M9ASS3P7N5DPJ81DMN2RE667: a3192e7d854d8ae36a57b80e3bde7ad17a04ff151aa1bc8d7521c943d77a287a
+  authored_by: ai
