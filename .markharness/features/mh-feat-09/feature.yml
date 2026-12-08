@@ -1,0 +1,14 @@
+uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: mh-feat-09
+title: 保証・検証手段の欠落の検知
+authored_by: ai
+description: |
+  利用者は、`bind` で、Scenario の検証手段を宣言する。
+  `status` は、Scenario または検証手段の宣言が無い機能を、`unguaranteed` と判定する。
+satisfies:
+- 01M9ASS3P6FQWAERH4SJCB2NJW
+- 01M9ASS3P62TYYX5QK99M9PK7Q
+- 01M9ASS3P6B26Z9SQVDRQ8PQ8M
+- 01M9ASS3P6ASQQWR0Q5RFJ81Q5
+- 01M9ASS3P78J4XZTDR1VVPWE4Y
+- 01M9ASS3P8TM9CPD25TTB9F46J

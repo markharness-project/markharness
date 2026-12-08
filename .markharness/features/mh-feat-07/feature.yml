@@ -1,0 +1,13 @@
+uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: mh-feat-07
+title: 削除・紐づけ解除・不明参照の検知
+authored_by: ai
+description: |
+  利用者は、`apply` の入力の `remove` に、消す要素の UID を書く。
+  削除されるのは、`remove` に書いた要素だけである。
+  要求や紐づけを消すと、`status` は、確認が必要な Feature を `unreviewed` と、存在しない要求を指す参照を `dangling` と判定する。
+  要求と、関連する Feature をすべて消す PR は、差分と責任者の承認で確認する。
+satisfies:
+- 01M9ASS3P7CMPB7B2X4Z3RZQHK
+- 01M9ASS3P721XRR5YQAPVS7Y11
+- 01M9ASS3P8N531W7PXCGWNX1G4

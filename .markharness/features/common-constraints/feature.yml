@@ -1,0 +1,15 @@
+uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: common-constraints
+title: 共通の制約と構造エラーの検査
+authored_by: ai
+description: |
+  利用者は、要求・機能・Scenario・Binding を、実行の結果を持たないファイルとして、テストコードとは別に管理する。
+  入力が書式に反すると、構造エラーとして報告される。
+  改行コードだけの違いは、内容の変更として扱われない。
+satisfies:
+- 01M9ASS3P5WQAG19TN6TA8C5HW
+- 01M9ASS3P6CXM9N42DW7VCT14E
+- 01M9ASS3P6SVTEKR2YMCBN5DGR
+- 01M9ASS3P64XEBVYENXMR7GYQJ
+- 01M9ASS3P72CJ2KE8XQ6GKZ7Q0
+- 01M9ASS3P7D1S8G0DVHB7ZBWP2

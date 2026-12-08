@@ -1,0 +1,13 @@
+uid: 01M9ASS3PAGAERS4GEW87PQA6M
+id: strictdoc-reference
+title: StrictDoc の要求の参照
+authored_by: ai
+description: |
+  利用者は、`apply` で、StrictDoc の要求を MID で指して、Requirement にする。
+  要求の本文は、StrictDoc 側だけが持つ。
+  MID が見つからないときは、構造エラーになる。StrictDoc を実行できないときは、終了コード 2 になる。
+satisfies:
+- 01M9ASS3P7ACQ8Y4T51BXNECBE
+- 01M9ASS3P7KHYGAJF1AY4JR707
+- 01M9ASS3P700A89J4P9WNBH019
+- 01M9ASS3P7ERTYEA26J5YNYZBQ

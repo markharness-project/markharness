@@ -1,0 +1,22 @@
+uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: mh-feat-05
+title: 機能と要求の対応の確認
+authored_by: ai
+description: |
+  利用者は、`review` で、Feature の確認を記録する。
+  確認の記録は、ファイルに残り、リリースのタグをまたいでも消えない。
+  確認の記録が無い Feature は、`status` が `unreviewed` と判定する。
+  確認のあとに、要求・機能仕様・`satisfies`・`authored_by` が変わると、`status` が `unreviewed` または `suspect` と判定する。
+satisfies:
+- 01M9ASS3P6C0WHMGYF28QD7W8S
+- 01M9ASS3P7Z7JZ5QM7HDV5ZW0R
+- 01M9ASS3P7J26TJ1Q0QWM7RVKF
+- 01M9ASS3P75QMA8DE6TK422GXT
+- 01M9ASS3P76KHWTWF6V4880350
+- 01M9ASS3P7GPVSCP821GFHP14D
+- 01M9ASS3P8HXTHF30120XP70QW
+- 01M9ASS3P85G38J4ARJPPAQAP7
+- 01M9ASS3P8RQ90W0C3T5RJ0AMR
+- 01M9ASS3P8MH9PRSKQGK11TK0E
+- 01M9ASS3P8PZDP9V8B5YBETQWW
+- 01M9ASS3P8HH21HP4WAZJ5667H

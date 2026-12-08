@@ -1,0 +1,15 @@
+uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: mh-feat-06
+title: 保証と機能の対応の確認
+authored_by: ai
+description: |
+  利用者は、`review` で、Scenario の確認を記録する。
+  確認の記録は、ファイルに残る。
+  確認の記録が無い Scenario は、`status` が `unreviewed` と判定する。
+  確認のあとに、Scenario や機能仕様が変わると、`status` が `unreviewed` または `suspect` と判定する。
+satisfies:
+- 01M9ASS3P6X7G8E0EQ2GZ6TC5R
+- 01M9ASS3P7V0191JKD09ATS0A4
+- 01M9ASS3P7930VDBF7EQAE5TT6
+- 01M9ASS3P7566ECCMPS988T6AR
+- 01M9ASS3P8XBDA991G9RB7HE4E

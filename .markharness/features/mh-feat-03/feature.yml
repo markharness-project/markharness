@@ -1,0 +1,13 @@
+uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: mh-feat-03
+title: TestCaseの決定的生成と差分検証
+authored_by: ai
+description: |
+  利用者は、`build` で、共通手順を展開した TestCase を生成する。
+  構造エラーがあると、`build` は、何も書かずに拒否する。
+  `build --check` は、生成物との差分を検出する。CI で使える。
+satisfies:
+- 01M9ASS3P8H7KAER5EXERDTB1V
+- 01M9ASS3P8CPJ9M0PFP37NENRD
+- 01M9ASS3P6X09YJJHR4FYYPM66
+- 01M9ASS3P65J4G2Y412XCM90WN
