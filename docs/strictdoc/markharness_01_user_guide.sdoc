@@ -170,7 +170,7 @@ TITLE: status
 [TEXT]
 MID: a40d3f9fc5074fd1b36a9363944d1569
 STATEMENT: >>>
-要求ごとの機能と、機能ごとの保証を一覧し、判定状態を出す。判定状態が付く機能は、満たす要求の下に並べ、``suspect`` と ``dangling`` には理由を添える。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` で JSON で出力する。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。
+要求ごとの機能と、機能ごとの保証を一覧し、判定状態を出す。判定状態が付く機能は、満たす要求の下に並べ、``suspect``、``dangling``、``unguaranteed``、``binding_stale`` には理由を添える。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` で JSON で出力する。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。
 <<<
 
 [[/SECTION]]
@@ -184,7 +184,7 @@ MID: d538685b9eaf464eb8dde0cdf6b1cc5f
 STATEMENT: >>>
 Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で ``unreviewed`` の要素を、``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認する。
 
-確認者には git の ``user.name`` を記録する。Feature でない UID、満たす要求が存在しない Feature、未設定の ``user.name`` のどれかがあると、何も書かずに終了コード2で拒否する。
+確認者には、``--by <name>`` で指定した名前を記録する。``--by`` を指定しないときは、git の ``user.name`` を記録する。Feature にも Scenario にも当たらない UID、満たす要求が存在しない Feature、空の確認者名(``--by`` が空、または ``--by`` が無く ``user.name`` が未設定)のどれかがあると、何も書かずに終了コード2で拒否する。``rejected`` の要求を満たす Feature も確認できる。確認しても、その Feature は ``dangling`` のままである。
 
 UID を指定したときは、確認できない UID が1件でもあれば、何も書かずに終了コード2で拒否する。``--all-unreviewed`` と ``--all-suspect`` が選んだ要素のうち、確認できないもの(満たす要求が存在しない Feature)は、飛ばして、ほかを確認する。飛ばした要素があると、終了コード1を返す。終了コード1でも、確認した分の記録は書かれている。確認した要素は標準出力に、飛ばした要素と理由は標準エラーに出す。
 
@@ -346,14 +346,24 @@ TITLE: CI での検査
 [TEXT]
 MID: 33294a47ed084b85a0607b2224ef9568
 STATEMENT: >>>
-CI で、次の2つを実行する。
+CI は、2つのジョブに分ける。開発者が直すべき失敗と、レビュアーの確認待ちを、区別するためである。
 
-.. code-block:: text
+- 静的検査: 開発者が直すべき失敗を検出する。
 
-   build --check
-   status --fail-on unreviewed,suspect,dangling,unsatisfied,unguaranteed,binding_stale
+  .. code-block:: text
 
-どの状態で CI を止めるかは、チームが決める。``--fail-on`` の既定は空である。
+     build --check
+     status --fail-on dangling,unsatisfied,unguaranteed,binding_stale
+
+- レビューゲート: レビュアーの確認待ちを検出する。確認の記録を push するまで、このジョブは止まる。
+
+  .. code-block:: text
+
+     status --fail-on unreviewed,suspect
+
+1人で開発するときは、2つを1つのジョブにまとめてよい。
+
+どの状態で CI を止めるかは、チームが決める。``--fail-on`` の既定は空である。未実装の状態名を指定すると、入力不正になる。実装済みの状態名だけを指定する。
 <<<
 
 [[/SECTION]]
