@@ -93,7 +93,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-080 | UIDを指定し、`--all-suspect` を併用する。指定したUIDが確認できない | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
 | AC-081 | 確認する要素が0件で、`review --all-unreviewed` を実行する | 何も書き込まず、終了コード0を返すこと。 | review | MVP |
 | AC-082 | `review --by <name>` を実行する(git の `user.name` が未設定、または別の値であっても) | `reviewed.by` に `<name>` を記録すること。 | review | MVP |
-| AC-083 | `review --by ""` を実行する | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-083 | `review --by ""` または `review --by " "`(空白だけ)を実行する | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
 | AC-084 | `rejected` の要求を満たす Feature に `review` を実行する | 確認を記録し、その Feature は `dangling` のままであること。 | review, feature | MVP |
 | AC-085 | Scenario の UID を指定して `review` を実行する | Scenario の確認を記録すること。 | review, scenario | 後 |
 | AC-086 | Feature の `id` を変える(配下に Scenario がある) | 配下の Scenario も新しいディレクトリへ移り、旧ディレクトリが空になれば削除されること。Scenario の UID、Binding、`reviewed` は変わらないこと。 | feature, scenario, binding | 後 |
