@@ -164,7 +164,7 @@ fn review_records_the_crlf_and_lf_forms_of_a_text_the_same_way() {
 }
 
 #[test]
-fn a_uid_that_is_not_a_feature_is_rejected_without_writing() {
+fn ac_076_a_uid_that_is_not_a_feature_is_rejected_without_writing() {
     let repo = workspace("human", "機能仕様");
     let missing = "01J8CCCCCCCCCCCCCCCCCCCCCC";
     assert_rejected_without_writing(&repo.run(&["review", missing]), missing);
@@ -228,17 +228,76 @@ fn review_of_a_source_requirement_records_the_strictdoc_statement() {
 }
 
 #[test]
-fn ac_078_review_without_a_git_user_name_is_rejected_without_writing() {
-    let repo = Repo::new();
-    assert_eq!(repo.run(&["init"]).code, 0);
-    write(
-        &repo,
-        ".markharness/requirements/req-a.yml",
-        &requirement("本文"),
-    );
-    write(&repo, FEATURE_FILE, &feature("human", "機能仕様"));
+fn ac_078_review_without_by_and_without_a_git_user_name_is_rejected_without_writing() {
+    let repo = without_git_user_name();
     let run = repo.run_without_global_git_config(&["review", U2]);
     assert_rejected_without_writing(&run, "user.name");
+}
+
+fn without_git_user_name() -> Repo {
+    let repo = Repo::new();
+    assert_eq!(repo.run(&["init"]).code, 0);
+    write(&repo, REQ_FILE, &requirement("本文"));
+    write(&repo, FEATURE_FILE, &feature("human", "機能仕様"));
+    repo
+}
+
+#[test]
+fn ac_078_a_blank_git_user_name_is_rejected_without_writing() {
+    let repo = without_git_user_name();
+    repo.set_git_config("user.name", "   ");
+    let run = repo.run_without_global_git_config(&["review", U2]);
+    assert_rejected_without_writing(&run, "user.name");
+}
+
+#[test]
+fn ac_082_by_is_recorded_as_the_reviewer_when_git_user_name_is_unset() {
+    let repo = without_git_user_name();
+    let run = repo.run_without_global_git_config(&["review", U2, "--by", "bob"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, FEATURE_FILE).contains(
+        "reviewed:
+  by: bob
+"
+    ));
+}
+
+#[test]
+fn ac_082_by_wins_over_a_different_git_user_name() {
+    let repo = workspace("human", "機能仕様");
+    let run = repo.run(&["review", U2, "--by", "bob"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, FEATURE_FILE).contains(
+        "reviewed:
+  by: bob
+"
+    ));
+}
+
+#[test]
+fn ac_083_an_empty_by_is_rejected_without_writing() {
+    let repo = workspace("human", "機能仕様");
+    for blank in ["", " "] {
+        let run = repo.run(&["review", U2, "--by", blank]);
+        assert_rejected_without_writing(&run, "--by");
+    }
+    let run = repo.run(&["review", "--all-unreviewed", "--by", ""]);
+    assert_rejected_without_writing(&run, "--by");
+}
+
+#[test]
+fn ac_084_a_feature_satisfying_a_rejected_requirement_is_reviewed_and_stays_dangling() {
+    let repo = workspace("human", "機能仕様");
+    write(
+        &repo,
+        REQ_FILE,
+        &requirement("本文").replace("status: accepted", "status: rejected"),
+    );
+    let run = repo.run(&["review", U2]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(read(&repo, FEATURE_FILE).contains("reviewed:"));
+    let status = assert_stops_with(&repo, "dangling");
+    assert!(!status.stdout.contains("unreviewed"), "{}", status.stdout);
 }
 
 const U3: &str = "01J8CCCCCCCCCCCCCCCCCCCCCC";
