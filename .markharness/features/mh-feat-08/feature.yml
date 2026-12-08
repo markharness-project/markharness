@@ -1,0 +1,20 @@
+uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+id: mh-feat-08
+title: 要求の状態・出典・不明点の管理と未充足検知
+authored_by: ai
+description: |
+  利用者は、`apply` で、要求の状態・出典・不明点を管理する。
+  `status` は、満たす機能が無い `accepted` の要求を、`unsatisfied` と判定する。
+  不明点を残したまま `accepted` にした要求は、参考情報の `accepted_with_unknowns` として示す。
+satisfies:
+- 01M9ASS3P69ZKJ02F6B6Y7HT0P
+- 01M9ASS3P7WR6B6QPXKP0EX0FB
+- 01M9ASS3P7YE7YKFMS5QP8MPK9
+reviewed:
+  by: M.Yusuke
+  description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
+  requirements:
+    01M9ASS3P69ZKJ02F6B6Y7HT0P: 73082c294782ea08b363e5e5cd45adf74d76a473c924b36c7354a8f705269bec
+    01M9ASS3P7WR6B6QPXKP0EX0FB: 999b76ab279ff6854eba586b0a475ad22e3735005ee2c5e75d139d096d43393f
+    01M9ASS3P7YE7YKFMS5QP8MPK9: 152c4d7de1495d30f6b296a8041b605a13088a0564b1154160e18ad5f1cdfdb1
+  authored_by: ai
