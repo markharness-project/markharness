@@ -87,7 +87,7 @@ STATUS: Draft
 TAGS: l3
 TITLE: TestCaseの配置
 STATEMENT: >>>
-TestCaseは ``generated/<case_uid>.yml`` に生成し、リポジトリにコミットすること。
+TestCaseは ``generated/<case_uid>.yml`` に生成し、リポジトリにコミットすること。 ``build`` が生成・削除・差分の検査の対象にするのは、ファイル名が ``<26文字の大文字のULID>.yml`` に当たる生成物だけとし、それ以外のファイル( ``.keep`` を含む)は変えないこと。
 <<<
 RELATIONS:
 - TYPE: Parent
