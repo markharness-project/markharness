@@ -264,7 +264,7 @@ STATUS: Draft
 TAGS: data-model, scenario
 TITLE: 手順と期待結果
 STATEMENT: >>>
-Scenarioは ``steps`` と ``results`` を1組だけ持つこと。 ``steps`` の要素は手順の文字列、または ``use: <共通手順名>`` による共通手順の参照とする。
+Scenarioは ``steps`` と ``results`` を1組だけ持つこと。 ``steps`` の要素は手順の文字列、または ``use: <共通手順名>`` による共通手順の参照とする。 ``steps`` と ``results`` は、どちらも1件以上を持つこと。空の文字列、空白だけの文字列、参照先の名前が空の ``use:`` は、要素として認めない。
 <<<
 RATIONALE: >>>
 多段が必要な場合はScenarioを分ける。
@@ -335,6 +335,22 @@ TAGS: data-model, binding
 TITLE: modeとtargetsの関係
 STATEMENT: >>>
 ``mode: manual`` は宣言だけで成立し、 ``targets`` を持たないこと。 ``mode: automated`` は ``targets`` を1件以上必要とすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 9894eba30f8c430cac85aa169af208f3
+UID: TKT-DM-BD-005
+STATUS: Draft
+TAGS: data-model, binding
+TITLE: 検証先の書式
+STATEMENT: >>>
+``targets`` の ``path`` は、 ``/`` 区切りの、プロジェクトルートからの相対パスとし、正規化しないこと。絶対パス、 ``\`` を含むパス、 ``.`` または ``..`` の要素を含むパス、 ``/`` で終わるパスは認めないこと。 ``keyword`` は空でない文字列とすること。同じBindingに、同じ ``path`` と ``keyword`` の組を2回書けないこと。
+<<<
+RATIONALE: >>>
+検証先は、ファイル1つの内容から ``fingerprint`` を取る。複数のファイルは、 ``targets`` を複数書いて表す。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -614,7 +630,7 @@ STATUS: Draft
 TAGS: status, feature, binding
 TITLE: unguaranteed
 STATEMENT: >>>
-保証するScenarioが1つも無い、または検証手段(Binding)が未宣言のScenarioを持つFeatureを ``unguaranteed`` と判定すること。出力には理由(Scenarioなし、または検証手段が未宣言のScenarioのUID)を添えること。
+保証するScenarioが1つも無い、または検証手段(Binding)が未宣言のScenarioを持つFeatureを ``unguaranteed`` と判定すること。出力には理由(Scenarioなし、または検証手段が未宣言のScenarioのUID)を添えること。 ``unguaranteed`` は、Featureのほかの判定状態( ``unreviewed`` 、 ``suspect`` 、 ``dangling`` )と独立に判定すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -627,7 +643,7 @@ STATUS: Draft
 TAGS: status, binding
 TITLE: binding_stale
 STATEMENT: >>>
-``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。 ``mode: manual`` のBindingは ``targets`` を持たないので、判定しないこと。出力には理由( ``path`` が無い、 ``keyword`` が見つからない、 ``fingerprint`` が違う、のどれか)を添えること。
+``targets`` のいずれかで、 ``path`` が通常のファイルとして存在しない、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。 ``mode: manual`` のBindingは ``targets`` を持たないので、判定しないこと。出力には、 ``target`` ごとの理由( ``path`` が通常のファイルとして存在しない、 ``keyword`` が見つからない、 ``fingerprint`` が違う、のどれか)を、そのScenarioと所属Featureの下に添えること。そのScenarioの判定状態( ``unreviewed`` 、 ``suspect`` )とは、独立に判定すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -751,7 +767,8 @@ STATEMENT: >>>
 - 対応するScenarioが無いBinding
 - 配下にScenarioが残るFeatureの削除
 - ``targets`` を持つ ``mode: manual``
-- プロジェクトルートの外を指す ``path``
+- 書式([LINK: TKT-DM-BD-005])に反する ``path`` と ``keyword`` 、同じ ``path`` と ``keyword`` の組の重複、プロジェクトルートの外を指す ``path``
+- 空の ``steps`` または ``results`` 、空の要素(Scenario)
 - スキーマ違反
 - UTF-8でない入力、またはファイルの先頭以外にあるBOM( ``spec/Formatting.md`` の「文字コードと BOM」)
 <<<
@@ -817,7 +834,7 @@ STATEMENT: >>>
 
 - 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
 - 1: 検証エラー、または ``--fail-on`` の状態がある
-- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、ファイルの読み書きに失敗する、など)
+- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、Gitで ``fingerprint`` を取れない、 ``bind`` の指定の誤り、ファイルの読み書きに失敗する、など)
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -843,7 +860,9 @@ STATUS: Draft
 TAGS: command
 TITLE: Gitの要否
 STATEMENT: >>>
-Gitを要する処理は、Bindingの ``fingerprint`` を取る処理と、 ``--by`` を指定しない ``review`` が確認者名を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。
+Gitを要する処理は、Bindingの ``fingerprint`` を取る処理と、 ``--by`` を指定しない ``review`` が確認者名を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。 ``mode: automated`` のBindingが無いときは、 ``status`` もGitを使わないこと。
+
+``fingerprint`` を取れないとき(Gitを実行できない、またはプロジェクトルートがGitの作業ツリーの外にある)は、 ``bind`` と、 ``mode: automated`` のBindingがある ``status`` は、入力不正として終了コード2を返すこと。
 <<<
 RATIONALE: >>>
 別の管理ツールへ移るとき、変更をBindingの ``fingerprint`` と、確認者名の既定の取得元に閉じるため。 ``--by`` を指定すれば、 ``review`` もGitなしで動く。
@@ -1011,7 +1030,7 @@ STATUS: Draft
 TAGS: command, build
 TITLE: 生成と検査
 STATEMENT: >>>
-``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。
+``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。構造エラーがあるときは、生成も削除もせず、構造エラーを報告して終了コード1を返すこと。 ``apply`` と ``review`` は、 ``build`` を呼ばないこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1024,7 +1043,7 @@ STATUS: Draft
 TAGS: command, build, ci
 TITLE: build --check
 STATEMENT: >>>
-``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。
+``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。差分は、あるべき生成物が無い、内容が違う、対応するScenarioが無い生成物がある、のいずれかとする。構造エラーがあるときは、差分の検査をせず、構造エラーを報告して終了コード1を返すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1117,7 +1136,7 @@ STATUS: Draft
 TAGS: command, review, scenario
 TITLE: Scenarioのreview
 STATEMENT: >>>
-``review <uid>`` はScenarioに対して、現在の ``case_revision`` 、所属FeatureのUID、その ``description`` のfingerprint、 ``authored_by`` を ``reviewed`` に書くこと。
+``review <uid>`` はScenarioに対して、現在の ``case_revision`` 、所属FeatureのUID、その ``description`` のfingerprint、 ``authored_by`` を ``reviewed`` に書くこと。所属Featureの判定状態( ``unreviewed`` 、 ``suspect`` 、 ``dangling`` を含む)にかかわらず、確認できること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1143,7 +1162,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 複数指定と一括確認
 STATEMENT: >>>
-``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。UIDの指定と、これらの指定を、併用できること。
+``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。要素には、FeatureとScenarioの両方を含む。UIDの指定と、これらの指定を、併用できること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1214,7 +1233,7 @@ STATUS: Draft
 TAGS: command, bind, binding
 TITLE: 検証手段の宣言
 STATEMENT: >>>
-``bind <case_uid>`` は、 ``--mode`` で検証手段を、 ``--target <path>#<keyword>`` で検証先テストを宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: automated`` で ``targets`` が空ならエラーにすること。 ``mode: manual`` に ``--target`` を指定した場合もエラーにすること。 ``<path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。
+``bind <case_uid>`` は、 ``--mode`` (必須)で検証手段を、 ``--target <path>#<keyword>`` で検証先を宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: manual`` で宣言すると、既存のtargetsは消えること。既存のBindingと同じ内容で宣言し直しても、書き込む内容は変わらないこと。 ``<path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1227,7 +1246,46 @@ STATUS: Draft
 TAGS: command, bind, binding
 TITLE: bind --refresh
 STATEMENT: >>>
-``bind --refresh`` は、既存のtargetsの ``fingerprint`` を現在の内容で更新すること。この操作は参照の基準値の更新であり、変更後のテストコードがScenarioを検証しているかは確かめない。
+``bind --refresh`` は、既存のtargetsの ``fingerprint`` を現在の内容で更新すること。この操作は参照の基準値の更新であり、変更後のテストコードがScenarioを検証しているかは確かめない。 ``mode: automated`` の既存のBindingだけに使え、 ``--mode`` と ``--target`` は併用できないこと。すべてのtargetで、 ``path`` と ``keyword`` が見つかるときだけ更新すること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-005
+
+[REQUIREMENT]
+MID: 6fcd5fb0120d49e4b36973fdfc77f69d
+UID: TKT-CMD-BIND-003
+STATUS: Draft
+TAGS: command, bind, binding, structure-error
+TITLE: bindの入力不正
+STATEMENT: >>>
+``bind`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。
+
+- ``case_uid`` が、Scenarioに当たらない
+- ``mode: automated`` で、 ``--target`` が無い
+- ``mode: manual`` で、 ``--target`` がある
+- ``--target`` の ``path`` または ``keyword`` が、書式([LINK: TKT-DM-BD-005])に反する
+- ``--target`` の ``path`` が、通常のファイルでない(存在しない、ディレクトリ、シンボリックリンク)、またはGitの除外設定で除外されている
+- ``--target`` の ``keyword`` が、検証先ファイルに見つからない
+- ``--refresh`` を、 ``mode: automated`` の既存のBindingが無いScenarioに使う、または ``--mode`` もしくは ``--target`` と併用する
+- ``--refresh`` で、既存のtargetの ``path`` または ``keyword`` が見つからない
+- ``fingerprint`` を取れない([LINK: TKT-CMD-005])
+<<<
+RATIONALE: >>>
+宣言した直後に ``binding_stale`` になるBindingを、書かせない。保存済みのファイルの不備は構造エラー([LINK: TKT-SE-001])で、 ``build`` と ``status`` が報告する。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: 2e4d63e1b76b4dbc8aa722ca4b442761
+UID: TKT-CMD-BIND-004
+STATUS: Draft
+TAGS: command, bind, binding
+TITLE: keywordの照合
+STATEMENT: >>>
+``keyword`` は、 ``fingerprint`` を取るときと同じ、 ``git add`` が格納する形のバイト列の中で、大文字と小文字を区別する部分一致で照合すること。検証先ファイルが UTF-8 でなくても、照合できること。
 <<<
 RELATIONS:
 - TYPE: Parent

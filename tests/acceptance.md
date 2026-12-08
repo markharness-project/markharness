@@ -37,7 +37,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-023 | 要求を満たす機能にScenarioが無い | `unguaranteed` になり、CIが停止すること。 | feature | 後 |
 | AC-024 | Bindingを宣言していないScenarioがある | 所属Featureが `unguaranteed` になり、CIが停止すること。 | binding | 後 |
 | AC-025 | mode: manualを宣言(targetsなし) | 判定なしになること。 | binding | 後 |
-| AC-026 | mode: automatedでtargetsが空 | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
+| AC-026 | mode: automatedでtargetsが空(保存済みのファイル)、または `bind --mode automated` で `--target` が無い | `build` が構造エラーで拒否すること。 `bind` は何も書かず、終了コード2で拒否すること。 | binding, structure-error | 後 |
 | AC-027 | 不明点を残したままacceptedにする | 参考情報 `accepted_with_unknowns` が表示されること。 | requirement | MVP |
 | AC-028 | AIが期待結果を弱めて自分で確認 | 判定状態は消えるが、 `reviewed` の差分が責任者の承認の対象になること。 | ai, review | 後 |
 | AC-029 | 検証先テストの該当箇所を削除 | Gherkinのシナリオ、RSpecの it ブロックなどを削除した場合に `binding_stale` になること。 | binding | 後 |
@@ -52,7 +52,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-039 | コミット前の検証先ファイルに `bind` し、そのままコミット | コミット後も `binding_stale` にならないこと。作業ツリーだけが `core.autocrlf` でCRLFになっても同じであること。 | fingerprint, binding | 後 |
 | AC-040 | 手編集で構造エラーを作り、 `status` を実行 | 構造エラーを報告し、終了コード1を返すこと。 | structure-error | MVP |
 | AC-041 | `apply` の入力に `reviewed` を書く | 構造エラーで拒否し、何も書き込まないこと。 | structure-error, review | MVP |
-| AC-042 | `mode: manual` に `targets` を持たせる | `bind` と `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
+| AC-042 | `mode: manual` に `targets` を持たせる(保存済みのファイル)、または `bind --mode manual` に `--target` を付ける | `build` が構造エラーで拒否すること。 `bind` は何も書かず、終了コード2で拒否すること。 | binding, structure-error | 後 |
 | AC-043 | `--target` のキーワードに `#` を含む | 最初の `#` で、パスとキーワードに分けて宣言されること。 | binding | 後 |
 | AC-044 | `apply` の入力ファイルの先頭に、UTF-8 の BOM を付ける | BOM を読み飛ばし、BOM が無い場合と同じ結果になること。 | encoding | MVP |
 | AC-045 | 保存した YAML の先頭に、BOM だけを付ける | 要求本文と機能仕様の fingerprint が変わらず、判定なしになること。 | fingerprint, encoding | MVP |
@@ -71,7 +71,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-058 | `source.mid` の MID が、StrictDoc の要求に無い | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
 | AC-060 | `init` を2回実行する | 2回目は何も変えず、結果が同じであること。すでにあるファイルとディレクトリは変わらず、足りないものだけが作られること。 | init | MVP |
-| AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できない状態名であり、状態の有無にかかわらず、入力不正として終了コード2で拒否すること(終了コード1にはならない)。MVP のあいだだけの振る舞いで、M4 で指定できるようになる。 | structure-error | MVP |
+| AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できる状態名であり、その状態があれば終了コード1を、無ければ0を返すこと。MVP のあいだは、状態の有無にかかわらず、入力不正として終了コード2で拒否する(終了コード1にはならない)。 | structure-error | 後 |
 | AC-062 | 実行したディレクトリに `.markharness/` が無い(親ディレクトリにだけある場合を含む)、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
 | AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
 | AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
@@ -101,3 +101,25 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-088 | 配下の Scenario を同じ入力で `remove` し、Feature も `remove` する | 両方を削除できること。 | feature, scenario | 後 |
 | AC-089 | 配下の Scenario を同じ入力で別の Feature へ移し、元の Feature を `remove` する | 反映後に Scenario が残らないので、削除できること。 | feature, scenario | 後 |
 | AC-090 | `unguaranteed` と `binding_stale` の Feature を `status` で出す | 理由を添えること。`unguaranteed` は Scenario が無い、または検証手段が未宣言の Scenario の UID、`binding_stale` は `path` が無い、`keyword` が見つからない、`fingerprint` が違う、のどれかであること。 | status | 後 |
+| AC-091 | Scenario の `steps` または `results` が空、または空・空白だけの要素、参照先の名前が空の `use:` を含む | `apply` と `build` が構造エラーで拒否し、 `status` が終了コード1を返すこと。 | scenario, structure-error | 後 |
+| AC-092 | プロジェクトルートが Git の作業ツリーの外で `bind` を実行する | 何も書かず、終了コード2を返すこと。 | binding, git | 後 |
+| AC-093 | `mode: automated` の Binding があり、プロジェクトルートが Git の作業ツリーの外で `status` を実行する | 終了コード2を返すこと。 | binding, git | 後 |
+| AC-094 | Binding が無い、または `mode: manual` だけで、Git を使えない状態で `status` を実行する | Git を使わず、判定状態を出すこと。 | binding, git | 後 |
+| AC-095 | Git の管理外(untracked だけで、除外されていない)ファイルに `bind` する | 宣言でき、コミット後も `binding_stale` にならないこと。 | binding, git | 後 |
+| AC-096 | `.gitignore` で除外されたファイルに `bind` する | 何も書かず、終了コード2を返すこと。 | binding | 後 |
+| AC-097 | 存在しない `case_uid`、存在しない `path`、ディレクトリ、シンボリックリンク、見つからない `keyword` を指定して `bind` する | どの場合も、何も書かず、終了コード2を返すこと。 | binding | 後 |
+| AC-098 | `--target` の `path` が、絶対パス、`\` を含む、`.` または `..` を含む、`/` で終わる、のどれか | `bind` が何も書かず、終了コード2を返すこと。保存済みのファイルに同じ `path` があれば、 `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
+| AC-099 | 空の `keyword` を指定する、または同じ `path` と `keyword` の組を2回指定する | `bind` が何も書かず、終了コード2を返すこと。保存済みのファイルなら、 `build` が構造エラーで拒否すること。 | binding, structure-error | 後 |
+| AC-100 | `--target` を指定して `bind` し直す、または `--mode manual` で `bind` し直す | 既存の `targets` がすべて置き換わる(`manual` では消える)こと。同じ内容で `bind` し直しても、ファイルの内容は変わらないこと。 | binding | 後 |
+| AC-101 | `bind --mode` を省く | 何も書かず、終了コード2を返すこと。 | binding | 後 |
+| AC-102 | `bind --refresh` を、Binding が無い Scenario、`mode: manual` の Binding、`--mode` または `--target` との併用、のどれかで実行する | 何も書かず、終了コード2を返すこと。 | binding | 後 |
+| AC-103 | `bind --refresh` で、既存の `target` の `path` または `keyword` が見つからない | 何も書かず、終了コード2を返すこと。1件でも見つからなければ、どの `target` も更新しないこと。 | binding | 後 |
+| AC-104 | `keyword` の大文字小文字だけが違う文字列、UTF-8 でない検証先ファイル | 大文字小文字は区別して見つからないこと。UTF-8 でないファイルでも、バイト列で照合できること。 | binding | 後 |
+| AC-105 | `generated/` に、`.keep` と、ULID に当たらない名前のファイルがある状態で `build` と `build --check` を実行する | それらのファイルを、変えず、差分にもしないこと。 | build | 後 |
+| AC-106 | `build --check` で、あるべき生成物が無い、内容が違う、Scenario の無い生成物がある | どの場合も、書き込まず、終了コード1を返すこと。 | build | 後 |
+| AC-107 | 構造エラーがある状態で `build` と `build --check` を実行する | 生成も削除もせず、差分の検査もせず、構造エラーを報告して終了コード1を返すこと。 | build, structure-error | 後 |
+| AC-108 | `apply` と `review` を実行する | `generated/` を変えないこと。 | build | 後 |
+| AC-109 | `unguaranteed` の Feature が、`suspect`、`dangling`、`unreviewed` でもある | 状態が重なって出ること。 | status | 後 |
+| AC-110 | `binding_stale` の `target` が複数ある | `target` ごとの理由が、その Scenario と所属 Feature の下に出ること。 Scenario が `unreviewed` や `suspect` でも、 `binding_stale` の判定は変わらないこと。 | status, binding | 後 |
+| AC-111 | `review --all-unreviewed` と `review --all-suspect` | Scenario も確認すること。所属 Feature が `unreviewed`、`suspect`、`dangling` でも、Scenario を確認できること。 | review, scenario | 後 |
+| AC-112 | 検証先のパスが、あとから、ディレクトリになる、またはシンボリックリンクになる | `binding_stale` になること(「`path` が通常のファイルとして存在しない」)。 | binding | 後 |
