@@ -627,7 +627,7 @@ STATUS: Draft
 TAGS: status, binding
 TITLE: binding_stale
 STATEMENT: >>>
-``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。 ``mode: manual`` のBindingは ``targets`` を持たないので、判定しないこと。
+``targets`` のいずれかで、 ``path`` が無い、 ``keyword`` が見つからない、または ``fingerprint`` が違うBindingを ``binding_stale`` と判定すること。 ``mode: manual`` のBindingは ``targets`` を持たないので、判定しないこと。出力には理由( ``path`` が無い、 ``keyword`` が見つからない、 ``fingerprint`` が違う、のどれか)を添えること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -749,6 +749,7 @@ STATEMENT: >>>
 - UIDの重複
 - 表示IDの書式違反([LINK: TKT-L3-007])と、ファイル名(Featureではディレクトリ名)と食い違う表示ID
 - 対応するScenarioが無いBinding
+- 配下にScenarioが残るFeatureの削除
 - ``targets`` を持つ ``mode: manual``
 - プロジェクトルートの外を指す ``path``
 - スキーマ違反
@@ -842,10 +843,10 @@ STATUS: Draft
 TAGS: command
 TITLE: Gitの要否
 STATEMENT: >>>
-Gitを要する処理は、Bindingの ``fingerprint`` を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。
+Gitを要する処理は、Bindingの ``fingerprint`` を取る処理と、 ``--by`` を指定しない ``review`` が確認者名を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。
 <<<
 RATIONALE: >>>
-別の管理ツールへ移るとき、変更をBindingの ``fingerprint`` に閉じるため。
+別の管理ツールへ移るとき、変更をBindingの ``fingerprint`` と、確認者名の既定の取得元に閉じるため。 ``--by`` を指定すれば、 ``review`` もGitなしで動く。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -907,7 +908,7 @@ STATUS: Draft
 TAGS: command, apply
 TITLE: UID照合による移動
 STATEMENT: >>>
-``apply`` はUIDで既存の要素を照合し、表示IDまたは所属Featureが変わった場合は旧ファイルを削除して新しいパスに書き出すこと。このときUID、Binding、保存済みの ``reviewed`` は変えないこと。結果には旧パスを出力すること。
+``apply`` はUIDで既存の要素を照合し、表示IDまたは所属Featureが変わった場合は旧ファイルを削除して新しいパスに書き出すこと。このときUID、Binding、保存済みの ``reviewed`` は変えないこと。結果には旧パスを出力すること。Featureの表示IDが変わった場合は、配下のScenarioも新しいディレクトリへ移し、空になった旧ディレクトリを削除すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -920,7 +921,7 @@ STATUS: Draft
 TAGS: command, apply
 TITLE: 明示的な削除
 STATEMENT: >>>
-``apply`` が削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけとすること。ただし、Scenarioを削除するときは、そのScenarioのBindingも削除すること。
+``apply`` が削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけとすること。ただし、Scenarioを削除するときは、そのScenarioのBindingも削除すること。Featureを削除するときは、反映後に配下のScenarioが残る場合、構造エラーとして拒否すること。反映後とは、同じ入力ファイルの移動と ``remove`` を反映した状態である。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1084,7 +1085,7 @@ STATUS: Draft
 TAGS: command, status
 TITLE: 一覧の構成
 STATEMENT: >>>
-``status`` の一覧は、要求を単位にし、要求は常に出すこと。判定状態が付く機能は、それが満たす要求の下に出すこと。参照先の要求が存在しない機能は、参照先のUIDの下に出すこと。 ``suspect`` と ``dangling`` には、理由を添えること。
+``status`` の一覧は、要求を単位にし、要求は常に出すこと。判定状態が付く機能は、それが満たす要求の下に出すこと。参照先の要求が存在しない機能は、参照先のUIDの下に出すこと。 ``suspect`` 、 ``dangling`` 、 ``unguaranteed`` 、 ``binding_stale`` には、理由を添えること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1129,7 +1130,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 確認者の記録
 STATEMENT: >>>
-``review`` は ``reviewed.by`` にgitの ``user.name`` を記録すること。
+``review`` は ``reviewed.by`` に、 ``--by <name>`` で指定した名前を記録すること。 ``--by`` を指定しないときは、gitの ``user.name`` を記録すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1157,12 +1158,28 @@ TITLE: 確認できないときの拒否
 STATEMENT: >>>
 ``review`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。UIDを指定したときは、1件でも当てはまれば、どのUIDも確認しないこと。
 
-- 指定したUIDが、Featureに当たらない
+- 指定したUIDが、FeatureにもScenarioにも当たらない
 - 指定したFeatureが満たす要求が、存在しない
-- gitの ``user.name`` が未設定である(確認する要素が0件のときも同じ)
+- 確認者名が空である。 ``--by`` が空である、または ``--by`` が無く、gitの ``user.name`` が未設定である(確認する要素が0件のときも同じ)
 <<<
 RATIONALE: >>>
 確認者が空の確認記録や、要求本文の照合値を欠いた確認記録を書かないため。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-003
+
+[REQUIREMENT]
+MID: 7c4e91a2d5b34f06a8e3b1d9c2f50e47
+UID: TKT-CMD-REVIEW-007
+STATUS: Draft
+TAGS: command, review, feature
+TITLE: rejectedな要求を満たすFeature
+STATEMENT: >>>
+``review`` は、 ``rejected`` の要求を満たすFeatureも確認すること。確認後も、そのFeatureは ``dangling`` のままとすること。
+<<<
+RATIONALE: >>>
+``dangling`` は ``status`` が報告し続けるので、確認を拒否しても守りは増えない。
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -86,9 +86,18 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-073 | `apply` の入力で、`satisfies` に、どの要求にも当たらない表示IDを書く | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, structure-error | MVP |
 | AC-074 | Feature を rename または削除し、元の `features/<id>/` が空になる | 空になったディレクトリも削除すること。`feature.yml` 以外のファイルがあれば、残すこと。 | feature | MVP |
 | AC-075 | `apply` の入力で、`statement` を持つ既存の Requirement に `source` を書く(または、`source` を持つ既存の Requirement に `statement` を書く) | `apply` が構造エラーで拒否し、何も書き込まないこと。 | requirement, strictdoc, structure-error | MVP |
-| AC-076 | `review` に、Feature に当たらない UID(存在しない UID、要求の UID を含む)を指定する | 何も書き込まず、終了コード2を返すこと。複数の UID のうち1件でも当たれば、どの UID も確認しないこと。 | review | MVP |
+| AC-076 | `review` に、Feature にも Scenario にも当たらない UID(存在しない UID、要求の UID を含む)を指定する | 何も書き込まず、終了コード2を返すこと。複数の UID のうち1件でも当たれば、どの UID も確認しないこと。 | review | MVP |
 | AC-077 | 満たす要求が存在しない Feature に `review` を実行する | 何も書き込まず、終了コード2を返すこと。 | review, feature | MVP |
-| AC-078 | git の `user.name` が未設定で `review` を実行する(一括の対象が0件のときを含む) | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-078 | `--by` を指定せず、git の `user.name` が未設定で `review` を実行する(一括の対象が0件のときを含む) | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
 | AC-079 | `--all-unreviewed` が選んだ要素に、満たす要求が存在しないFeatureが含まれる | そのFeatureを飛ばし、ほかを確認して、終了コード1を返すこと。標準エラーに、飛ばしたFeatureのUIDを含めること。 | review, feature | MVP |
 | AC-080 | UIDを指定し、`--all-suspect` を併用する。指定したUIDが確認できない | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
 | AC-081 | 確認する要素が0件で、`review --all-unreviewed` を実行する | 何も書き込まず、終了コード0を返すこと。 | review | MVP |
+| AC-082 | `review --by <name>` を実行する(git の `user.name` が未設定、または別の値であっても) | `reviewed.by` に `<name>` を記録すること。 | review | MVP |
+| AC-083 | `review --by ""` を実行する | 何も書き込まず、終了コード2を返すこと。 | review | MVP |
+| AC-084 | `rejected` の要求を満たす Feature に `review` を実行する | 確認を記録し、その Feature は `dangling` のままであること。 | review, feature | MVP |
+| AC-085 | Scenario の UID を指定して `review` を実行する | Scenario の確認を記録すること。 | review, scenario | 後 |
+| AC-086 | Feature の `id` を変える(配下に Scenario がある) | 配下の Scenario も新しいディレクトリへ移り、旧ディレクトリが空になれば削除されること。Scenario の UID、Binding、`reviewed` は変わらないこと。 | feature, scenario, binding | 後 |
+| AC-087 | 配下に Scenario が残る Feature を `remove` する | `apply` が構造エラーで拒否し、何も書き込まないこと。 | feature, scenario, structure-error | 後 |
+| AC-088 | 配下の Scenario を同じ入力で `remove` し、Feature も `remove` する | 両方を削除できること。 | feature, scenario | 後 |
+| AC-089 | 配下の Scenario を同じ入力で別の Feature へ移し、元の Feature を `remove` する | 反映後に Scenario が残らないので、削除できること。 | feature, scenario | 後 |
+| AC-090 | `unguaranteed` と `binding_stale` の Feature を `status` で出す | 理由を添えること。`unguaranteed` は Scenario が無い、または検証手段が未宣言の Scenario の UID、`binding_stale` は `path` が無い、`keyword` が見つからない、`fingerprint` が違う、のどれかであること。 | status | 後 |
