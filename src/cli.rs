@@ -34,6 +34,9 @@ enum Command {
         /// Also review every suspect feature
         #[arg(long)]
         all_suspect: bool,
+        /// The reviewer's name to record (default: git `user.name`)
+        #[arg(long)]
+        by: Option<String>,
     },
     /// List the judgment states of requirements and features
     Status {
@@ -86,7 +89,8 @@ pub fn run() -> Exit {
             uids,
             all_unreviewed,
             all_suspect,
-        } => review(&root, &uids, all_unreviewed, all_suspect),
+            by,
+        } => review(&root, &uids, all_unreviewed, all_suspect, by.as_deref()),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -193,13 +197,19 @@ fn parse_uid(s: &str) -> Result<Uid, String> {
     Uid::try_from(s.to_string())
 }
 
-fn review(root: &std::path::Path, uids: &[Uid], all_unreviewed: bool, all_suspect: bool) -> Exit {
+fn review(
+    root: &std::path::Path,
+    uids: &[Uid],
+    all_unreviewed: bool,
+    all_suspect: bool,
+    by: Option<&str>,
+) -> Exit {
     let ws = match load_checked(root) {
         Ok(ws) => ws,
         Err(exit) => return exit,
     };
     let selected = review::selected(&judge::judge(&ws), all_unreviewed, all_suspect);
-    let reviewer = match review::reviewer_name(root) {
+    let reviewer = match review::reviewer_name(root, by) {
         Ok(name) => name,
         Err(e) => return fail(e),
     };

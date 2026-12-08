@@ -104,7 +104,14 @@ fn record(
     Ok(())
 }
 
-pub fn reviewer_name(root: &Path) -> Result<String, String> {
+pub fn reviewer_name(root: &Path, by: Option<&str>) -> Result<String, String> {
+    if let Some(by) = by {
+        return if by.trim().is_empty() {
+            Err("`--by` is empty or blank; give the reviewer's name".to_string())
+        } else {
+            Ok(by.to_string())
+        };
+    }
     let output = Command::new("git")
         .args(["config", "user.name"])
         .current_dir(root)
@@ -114,6 +121,6 @@ pub fn reviewer_name(root: &Path) -> Result<String, String> {
     if output.status.success() && !name.is_empty() {
         Ok(name)
     } else {
-        Err("git `user.name` is not set; it is recorded as the reviewer".to_string())
+        Err("git `user.name` is not set; pass `--by <name>` or set it".to_string())
     }
 }
