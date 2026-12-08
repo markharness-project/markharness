@@ -170,11 +170,12 @@ remove: [01J8...]                    # 削除する要素の UID
 - `statement` と `source` を、同じ Requirement に両方書くと、構造エラーとして拒否する。
 - 既存の Requirement の本文を、`statement` から `source` へ、またはその逆へ切り替えることはできない。切り替える入力は、構造エラーとして拒否する。切り替えたいときは、`remove` で消してから新しく作る。
 - `uid` がある要素は、UID で既存の要素と照合し、書いたフィールドだけを更新する。書かなかったフィールドは、既存の値を保つ。リストやマップのフィールドは、書いたもので全体を置き換える。
-- `id` を変えると rename、別の Feature の `scenarios` に書くと移動になる。どちらも、旧パスの削除と新パスへの書き出しになり、結果に旧パスを出力する。UID、Binding、`reviewed` は変わらない。
+- `id` を変えると rename、別の Feature の `scenarios` に書くと移動になる。どちらも、旧パスの削除と新パスへの書き出しになり、結果に旧パスを出力する。UID、Binding、`reviewed` は変わらない。Feature の `id` を変えると、配下の Scenario も新しいディレクトリへ移る。
 - `satisfies` の要素は、要求の UID、または表示IDで書く。表示IDは、同じ入力ファイルで宣言した要求も指せる。保存するときは UID にする。
 - `satisfies` に書いた要求は、UID でも表示IDでも、反映後の要求のどれにも当たらなければ、構造エラーとして拒否する。反映後とは、同じ入力ファイルの宣言と `remove` を反映した状態である。
 - `remove` で要求だけを削除し、その要求を指す `satisfies` が Feature に残るときは、拒否しない。`status` が `dangling` と判定する。`satisfies` を書かない Feature の更新は、保存済みの `satisfies` を確かめない。
 - Feature の rename と削除で、`features/<id>/` が空になったときは、そのディレクトリも削除する。`feature.yml` 以外のファイルがあれば、ディレクトリを残す。
+- Feature を `remove` するとき、反映後に配下の Scenario が残っていれば、構造エラーとして拒否する。反映後とは、同じ入力ファイルの移動と `remove` を反映した状態である。残さず削除するには、配下の Scenario の UID も `remove` に書く。別の Feature へ移す Scenario は、残っていないものとして扱う。
 - 入力に書かなかった要素は、変更しない。削除するのは `remove` に書いた要素だけである。Scenario を削除すると、その Binding も削除する。
 - `reviewed` は書けない。書いてあれば、構造エラーとして拒否する。
 - 未知のキーは、構造エラーとして拒否する。
