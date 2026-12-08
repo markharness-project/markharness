@@ -64,6 +64,29 @@ impl Repo {
         git(self.path(), &["config", key, value]);
     }
 
+    /// 全ファイルをコミットし、`tag` を付ける。コミッターはテスト用に固定する。
+    pub fn commit_all_and_tag(&self, message: &str, tag: &str) {
+        git(self.path(), &["add", "-A"]);
+        git(
+            self.path(),
+            &[
+                "-c",
+                "user.name=tester",
+                "-c",
+                "user.email=tester@example.com",
+                "commit",
+                "--quiet",
+                "-m",
+                message,
+            ],
+        );
+        git(self.path(), &["tag", tag]);
+    }
+
+    pub fn checkout(&self, rev: &str) {
+        git(self.path(), &["checkout", "--quiet", rev]);
+    }
+
     pub fn path(&self) -> &Path {
         self.dir.path()
     }
