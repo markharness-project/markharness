@@ -164,3 +164,33 @@ markharness が実行する StrictDoc の版は、CI で使う版と同じにす
 <<<
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: 38e833f299cb4688b9ad2ad4d72f4831
+TITLE: CI での確認
+
+[TEXT]
+MID: c751724c412b46cdba17cbfc3fa4e5a3
+STATEMENT: >>>
+CI は、 ``markharness status --fail-on`` で、確認漏れを止めること。拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` の4つとすること。
+
+Scenario と Binding を実装し、 ``unguaranteed`` と ``binding_stale`` を ``--fail-on`` に指定できるようになったら、この2つを足し、6状態すべてを拒否すること。
+
+理由: 承認の有無に頼らず、確認の記録が無い変更や、確認のあとに変わった変更を、マージの前に見つけるため。1人で運用するときも同じである。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 0bf0513aa78b47e69d2ab34933347ba7
+TITLE: bind --refresh の使い方
+
+[TEXT]
+MID: d27886ee5b7f478c964bb112138a3fad
+STATEMENT: >>>
+``bind --refresh`` は、変更したテストが Scenario を引き続き検証していることを、責任者が差分で確認できるときだけ使うこと。確認できない大きな変更は、Scenario の確認からやり直すこと。
+
+理由: ``bind --refresh`` は、 ``fingerprint`` の基準値を更新するだけで、変更後のテストが Scenario を検証しているかは確かめない。確認できないまま使うと、 ``binding_stale`` が示す変更の見逃しになる。
+<<<
+
+[[/SECTION]]
