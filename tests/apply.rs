@@ -1021,3 +1021,12 @@ fn a_scenario_uid_that_matches_nothing_is_rejected_without_writing() {
     );
     assert_rejected_without_writing(&apply(&repo, input), 1, "no scenario has the UID");
 }
+
+#[test]
+fn a_scenario_whose_id_is_feature_is_rejected_without_overwriting_the_feature_file() {
+    let (repo, feat, _) = with_scenario();
+    let input = NEW_SCENARIO_ONLY
+        .replace("FEAT", &feat)
+        .replace("id: scn-b", "id: feature");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "used by more than one element");
+}
