@@ -38,7 +38,7 @@ enum Command {
         #[arg(long)]
         by: Option<String>,
     },
-    /// List the judgment states of requirements and features
+    /// List the judgment states of requirements, features, and scenarios
     Status {
         /// Exit with 1 if any of these states exist (comma-separated)
         #[arg(long, value_delimiter = ',', value_parser = parse_state)]
@@ -273,6 +273,16 @@ fn print_report(report: &judge::Report) {
     for uid in missing {
         println!("(missing requirement {uid})");
         print_features_under(report, uid, RequirementIs::Missing);
+    }
+    for s in &report.scenarios {
+        let tags: Vec<&str> = [(s.unreviewed, "unreviewed"), (s.suspect, "suspect")]
+            .into_iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, name)| name)
+            .collect();
+        if !tags.is_empty() {
+            println!("{}/{} [{}]", s.feature, s.id, tags.join(", "));
+        }
     }
 }
 
