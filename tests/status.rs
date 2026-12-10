@@ -849,15 +849,27 @@ fn has_line(run: &Run, line: &str) -> bool {
     run.stdout.lines().any(|l| l == line)
 }
 
-/// Feature の下に字下げして並ぶ Scenario の行を、`<feature>/<scenario>[: <状態>]` に直したもの。
+/// 行から ` [<UID>]` を除く。
+fn without_uid(text: &str) -> String {
+    match (text.find(" ["), text.find(']')) {
+        (Some(open), Some(close)) => format!("{}{}", &text[..open], &text[close + 1..]),
+        _ => text.to_string(),
+    }
+}
+
+/// Feature の下に字下げして並ぶ Scenario の行を、`<feature>/<scenario>[: <状態>]` に直したもの(UID は除く)。
+/// 状態の理由(括弧書き)も除く。
 fn scenario_lines(run: &Run) -> Vec<String> {
-    let mut feature = "";
+    let mut feature = String::new();
     let mut out = Vec::new();
     for line in run.stdout.lines() {
-        if let Some(rest) = line.strip_prefix("    ") {
-            out.push(format!("{feature}/{rest}"));
-        } else if let Some(rest) = line.strip_prefix("  ") {
-            feature = rest.split(':').next().unwrap_or(rest);
+        if let Some(rest) = line.strip_prefix("    scenario ") {
+            let row = without_uid(rest);
+            let row = row.split(" (").next().unwrap_or(&row).to_string();
+            out.push(format!("{feature}/{row}"));
+        } else if let Some(rest) = line.strip_prefix("  feature ") {
+            let row = without_uid(rest);
+            feature = row.split(':').next().unwrap_or(&row).to_string();
         }
     }
     out
@@ -1020,7 +1032,107 @@ fn ac_016_changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
         "{}",
         run.stdout
     );
-    assert!(has_scenario(&run, "feat-a/sc-b"), "{}", run.stdout);
+    assert!(
+        !run.stdout.contains("sc-b"),
+        "状態のない Scenario が出ている: {}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_114_rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
+    let repo = scenario_workspace();
+    let sc = Sc {
+        case_revision: None,
+        ..Sc::reviewed(U4, "sc-a")
+    };
+    sc.write_to(&repo, "feat-a");
+    // 未確認の Feature(unreviewed)と、拒否された要求を参照する確認済みの Feature(dangling だけ)。
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement_with(U5, "req-b", "rejected", ""),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-b/feature.yml",
+        reviewed_feature(U3, "feat-b", "仕様", DESC_HASH, "")
+            .replace(&format!("satisfies: [{U1}]"), &format!("satisfies: [{U5}]"))
+            .replace(
+                &format!("{U1}: {STATEMENT_HASH}"),
+                &format!("{U5}: {STATEMENT_HASH}"),
+            ),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+    assert!(
+        has_line(&run, &format!("  feature feat-a [{U2}]: unreviewed")),
+        "{}",
+        run.stdout
+    );
+    assert!(
+        has_line(&run, &format!("    scenario sc-a [{U4}]: unreviewed")),
+        "{}",
+        run.stdout
+    );
+    let dangling_only = run
+        .stdout
+        .lines()
+        .find(|l| l.starts_with("  feature feat-b"))
+        .unwrap_or_else(|| panic!("{}", run.stdout));
+    assert!(
+        dangling_only.contains("dangling") && !dangling_only.contains(U3),
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_115_a_feature_with_only_scenario_states_is_listed_without_uid() {
+    let repo = scenario_workspace();
+    let sc = Sc {
+        case_revision: None,
+        ..Sc::reviewed(U4, "sc-a")
+    };
+    sc.write_to(&repo, "feat-a");
+    Sc::reviewed(U5, "sc-b").write_to(&repo, "feat-a");
+    second_feature_for_move(&repo, "仕様", DESC_HASH);
+    let run = status(&repo);
+    assert!(has_line(&run, "  feature feat-a"), "{}", run.stdout);
+    assert!(
+        has_line(&run, &format!("    scenario sc-a [{U4}]: unreviewed")),
+        "{}",
+        run.stdout
+    );
+    assert!(!run.stdout.contains("sc-b"), "{}", run.stdout);
+    assert!(!run.stdout.contains("feat-b"), "{}", run.stdout);
+}
+
+#[test]
+fn ac_116_a_suspect_scenario_carries_its_reason() {
+    let repo = scenario_workspace();
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        reviewed_feature(U2, "feat-a", "直した仕様", DESC_HASH, ""),
+    );
+    let run = status(&repo);
+    assert!(
+        has_line(
+            &run,
+            &format!(
+                "    scenario sc-a [{U4}]: suspect (the description of the feature differs from the reviewed one)"
+            )
+        ),
+        "{}",
+        run.stdout
+    );
 }
 
 #[test]

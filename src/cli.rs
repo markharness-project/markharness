@@ -310,24 +310,40 @@ fn print_features_under(report: &judge::Report, uid: &Uid, requirement: Requirem
         if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
             continue;
         }
-        if marks.is_empty() {
-            println!("  {}", f.id);
-        } else {
-            println!("  {}: {}", f.id, marks.join(", "));
-        }
-        for s in scenarios {
-            let tags: Vec<&str> = [(s.unreviewed, "unreviewed"), (s.suspect, "suspect")]
-                .into_iter()
-                .filter(|(on, _)| *on)
-                .map(|(_, name)| name)
-                .collect();
-            if tags.is_empty() {
-                println!("    {}", s.id);
-            } else {
-                println!("    {}: {}", s.id, tags.join(", "));
+        // `review` に渡せるのは、unreviewed または suspect の行だけ。dangling だけの行には UID を添えない。
+        let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
+        print_row("  feature", &f.id, &f.uid, reviewable, &marks);
+        for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
+            let mut marks = Vec::new();
+            if s.unreviewed {
+                marks.push("unreviewed".to_string());
             }
+            if s.suspect {
+                marks.push(
+                    "suspect (the description of the feature differs from the reviewed one)"
+                        .to_string(),
+                );
+            }
+            print_row("    scenario", &s.id, &s.uid, true, &marks);
         }
     }
+}
+
+fn print_row(
+    prefix: &str,
+    id: &impl std::fmt::Display,
+    uid: &Uid,
+    with_uid: bool,
+    marks: &[String],
+) {
+    let mut line = format!("{prefix} {id}");
+    if with_uid {
+        line += &format!(" [{uid}]");
+    }
+    if !marks.is_empty() {
+        line += &format!(": {}", marks.join(", "));
+    }
+    println!("{line}");
 }
 
 fn fail(e: impl std::fmt::Display) -> Exit {
