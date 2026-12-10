@@ -274,16 +274,6 @@ fn print_report(report: &judge::Report) {
         println!("(missing requirement {uid})");
         print_features_under(report, uid, RequirementIs::Missing);
     }
-    for s in &report.scenarios {
-        let tags: Vec<&str> = [(s.unreviewed, "unreviewed"), (s.suspect, "suspect")]
-            .into_iter()
-            .filter(|(on, _)| *on)
-            .map(|(_, name)| name)
-            .collect();
-        if !tags.is_empty() {
-            println!("{}/{} [{}]", s.feature, s.id, tags.join(", "));
-        }
-    }
 }
 
 #[derive(PartialEq)]
@@ -311,8 +301,31 @@ fn print_features_under(report: &judge::Report, uid: &Uid, requirement: Requirem
                 format!("dangling (the requirement {uid} does not exist)")
             });
         }
-        if !marks.is_empty() && f.satisfies.contains(uid) {
+        let scenarios: Vec<_> = report
+            .scenarios
+            .iter()
+            .filter(|s| s.feature == f.id)
+            .collect();
+        let has_scenario_state = scenarios.iter().any(|s| s.unreviewed || s.suspect);
+        if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
+            continue;
+        }
+        if marks.is_empty() {
+            println!("  {}", f.id);
+        } else {
             println!("  {}: {}", f.id, marks.join(", "));
+        }
+        for s in scenarios {
+            let tags: Vec<&str> = [(s.unreviewed, "unreviewed"), (s.suspect, "suspect")]
+                .into_iter()
+                .filter(|(on, _)| *on)
+                .map(|(_, name)| name)
+                .collect();
+            if tags.is_empty() {
+                println!("    {}", s.id);
+            } else {
+                println!("    {}: {}", s.id, tags.join(", "));
+            }
         }
     }
 }

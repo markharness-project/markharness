@@ -849,8 +849,31 @@ fn has_line(run: &Run, line: &str) -> bool {
     run.stdout.lines().any(|l| l == line)
 }
 
+/// Feature の下に字下げして並ぶ Scenario の行を、`<feature>/<scenario>[: <状態>]` に直したもの。
+fn scenario_lines(run: &Run) -> Vec<String> {
+    let mut feature = "";
+    let mut out = Vec::new();
+    for line in run.stdout.lines() {
+        if let Some(rest) = line.strip_prefix("    ") {
+            out.push(format!("{feature}/{rest}"));
+        } else if let Some(rest) = line.strip_prefix("  ") {
+            feature = rest.split(':').next().unwrap_or(rest);
+        }
+    }
+    out
+}
+
+fn has_scenario(run: &Run, line: &str) -> bool {
+    scenario_lines(run).iter().any(|l| l == line)
+}
+
+/// Scenario に判定状態が付いていない(Feature が出る場合は、Scenario は状態なしで並ぶ)。
+fn no_scenario_state(run: &Run) -> bool {
+    scenario_lines(run).iter().all(|l| !l.contains(':'))
+}
+
 fn no_scenario_line(run: &Run) -> bool {
-    !run.stdout.lines().any(|l| l.contains("/sc-"))
+    scenario_lines(run).is_empty()
 }
 
 #[test]
@@ -872,7 +895,11 @@ fn a_scenario_never_reviewed_is_unreviewed_and_stops_fail_on() {
     sc.write_to(&repo, "feat-a");
     let run = repo.run(&["status", "--fail-on", "unreviewed"]);
     assert_eq!(run.code, 1, "{}", run.stdout);
-    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+    assert!(
+        has_scenario(&run, "feat-a/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
     assert_eq!(run.diff(), Diff::default());
 }
 
@@ -887,7 +914,7 @@ fn ac_003_changing_the_feature_description_makes_its_scenarios_suspect() {
     );
     let run = repo.run(&["status", "--fail-on", "suspect"]);
     assert_eq!(run.code, 1, "{}", run.stdout);
-    assert!(has_line(&run, "feat-a/sc-a [suspect]"), "{}", run.stdout);
+    assert!(has_scenario(&run, "feat-a/sc-a: suspect"), "{}", run.stdout);
 }
 
 #[test]
@@ -902,7 +929,11 @@ fn ac_010_changing_steps_or_results_makes_the_scenario_unreviewed() {
         sc.write_to(&repo, "feat-a");
         let run = repo.run(&["status", "--fail-on", "unreviewed"]);
         assert_eq!(run.code, 1, "{}", run.stdout);
-        assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+        assert!(
+            has_scenario(&run, "feat-a/sc-a: unreviewed"),
+            "{}",
+            run.stdout
+        );
     }
 }
 
@@ -929,7 +960,11 @@ fn ac_013_moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unre
     second_feature_for_move(&repo, "仕様", DESC_HASH);
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
     let run = repo.run(&["status"]);
-    assert!(has_line(&run, "feat-b/sc-a [unreviewed]"), "{}", run.stdout);
+    assert!(
+        has_scenario(&run, "feat-b/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
 }
 
 #[test]
@@ -940,7 +975,7 @@ fn ac_014_moving_a_scenario_to_a_feature_with_another_description_makes_it_unrev
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
     let run = repo.run(&["status"]);
     assert!(
-        has_line(&run, "feat-b/sc-a [unreviewed, suspect]"),
+        has_scenario(&run, "feat-b/sc-a: unreviewed, suspect"),
         "{}",
         run.stdout
     );
@@ -980,8 +1015,12 @@ fn ac_016_changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
         feature("準備2"),
     );
     let run = repo.run(&["status"]);
-    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
-    assert!(!run.stdout.contains("feat-a/sc-b"), "{}", run.stdout);
+    assert!(
+        has_scenario(&run, "feat-a/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
+    assert!(has_scenario(&run, "feat-a/sc-b"), "{}", run.stdout);
 }
 
 #[test]
@@ -994,7 +1033,7 @@ fn ac_050_changing_the_requirement_statement_does_not_change_a_scenario() {
         requirement(U1, "req-a").replace("本文", "新しい本文"),
     );
     let run = repo.run(&["status"]);
-    assert!(no_scenario_line(&run), "{}", run.stdout);
+    assert!(no_scenario_state(&run), "{}", run.stdout);
 }
 
 #[test]
@@ -1015,5 +1054,9 @@ fn ac_055_rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
     rewritten.write_to(&repo, "feat-a");
     let run = repo.run(&["status", "--fail-on", "unreviewed"]);
     assert_eq!(run.code, 1, "{}", run.stdout);
-    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+    assert!(
+        has_scenario(&run, "feat-a/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
 }
