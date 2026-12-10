@@ -189,3 +189,50 @@ pub struct Feature {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reviewed: Option<Reviewed>,
 }
+
+/// Scenario の手順。文字列、または Feature の共通手順への参照(`use:`)。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum Step {
+    Text(String),
+    Use(UseStep),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct UseStep {
+    #[serde(rename = "use")]
+    pub procedure: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScenarioReviewed {
+    pub by: String,
+    pub case_revision: String,
+    pub feature_uid: Uid,
+    pub feature_description: String,
+    pub authored_by: AuthoredBy,
+}
+
+/// `features/<feature-id>/<scenario-id>.yml` の中身。所属 Feature は置かれたディレクトリで決まり、
+/// ファイルには書かない。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    pub uid: Uid,
+    pub id: DisplayId,
+    pub title: String,
+    pub authored_by: AuthoredBy,
+    pub steps: Vec<Step>,
+    pub results: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reviewed: Option<ScenarioReviewed>,
+}
+
+/// 所属する Feature(のディレクトリ名)つきの Scenario。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlacedScenario {
+    pub feature: DisplayId,
+    pub scenario: Scenario,
+}

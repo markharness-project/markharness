@@ -408,7 +408,7 @@ fn ac_070_files_with_non_matching_names_are_ignored_unread() {
     write(&repo, ".markharness/requirements/req-a.yml.bak", &garbage);
     write(&repo, ".markharness/features/stray.yml", &garbage);
     write(&repo, ".markharness/features/Bad_Dir/feature.yml", &garbage);
-    write(&repo, ".markharness/features/feat-a/other.yml", &garbage);
+    write(&repo, ".markharness/features/feat-a/Other.yml", &garbage);
     write(&repo, ".markharness/features/feat-a/.keep", "");
     write(&repo, ".markharness/features/empty-dir/readme.md", &garbage);
     let run = status(&repo);
