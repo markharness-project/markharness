@@ -19,6 +19,7 @@ markharness は、AI 開発における要求・機能・テストの紐づけ�
 - 文章(文書・ADR・コメント・PR の説明)を書くときは、先に `docs/rules/writing.md` を読み、従う。
 - 判断の理由は、`docs/adr/` に ADR として残す。ADR を追加・編集・削除するときは、先に `docs/rules/adr.md` を読み、従う。
 - 変更をレビューするときは、先に `docs/rules/review.md` を読み、従う。
+- 作業中に、今は必要ないが後で直すべきもの、または独立して直せるものを見つけたら、GitHub の issue にするか、今の作業に含めるかを利用者に相談する。AI が自分で決めない。置き場の詳細は `docs/agents/issue-tracker.md` に従う。
 
 ## AGENTS.md の運用ルール
 
