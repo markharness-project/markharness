@@ -23,15 +23,15 @@ enum Command {
         /// The input file (YAML)
         file: std::path::PathBuf,
     },
-    /// Record that the given features were reviewed
+    /// Record that the given features and scenarios were reviewed
     Review {
-        /// UIDs of the features to review
+        /// UIDs of the features and scenarios to review
         #[arg(required_unless_present_any = ["all_unreviewed", "all_suspect"], value_parser = parse_uid)]
         uids: Vec<Uid>,
-        /// Also review every unreviewed feature
+        /// Also review every unreviewed feature and scenario
         #[arg(long)]
         all_unreviewed: bool,
-        /// Also review every suspect feature
+        /// Also review every suspect feature and scenario
         #[arg(long)]
         all_suspect: bool,
         /// The reviewer's name to record (default: git `user.name`)
