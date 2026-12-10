@@ -1028,5 +1028,47 @@ fn a_scenario_whose_id_is_feature_is_rejected_without_overwriting_the_feature_fi
     let input = NEW_SCENARIO_ONLY
         .replace("FEAT", &feat)
         .replace("id: scn-b", "id: feature");
-    assert_rejected_without_writing(&apply(&repo, input), 1, "used by more than one element");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "is reserved");
+}
+
+#[test]
+fn ac_113_reserved_display_ids_are_rejected_without_writing() {
+    let repo = initialized();
+    for id in ["feature", "con", "nul", "com1", "lpt0", "com9"] {
+        let input = NEW_REQUIREMENT.replace("req-a", id);
+        assert_rejected_without_writing(&apply(&repo, input), 1, "is reserved");
+    }
+}
+
+#[test]
+fn ac_113_reserved_display_ids_are_rejected_for_features_and_scenarios() {
+    let (repo, feat, _) = with_scenario();
+    let feature = "features:\n  - id: aux\n    title: t\n    authored_by: human\n    description: d\n    \
+                   satisfies: [req-a]\n";
+    assert_rejected_without_writing(&apply(&repo, feature), 1, "is reserved");
+    let scenario = NEW_SCENARIO_ONLY
+        .replace("FEAT", &feat)
+        .replace("id: scn-b", "id: prn");
+    assert_rejected_without_writing(&apply(&repo, scenario), 1, "is reserved");
+}
+
+#[test]
+fn ac_113_a_display_id_that_only_contains_a_reserved_word_is_accepted() {
+    let repo = initialized();
+    for id in ["feature-a", "con-1", "com10", "xcon", "com"] {
+        let run = apply(&repo, NEW_REQUIREMENT.replace("req-a", id));
+        assert_eq!(run.code, 0, "{id}: {}", run.stderr);
+    }
+}
+
+#[test]
+fn ac_113_a_stored_requirement_with_a_reserved_id_is_a_structure_error() {
+    let repo = initialized();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    let text = read(&repo, ".markharness/requirements/req-a.yml").replace("id: req-a", "id: nul");
+    fs::write(repo.path().join(".markharness/requirements/nul.yml"), text).unwrap();
+    fs::remove_file(repo.path().join(".markharness/requirements/req-a.yml")).unwrap();
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 1, "{uid}");
+    assert!(run.stderr.contains("is reserved"), "{}", run.stderr);
 }

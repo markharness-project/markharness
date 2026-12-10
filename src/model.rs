@@ -45,6 +45,15 @@ impl DisplayId {
             })
     }
 
+    /// 表示IDに使えない予約語。`spec/Formatting.md` の「予約語」に従う。
+    fn is_reserved(s: &str) -> bool {
+        let numbered_device = ["com", "lpt"].iter().any(|prefix| {
+            s.strip_prefix(prefix)
+                .is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit())
+        });
+        matches!(s, "feature" | "con" | "prn" | "aux" | "nul") || numbered_device
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -60,7 +69,9 @@ impl TryFrom<String> for DisplayId {
     type Error = String;
 
     fn try_from(s: String) -> Result<Self, String> {
-        if Self::is_valid(&s) {
+        if Self::is_valid(&s) && Self::is_reserved(&s) {
+            Err(format!("display ID {s:?} is reserved"))
+        } else if Self::is_valid(&s) {
             Ok(DisplayId(s))
         } else {
             Err(format!(
