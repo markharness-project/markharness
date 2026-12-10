@@ -5,7 +5,7 @@
 
 ### Issue tracker
 
-Issues and specs are local markdown under `.scratch/`. See `docs/agents/issue-tracker.md`.
+The engineering skills' issue tracker is local markdown under `.scratch/`: `/to-spec`, `/to-tickets` and `/wayfinder` write a feature's spec and tickets there. Work found for later becomes a GitHub issue only after asking the user. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
