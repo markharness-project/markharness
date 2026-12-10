@@ -128,21 +128,6 @@ fn ac_041_reviewed_in_the_input_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_065_scenarios_in_the_input_is_rejected_without_writing() {
-    let repo = initialized();
-    let input = "requirements:
-  - id: req-a
-    status: accepted
-    origin: o
-    statement: s
-features:
-  - id: feat-a
-    scenarios: []
-";
-    assert_rejected_without_writing(&apply(&repo, input), 1, "not supported in this version");
-}
-
-#[test]
 fn ac_044_a_bom_in_the_input_gives_the_same_result_as_no_bom() {
     let plain = initialized();
     let with_bom = initialized();
@@ -468,15 +453,6 @@ fn ac_041_reviewed_on_a_feature_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_065_scenarios_on_a_feature_is_rejected_without_writing() {
-    let (repo, _) = with_requirement();
-    let input = format!("{NEW_FEATURE}    scenarios: []\n");
-    assert_rejected_without_writing(&apply(&repo, input), 1, "not supported in this version");
-    let null = format!("{NEW_FEATURE}    scenarios:\n");
-    assert_rejected_without_writing(&apply(&repo, null), 1, "not supported in this version");
-}
-
-#[test]
 fn updating_a_feature_by_uid_changes_only_the_written_fields() {
     let (repo, req) = with_requirement();
     let uid = issued_uid(&apply(&repo, NEW_FEATURE));
@@ -727,4 +703,383 @@ source:
 "
         )
     );
+}
+
+const FEATURE_WITH_PROCEDURE: &str = "requirements:
+  - id: req-a
+    status: accepted
+    origin: o
+    statement: s
+features:
+  - id: feat-a
+    title: 題名
+    authored_by: human
+    description: |
+      仕様
+    satisfies: [req-a]
+    procedures:
+      prepare:
+        - 前提を用意する
+    scenarios:
+      - id: scn-a
+        title: シナリオ
+        authored_by: ai
+        steps:
+          - use: prepare
+          - 実行する
+        results:
+          - 成功する
+";
+
+const NEW_SCENARIO_ONLY: &str = "features:
+  - uid: FEAT
+    scenarios:
+      - id: scn-b
+        title: 別のシナリオ
+        authored_by: human
+        steps: [実行する]
+        results: [成功する]
+";
+
+fn uids_in(run: &Run) -> Vec<String> {
+    run.stdout
+        .lines()
+        .filter_map(|l| {
+            let start = l.find('(')? + 1;
+            l.get(start..start + 26).map(str::to_string)
+        })
+        .collect()
+}
+
+/// `FEATURE_WITH_PROCEDURE` を適用し、(リポジトリ, 要求UID, Feature UID, Scenario UID) を返す。
+fn with_scenario() -> (Repo, String, String) {
+    let repo = initialized();
+    let run = apply(&repo, FEATURE_WITH_PROCEDURE);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let uids = uids_in(&run);
+    assert_eq!(uids.len(), 3, "{}", run.stdout);
+    (repo, uids[1].clone(), uids[2].clone())
+}
+
+#[test]
+fn a_scenario_is_written_under_its_feature_and_status_accepts_it() {
+    let (repo, feat, scn) = with_scenario();
+    assert_eq!(
+        read(&repo, ".markharness/features/feat-a/scn-a.yml"),
+        format!(
+            "uid: {scn}\nid: scn-a\ntitle: シナリオ\nauthored_by: ai\nsteps:\n- use: prepare\n\
+             - 実行する\nresults:\n- 成功する\n"
+        )
+    );
+    assert!(read(&repo, ".markharness/features/feat-a/feature.yml").contains(&feat));
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn updating_a_scenario_by_uid_changes_only_the_written_fields() {
+    let (repo, feat, scn) = with_scenario();
+    let input = format!(
+        "features:\n  - uid: {feat}\n    scenarios:\n      - uid: {scn}\n        title: 新しい題名\n"
+    );
+    let run = apply(&repo, input);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let stored = read(&repo, ".markharness/features/feat-a/scn-a.yml");
+    assert!(stored.contains("title: 新しい題名\n"), "{stored}");
+    assert!(stored.contains("- use: prepare\n- 実行する\nresults:\n- 成功する\n"));
+}
+
+#[test]
+fn renaming_a_scenario_moves_the_file_and_keeps_its_uid_and_reviewed() {
+    let (repo, feat, scn) = with_scenario();
+    let path = repo.path().join(".markharness/features/feat-a/scn-a.yml");
+    let reviewed = "reviewed:\n  by: bob\n  case_revision: 3a1e\n  feature_uid: \
+                    01J8AAAAAAAAAAAAAAAAAAAAAA\n  feature_description: 5d1a\n  authored_by: ai\n";
+    fs::write(
+        &path,
+        format!(
+            "{}{reviewed}",
+            read(&repo, ".markharness/features/feat-a/scn-a.yml")
+        ),
+    )
+    .unwrap();
+    let input = format!(
+        "features:\n  - uid: {feat}\n    scenarios:\n      - uid: {scn}\n        id: scn-z\n"
+    );
+
+    let run = apply(&repo, input);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout
+            .contains(".markharness/features/feat-a/scn-a.yml")
+    );
+    let stored = read(&repo, ".markharness/features/feat-a/scn-z.yml");
+    assert!(stored.starts_with(&format!("uid: {scn}\nid: scn-z\n")));
+    assert!(stored.ends_with(reviewed), "{stored}");
+    assert!(!path.exists());
+}
+
+#[test]
+fn ac_015_moving_a_scenario_to_a_feature_without_the_procedure_is_rejected_without_writing() {
+    let (repo, _, scn) = with_scenario();
+    let other = apply(
+        &repo,
+        "features:\n  - id: feat-b\n    title: t\n    authored_by: human\n    description: d\n    \
+         satisfies: [req-a]\n",
+    );
+    let feat_b = uids_in(&other)[0].clone();
+    let input = format!("features:\n  - uid: {feat_b}\n    scenarios:\n      - uid: {scn}\n");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "use: prepare");
+}
+
+#[test]
+fn a_scenario_can_move_to_a_feature_that_has_the_procedure() {
+    let (repo, _, scn) = with_scenario();
+    let other = apply(
+        &repo,
+        "features:\n  - id: feat-b\n    title: t\n    authored_by: human\n    description: d\n    \
+         satisfies: [req-a]\n    procedures:\n      prepare: [別の前提]\n",
+    );
+    let feat_b = uids_in(&other)[0].clone();
+    let input = format!("features:\n  - uid: {feat_b}\n    scenarios:\n      - uid: {scn}\n");
+
+    let run = apply(&repo, input);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        !repo
+            .path()
+            .join(".markharness/features/feat-a/scn-a.yml")
+            .exists()
+    );
+    assert!(read(&repo, ".markharness/features/feat-b/scn-a.yml").contains(&scn));
+}
+
+#[test]
+fn ac_056_a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let input = NEW_SCENARIO_ONLY
+        .replace("FEAT", &feat)
+        .replace("id: scn-b", "id: Bad_Id");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "invalid display ID");
+}
+
+#[test]
+fn ac_056_a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error() {
+    let (repo, _, _) = with_scenario();
+    let from = repo.path().join(".markharness/features/feat-a/scn-a.yml");
+    fs::rename(
+        &from,
+        repo.path().join(".markharness/features/feat-a/other.yml"),
+    )
+    .unwrap();
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 1);
+    assert!(
+        run.stderr.contains("does not match the file name"),
+        "{}",
+        run.stderr
+    );
+}
+
+#[test]
+fn ac_086_renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed() {
+    let (repo, feat, scn) = with_scenario();
+    let path = ".markharness/features/feat-a/scn-a.yml";
+    let reviewed = "reviewed:\n  by: bob\n  case_revision: 3a1e\n  feature_uid: \
+                    01J8AAAAAAAAAAAAAAAAAAAAAA\n  feature_description: 5d1a\n  authored_by: ai\n";
+    fs::write(
+        repo.path().join(path),
+        format!("{}{reviewed}", read(&repo, path)),
+    )
+    .unwrap();
+
+    let run = apply(
+        &repo,
+        format!("features:\n  - uid: {feat}\n    id: feat-b\n"),
+    );
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.diff()
+            .removed
+            .contains(&p(".markharness/features/feat-a"))
+    );
+    assert!(!repo.path().join(".markharness/features/feat-a").exists());
+    let stored = read(&repo, ".markharness/features/feat-b/scn-a.yml");
+    assert!(stored.starts_with(&format!("uid: {scn}\nid: scn-a\n")));
+    assert!(stored.ends_with(reviewed), "{stored}");
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn ac_087_removing_a_feature_that_still_has_scenarios_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let run = apply(&repo, format!("remove: [{feat}]\n"));
+    assert_rejected_without_writing(&run, 1, "scn-a");
+}
+
+#[test]
+fn ac_088_removing_the_scenarios_in_the_same_input_lets_the_feature_go() {
+    let (repo, feat, scn) = with_scenario();
+    let run = apply(&repo, format!("remove: [{feat}, {scn}]\n"));
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(!repo.path().join(".markharness/features/feat-a").exists());
+    assert_eq!(repo.run(&["status"]).code, 0);
+}
+
+#[test]
+fn ac_089_moving_the_scenarios_away_lets_the_feature_go() {
+    let (repo, feat, scn) = with_scenario();
+    let other = apply(
+        &repo,
+        "features:\n  - id: feat-b\n    title: t\n    authored_by: human\n    description: d\n    \
+         satisfies: [req-a]\n    procedures:\n      prepare: [別の前提]\n",
+    );
+    let feat_b = uids_in(&other)[0].clone();
+    let input = format!(
+        "features:\n  - uid: {feat_b}\n    scenarios:\n      - uid: {scn}\nremove: [{feat}]\n"
+    );
+
+    let run = apply(&repo, input);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(!repo.path().join(".markharness/features/feat-a").exists());
+    assert!(read(&repo, ".markharness/features/feat-b/scn-a.yml").contains(&scn));
+}
+
+#[test]
+fn removing_a_scenario_deletes_its_file() {
+    let (repo, _, scn) = with_scenario();
+    let run = apply(&repo, format!("remove: [{scn}]\n"));
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(
+        run.diff().removed,
+        vec![p(".markharness/features/feat-a/scn-a.yml")]
+    );
+}
+
+fn scenario_input(body: &str) -> String {
+    format!(
+        "features:\n  - uid: FEAT\n    scenarios:\n      - id: scn-b\n        title: t\n        \
+         authored_by: human\n{body}"
+    )
+}
+
+#[test]
+fn ac_091_empty_or_blank_steps_results_and_use_are_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let cases = [
+        ("        steps: []\n        results: [x]\n", "`steps`"),
+        ("        steps: [x]\n        results: []\n", "`results`"),
+        ("        steps: ['']\n        results: [x]\n", "`steps`"),
+        ("        steps: ['   ']\n        results: [x]\n", "`steps`"),
+        ("        steps: [x]\n        results: ['  ']\n", "`results`"),
+        (
+            "        steps:\n          - use: ''\n        results: [x]\n",
+            "empty name",
+        ),
+        (
+            "        steps:\n          - use:\n        results: [x]\n",
+            "empty name",
+        ),
+    ];
+    for (body, needle) in cases {
+        let input = scenario_input(body).replace("FEAT", &feat);
+        assert_rejected_without_writing(&apply(&repo, input), 1, needle);
+    }
+}
+
+#[test]
+fn an_unknown_procedure_in_a_new_scenario_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let input = scenario_input("        steps:\n          - use: nothing\n        results: [x]\n")
+        .replace("FEAT", &feat);
+    assert_rejected_without_writing(&apply(&repo, input), 1, "use: nothing");
+}
+
+#[test]
+fn reviewed_on_a_scenario_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let input = scenario_input("        steps: [x]\n        results: [x]\n        reviewed:\n")
+        .replace("FEAT", &feat);
+    assert_rejected_without_writing(&apply(&repo, input), 1, "reviewed");
+}
+
+#[test]
+fn a_new_scenario_without_required_fields_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let input = scenario_input("        steps: [x]\n").replace("FEAT", &feat);
+    assert_rejected_without_writing(&apply(&repo, input), 1, "`results` is required");
+}
+
+#[test]
+fn a_scenario_uid_that_matches_nothing_is_rejected_without_writing() {
+    let (repo, feat, _) = with_scenario();
+    let input = format!(
+        "features:\n  - uid: {feat}\n    scenarios:\n      - uid: {U1}\n        title: t\n"
+    );
+    assert_rejected_without_writing(&apply(&repo, input), 1, "no scenario has the UID");
+}
+
+#[test]
+fn a_scenario_whose_id_is_feature_is_rejected_without_overwriting_the_feature_file() {
+    let (repo, feat, _) = with_scenario();
+    let input = NEW_SCENARIO_ONLY
+        .replace("FEAT", &feat)
+        .replace("id: scn-b", "id: feature");
+    assert_rejected_without_writing(&apply(&repo, input), 1, "is reserved");
+}
+
+#[test]
+fn ac_113_reserved_display_ids_are_rejected_without_writing() {
+    let repo = initialized();
+    for id in ["feature", "con", "nul", "com1", "lpt0", "com9"] {
+        let input = NEW_REQUIREMENT.replace("req-a", id);
+        assert_rejected_without_writing(&apply(&repo, input), 1, "is reserved");
+    }
+}
+
+#[test]
+fn ac_113_reserved_display_ids_are_rejected_for_features_and_scenarios() {
+    let (repo, feat, _) = with_scenario();
+    let feature = "features:\n  - id: aux\n    title: t\n    authored_by: human\n    description: d\n    \
+                   satisfies: [req-a]\n";
+    assert_rejected_without_writing(&apply(&repo, feature), 1, "is reserved");
+    let scenario = NEW_SCENARIO_ONLY
+        .replace("FEAT", &feat)
+        .replace("id: scn-b", "id: prn");
+    assert_rejected_without_writing(&apply(&repo, scenario), 1, "is reserved");
+}
+
+#[test]
+fn ac_113_a_display_id_that_only_contains_a_reserved_word_is_accepted() {
+    let repo = initialized();
+    for id in ["feature-a", "con-1", "com10", "xcon", "com"] {
+        let run = apply(&repo, NEW_REQUIREMENT.replace("req-a", id));
+        assert_eq!(run.code, 0, "{id}: {}", run.stderr);
+    }
+}
+
+#[test]
+fn ac_113_a_stored_requirement_with_a_reserved_id_is_a_structure_error() {
+    let repo = initialized();
+    let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
+    let text = read(&repo, ".markharness/requirements/req-a.yml").replace("id: req-a", "id: nul");
+    fs::write(repo.path().join(".markharness/requirements/nul.yml"), text).unwrap();
+    fs::remove_file(repo.path().join(".markharness/requirements/req-a.yml")).unwrap();
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 1, "{uid}");
+    assert!(run.stderr.contains("is reserved"), "{}", run.stderr);
+}
+
+#[test]
+fn ac_113_a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_not_a_panic() {
+    let (repo, _, _) = with_scenario();
+    let from = repo.path().join(".markharness/features/feat-a");
+    fs::rename(&from, repo.path().join(".markharness/features/con")).unwrap();
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(run.stderr.contains("structure error"), "{}", run.stderr);
+    assert!(!run.stderr.contains("panicked"), "{}", run.stderr);
 }
