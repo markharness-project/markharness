@@ -12,8 +12,6 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// Scenario の `case_revision`。`steps` は共通手順を展開したものを渡す。
-/// 算出は `TKT-L3-003` に従い、ここだけで行う。
 pub fn case_revision(steps: &[String], results: &[String]) -> String {
     sha256_hex(case_json(steps, results).as_bytes())
 }
@@ -38,7 +36,6 @@ fn push_string_array(out: &mut String, items: &[String]) {
     out.push(']');
 }
 
-/// `"` と `\` と制御文字だけをエスケープする。ASCII 以外はそのまま出す。
 fn push_json_string(out: &mut String, text: &str) {
     out.push('"');
     for c in text.chars() {

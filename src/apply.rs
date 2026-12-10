@@ -23,7 +23,6 @@ struct Input {
     remove: Vec<Uid>,
 }
 
-/// キーが書いてあれば、値が null でも `Some` にする。
 fn present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
     Value::deserialize(d).map(Some)
 }
@@ -509,7 +508,6 @@ fn build_feature(
     }
 }
 
-/// Feature の rename に合わせて、配下の Scenario を新しいディレクトリへ移す。
 fn relocate_scenarios(
     old_ids: &BTreeMap<Uid, DisplayId>,
     features: &[(RelPath, Feature)],

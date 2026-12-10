@@ -110,7 +110,6 @@ pub fn judge(ws: &Workspace) -> Report {
         .scenarios
         .iter()
         .filter_map(|(_, placed)| {
-            // 所属 Feature が無いのは構造エラーで、status はその前に止まる。
             let (_, feature) = ws.features.iter().find(|(_, f)| f.id == placed.feature)?;
             Some(judge_scenario(placed, feature))
         })
@@ -127,7 +126,6 @@ fn judge_scenario(placed: &PlacedScenario, feature: &Feature) -> ScenarioJudgmen
     let unreviewed = match &scenario.reviewed {
         None => true,
         Some(r) => {
-            // 展開できない `use:` は構造エラーで、通常はここへ来ない。来たら確認済みとはみなさない。
             let current = expand::steps(scenario, &feature.procedures)
                 .map(|steps| fingerprint::case_revision(&steps, &scenario.results));
             current.as_deref() != Some(r.case_revision.as_str())
@@ -361,7 +359,6 @@ mod tests {
     const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
     const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
 
-    /// 説明が `d`、共通手順 `p`(`prep`)を持つ Feature。
     fn feat_with_procedure(uid: &str, description: &str, prep: &str) -> Feature {
         serde_yaml_ng::from_str(&format!(
             "uid: {uid}\nid: feat-a\ntitle: t\nauthored_by: human\n\
@@ -398,7 +395,6 @@ mod tests {
         authored_by: &'a str,
     }
 
-    /// `[prep, 操作]` を確認し、Feature(U2、説明 `d`)に置かれた Scenario。
     fn review_of_scenario() -> ScenarioReview<'static> {
         ScenarioReview {
             steps: &["p1", "do"],
@@ -408,7 +404,6 @@ mod tests {
         }
     }
 
-    /// Scenario に出た状態だけ。Feature 自身の状態は含めない。
     fn scenario_states(feature: Feature, scenarios: Vec<Scenario>) -> BTreeSet<State> {
         let report = scenario_report(feature, scenarios);
         [State::Unreviewed, State::Suspect]

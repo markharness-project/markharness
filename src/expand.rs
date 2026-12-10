@@ -2,8 +2,6 @@ use std::collections::BTreeMap;
 
 use crate::model::{Scenario, Step};
 
-/// `use:` を所属 Feature の共通手順の手順に置き換えた `steps`。
-/// 名前が空、または共通手順に無いときは `None`。共通手順は入れ子にしない。
 pub fn steps(
     scenario: &Scenario,
     procedures: &BTreeMap<String, Vec<String>>,
