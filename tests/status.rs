@@ -746,3 +746,274 @@ fn ac_057_strictdoc_is_not_run_without_source_requirements() {
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     assert_eq!(run.diff(), Diff::default());
 }
+
+// ---- Scenario の判定 ----
+
+const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
+const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
+
+// 次の値は、Python で、L3 の JSON 形式から独立に求めた。
+const STATEMENT_HASH: &str = "6b2676d80da84264c9c704f58ab4ba961651f6e4de14d639e54431c44fd5da8e";
+const DESC_HASH: &str = "32cd23cee2f2d8d54593e253c54fc78cbf9e46a1de5f783a04fa554252e1d35b";
+const OTHER_DESC_HASH: &str = "30b9a0097c20e2dc34268d4f95a1875ee5b0e92150853806be7ac3cb1da91ad6";
+// steps: ["操作"]、results: ["結果"]
+const CASE: &str = "07d7c8e88a6cca7974102324e262926191548b501d06fa9e25bc74f0b0961f96";
+// steps: ["準備", "操作"]、results: ["結果"]
+const CASE_WITH_PROCEDURE: &str =
+    "8e3356bb0eee56e27c037068d98c35f4f742ca31d0a419ddf9a7b93454df0ce0";
+
+/// 確認済みの Feature。`procedures` は YAML の断片(空なら無し)。
+fn reviewed_feature(
+    uid: &str,
+    id: &str,
+    description: &str,
+    description_hash: &str,
+    procedures: &str,
+) -> String {
+    format!(
+        "uid: {uid}\nid: {id}\ntitle: 題名\nauthored_by: human\ndescription: |\n  {description}\n\
+         satisfies: [{U1}]\n{procedures}reviewed:\n  by: alice\n  description: {description_hash}\n  \
+         requirements:\n    {U1}: {STATEMENT_HASH}\n  authored_by: human\n"
+    )
+}
+
+struct Sc<'a> {
+    uid: &'a str,
+    id: &'a str,
+    authored_by: &'a str,
+    steps: &'a str,
+    results: &'a str,
+    /// 確認した時点の case_revision。None なら未確認。
+    case_revision: Option<&'a str>,
+    feature_uid: &'a str,
+    feature_description: &'a str,
+    reviewed_authored_by: &'a str,
+}
+
+impl<'a> Sc<'a> {
+    fn reviewed(uid: &'a str, id: &'a str) -> Self {
+        Sc {
+            uid,
+            id,
+            authored_by: "human",
+            steps: "- 操作",
+            results: "- 結果",
+            case_revision: Some(CASE),
+            feature_uid: U2,
+            feature_description: DESC_HASH,
+            reviewed_authored_by: "human",
+        }
+    }
+
+    fn yaml(&self) -> String {
+        let mut out = format!(
+            "uid: {}\nid: {}\ntitle: 題名\nauthored_by: {}\nsteps:\n{}\nresults:\n{}\n",
+            self.uid, self.id, self.authored_by, self.steps, self.results
+        );
+        if let Some(case_revision) = self.case_revision {
+            out += &format!(
+                "reviewed:\n  by: alice\n  case_revision: {case_revision}\n  feature_uid: {}\n  \
+                 feature_description: {}\n  authored_by: {}\n",
+                self.feature_uid, self.feature_description, self.reviewed_authored_by
+            );
+        }
+        out
+    }
+
+    fn write_to(&self, repo: &Repo, feature_id: &str) {
+        write(
+            repo,
+            &format!(".markharness/features/{feature_id}/{}.yml", self.id),
+            self.yaml(),
+        );
+    }
+}
+
+/// 要求と、確認済みの Feature `feat-a`(U2、説明は「仕様」)だけの作業ツリー。
+fn scenario_workspace() -> Repo {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        reviewed_feature(U2, "feat-a", "仕様", DESC_HASH, ""),
+    );
+    repo
+}
+
+fn has_line(run: &Run, line: &str) -> bool {
+    run.stdout.lines().any(|l| l == line)
+}
+
+fn no_scenario_line(run: &Run) -> bool {
+    !run.stdout.lines().any(|l| l.contains("/sc-"))
+}
+
+#[test]
+fn a_scenario_matching_its_review_has_no_state() {
+    let repo = scenario_workspace();
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed,suspect"]);
+    assert_eq!(run.code, 0, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert!(no_scenario_line(&run), "{}", run.stdout);
+}
+
+#[test]
+fn a_scenario_never_reviewed_is_unreviewed_and_stops_fail_on() {
+    let repo = scenario_workspace();
+    let sc = Sc {
+        case_revision: None,
+        ..Sc::reviewed(U4, "sc-a")
+    };
+    sc.write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed"]);
+    assert_eq!(run.code, 1, "{}", run.stdout);
+    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn ac_003_changing_the_feature_description_makes_its_scenarios_suspect() {
+    let repo = scenario_workspace();
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        reviewed_feature(U2, "feat-a", "直した仕様", DESC_HASH, ""),
+    );
+    let run = repo.run(&["status", "--fail-on", "suspect"]);
+    assert_eq!(run.code, 1, "{}", run.stdout);
+    assert!(has_line(&run, "feat-a/sc-a [suspect]"), "{}", run.stdout);
+}
+
+#[test]
+fn ac_010_changing_steps_or_results_makes_the_scenario_unreviewed() {
+    for (steps, results) in [("- 別の操作", "- 結果"), ("- 操作", "- 別の結果")] {
+        let repo = scenario_workspace();
+        let sc = Sc {
+            steps,
+            results,
+            ..Sc::reviewed(U4, "sc-a")
+        };
+        sc.write_to(&repo, "feat-a");
+        let run = repo.run(&["status", "--fail-on", "unreviewed"]);
+        assert_eq!(run.code, 1, "{}", run.stdout);
+        assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+    }
+}
+
+#[test]
+fn ac_011_renaming_only_the_display_id_of_a_scenario_leaves_no_state() {
+    let repo = scenario_workspace();
+    Sc::reviewed(U4, "sc-b").write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed,suspect"]);
+    assert_eq!(run.code, 0, "{}", run.stdout);
+    assert!(no_scenario_line(&run), "{}", run.stdout);
+}
+
+fn second_feature_for_move(repo: &Repo, description: &str, description_hash: &str) {
+    write(
+        repo,
+        ".markharness/features/feat-b/feature.yml",
+        reviewed_feature(U3, "feat-b", description, description_hash, ""),
+    );
+}
+
+#[test]
+fn ac_013_moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed() {
+    let repo = scenario_workspace();
+    second_feature_for_move(&repo, "仕様", DESC_HASH);
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
+    let run = repo.run(&["status"]);
+    assert!(has_line(&run, "feat-b/sc-a [unreviewed]"), "{}", run.stdout);
+}
+
+#[test]
+fn ac_014_moving_a_scenario_to_a_feature_with_another_description_makes_it_unreviewed_and_suspect()
+{
+    let repo = scenario_workspace();
+    second_feature_for_move(&repo, "別の仕様", OTHER_DESC_HASH);
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
+    let run = repo.run(&["status"]);
+    assert!(
+        has_line(&run, "feat-b/sc-a [unreviewed, suspect]"),
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_016_changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
+    let repo = scenario_workspace();
+    let feature = |step: &str| {
+        reviewed_feature(
+            U2,
+            "feat-a",
+            "仕様",
+            DESC_HASH,
+            &format!("procedures:\n  prep:\n  - {step}\n"),
+        )
+    };
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature("準備"),
+    );
+    let using = Sc {
+        steps: "- use: prep\n- 操作",
+        case_revision: Some(CASE_WITH_PROCEDURE),
+        ..Sc::reviewed(U4, "sc-a")
+    };
+    using.write_to(&repo, "feat-a");
+    Sc::reviewed(U5, "sc-b").write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed,suspect"]);
+    assert_eq!(run.code, 0, "{}", run.stdout);
+    assert!(no_scenario_line(&run), "{}", run.stdout);
+
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature("準備2"),
+    );
+    let run = repo.run(&["status"]);
+    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+    assert!(!run.stdout.contains("feat-a/sc-b"), "{}", run.stdout);
+}
+
+#[test]
+fn ac_050_changing_the_requirement_statement_does_not_change_a_scenario() {
+    let repo = scenario_workspace();
+    Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a").replace("本文", "新しい本文"),
+    );
+    let run = repo.run(&["status"]);
+    assert!(no_scenario_line(&run), "{}", run.stdout);
+}
+
+#[test]
+fn ac_055_rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
+    let repo = scenario_workspace();
+    let sc = Sc {
+        authored_by: "ai",
+        reviewed_authored_by: "ai",
+        ..Sc::reviewed(U4, "sc-a")
+    };
+    sc.write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed"]);
+    assert_eq!(run.code, 0, "{}", run.stdout);
+    let rewritten = Sc {
+        authored_by: "human",
+        ..sc
+    };
+    rewritten.write_to(&repo, "feat-a");
+    let run = repo.run(&["status", "--fail-on", "unreviewed"]);
+    assert_eq!(run.code, 1, "{}", run.stdout);
+    assert!(has_line(&run, "feat-a/sc-a [unreviewed]"), "{}", run.stdout);
+}
