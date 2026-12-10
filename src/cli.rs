@@ -248,6 +248,7 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
 }
 
 fn print_report(report: &judge::Report) {
+    let mut listed = 0;
     for r in &report.requirements {
         let mut tags = Vec::new();
         if r.unsatisfied {
@@ -256,12 +257,19 @@ fn print_report(report: &judge::Report) {
         if r.accepted_with_unknowns {
             tags.push("accepted_with_unknowns");
         }
+        let rows = feature_rows_under(report, &r.uid, RequirementIs::Rejectable);
+        if tags.is_empty() && rows.is_empty() {
+            continue;
+        }
+        listed += 1;
         if tags.is_empty() {
             println!("{}", r.id);
         } else {
             println!("{} [{}]", r.id, tags.join(", "));
         }
-        print_features_under(report, &r.uid, RequirementIs::Rejectable);
+        for row in rows {
+            println!("{row}");
+        }
     }
     let known: BTreeSet<&Uid> = report.requirements.iter().map(|r| &r.uid).collect();
     let missing: BTreeSet<&Uid> = report
@@ -272,8 +280,14 @@ fn print_report(report: &judge::Report) {
         .collect();
     for uid in missing {
         println!("(missing requirement {uid})");
-        print_features_under(report, uid, RequirementIs::Missing);
+        for row in feature_rows_under(report, uid, RequirementIs::Missing) {
+            println!("{row}");
+        }
     }
+    println!(
+        "Listed {listed} of {} requirements.",
+        report.requirements.len()
+    );
 }
 
 #[derive(PartialEq)]
@@ -282,7 +296,12 @@ enum RequirementIs {
     Missing,
 }
 
-fn print_features_under(report: &judge::Report, uid: &Uid, requirement: RequirementIs) {
+fn feature_rows_under(
+    report: &judge::Report,
+    uid: &Uid,
+    requirement: RequirementIs,
+) -> Vec<String> {
+    let mut rows = Vec::new();
     for f in &report.features {
         let mut marks = Vec::new();
         if f.unreviewed {
@@ -312,7 +331,7 @@ fn print_features_under(report: &judge::Report, uid: &Uid, requirement: Requirem
         }
         // `review` に渡せるのは、unreviewed または suspect の行だけ。dangling だけの行には UID を添えない。
         let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
-        print_row("  feature", &f.id, &f.uid, reviewable, &marks);
+        rows.push(format_row("  feature", &f.id, &f.uid, reviewable, &marks));
         for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
             let mut marks = Vec::new();
             if s.unreviewed {
@@ -324,18 +343,19 @@ fn print_features_under(report: &judge::Report, uid: &Uid, requirement: Requirem
                         .to_string(),
                 );
             }
-            print_row("    scenario", &s.id, &s.uid, true, &marks);
+            rows.push(format_row("    scenario", &s.id, &s.uid, true, &marks));
         }
     }
+    rows
 }
 
-fn print_row(
+fn format_row(
     prefix: &str,
     id: &impl std::fmt::Display,
     uid: &Uid,
     with_uid: bool,
     marks: &[String],
-) {
+) -> String {
     let mut line = format!("{prefix} {id}");
     if with_uid {
         line += &format!(" [{uid}]");
@@ -343,7 +363,7 @@ fn print_row(
     if !marks.is_empty() {
         line += &format!(": {}", marks.join(", "));
     }
-    println!("{line}");
+    line
 }
 
 fn fail(e: impl std::fmt::Display) -> Exit {
