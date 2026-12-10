@@ -1,6 +1,7 @@
 mod apply;
 mod cli;
 mod exec;
+mod expand;
 mod fingerprint;
 mod init;
 mod judge;
