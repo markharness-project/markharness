@@ -123,3 +123,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。AC-065 �
 | AC-111 | `review --all-unreviewed` と `review --all-suspect` | Scenario も確認すること。所属 Feature が `unreviewed`、`suspect`、`dangling` でも、Scenario を確認できること。 | review, scenario | 後 |
 | AC-112 | 検証先のパスが、あとから、ディレクトリになる、またはシンボリックリンクになる | `binding_stale` になること(「`path` が通常のファイルとして存在しない」)。 | binding | 後 |
 | AC-113 | `feature`、`con` などの予約語を、Requirement、Feature、Scenario の表示IDに使う(`apply` の入力、または保存済みのファイル) | `apply` が何も書かず構造エラーで拒否し、`status` が終了コード1を返すこと。`feature-a` のように、予約語を含むだけの表示IDは使えること。 | structure-error | 後 |
+| AC-114 | 判定状態が付く Feature と Scenario がある状態で `status` を実行 | 行に種類(`feature`、`scenario`)を添え、`unreviewed` または `suspect` の行に、`review` に指定できる UID を添えること。`dangling` だけの行には、UID を添えないこと。 | status, review | 後 |
+| AC-115 | Feature に判定状態が無く、配下の Scenario に判定状態が付く状態で `status` を実行 | その Feature を、満たす要求の下に出し、判定状態が付く Scenario だけを、その下に出すこと。判定状態が付かない Feature と Scenario は、出さないこと。 | status, scenario | 後 |
+| AC-116 | Scenario が `suspect` の状態で `status` を実行 | 所属 Feature の機能仕様が確認時と違う、という理由を添えること。 | status, scenario | 後 |
