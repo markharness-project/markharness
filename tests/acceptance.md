@@ -8,7 +8,7 @@ MVP は、1人の開発者が、空のリポジトリから最初の PR まで�
 - 「段階」が「後」の AC は、MVP のあとに実装するふるまいを示す。MVP の判定には使わない。
 - MVP が終わったら、すべての AC を Scenario に移す(自動化できないものは `mode: manual`)。「後」の AC は、実装が無いので Binding を持たず、`unguaranteed` と表示される。そのうえで、本書を削除する。このとき、Developer Guide の「MVP のあいだ」の小節も削除する。
 
-AC-031 は欠番である(範囲外のケースのため削除した)。
+AC-031 は欠番である(範囲外のケースのため削除した)。AC-065 も欠番である(Scenario を `apply` で書けるようになり、`scenarios` を拒否する条件が成り立たなくなったため削除した)。
 
 | # | 条件 | 期待結果 | 観点 | 段階 |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-062 | 実行したディレクトリに `.markharness/` が無い(親ディレクトリにだけある場合を含む)、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
 | AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
 | AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
-| AC-065 | `apply` の入力に `scenarios` を書く | 「この版では未対応」の構造エラーで拒否し、何も書き込まないこと。 | structure-error | MVP |
 | AC-066 | `status` を実行 | 要求を単位にし、判定状態が付く機能を、満たす要求の下に出すこと。`suspect` と `dangling` には理由を添えること。 | status | MVP |
 | AC-067 | サブディレクトリで `init` を実行 | 実行したディレクトリの直下に `.markharness/` を作り、そのディレクトリの外には書かないこと。 | init | MVP |
 | AC-068 | `init` を実行 | `config.yml` と4つのディレクトリを作り、各ディレクトリに空の `.keep` を置くこと。すでにあるディレクトリに `.keep` が無いときは、足すこと。 | init | MVP |
