@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::process::Command;
 
-use crate::fingerprint;
 use crate::judge::{Report, State};
-use crate::model::{Reviewed, Uid};
+use crate::model::{Feature, PlacedScenario, Reviewed, ScenarioReviewed, Uid};
 use crate::plan::{Op, Plan};
-use crate::workspace::Workspace;
+use crate::workspace::{RelPath, Workspace};
+use crate::{expand, fingerprint};
 
 pub struct Reviewing {
     pub plan: Plan,
@@ -21,11 +21,17 @@ pub fn selected(report: &Report, all_unreviewed: bool, all_suspect: bool) -> Vec
     .into_iter()
     .filter(|(on, _)| *on)
     .flat_map(|(_, state)| {
-        report
+        let features = report
             .features
             .iter()
             .filter(move |f| f.has(state))
-            .map(|f| f.uid.clone())
+            .map(|f| f.uid.clone());
+        let scenarios = report
+            .scenarios
+            .iter()
+            .filter(move |s| s.has(state))
+            .map(|s| s.uid.clone());
+        features.chain(scenarios)
     })
     .collect()
 }
@@ -69,9 +75,23 @@ fn record(
     reviewer: &str,
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
-    let Some((path, feature)) = ws.features.iter().find(|(_, f)| f.uid == *uid) else {
-        return Err(format!("{uid} is not the UID of a feature"));
-    };
+    if let Some((path, feature)) = ws.features.iter().find(|(_, f)| f.uid == *uid) {
+        return record_feature(root, ws, path, feature, reviewer, reviewing);
+    }
+    if let Some((path, placed)) = ws.scenarios.iter().find(|(_, s)| s.scenario.uid == *uid) {
+        return record_scenario(root, ws, path, placed, reviewer, reviewing);
+    }
+    Err(format!("{uid} is not the UID of a feature or a scenario"))
+}
+
+fn record_feature(
+    root: &Path,
+    ws: &Workspace,
+    path: &RelPath,
+    feature: &Feature,
+    reviewer: &str,
+    reviewing: &mut Reviewing,
+) -> Result<(), String> {
     let mut requirements = std::collections::BTreeMap::new();
     for req_uid in feature.satisfies.as_slice() {
         let statement = ws
@@ -101,6 +121,45 @@ fn record(
     reviewing
         .reviewed
         .push(format!("reviewed {} ({})", feature.id, feature.uid));
+    Ok(())
+}
+
+/// Scenario の確認は、機能仕様との対応だけを記録する。所属 Feature の状態は問わない。
+fn record_scenario(
+    root: &Path,
+    ws: &Workspace,
+    path: &RelPath,
+    placed: &PlacedScenario,
+    reviewer: &str,
+    reviewing: &mut Reviewing,
+) -> Result<(), String> {
+    let scenario = &placed.scenario;
+    let (_, feature) = ws
+        .features
+        .iter()
+        .find(|(_, f)| f.id == placed.feature)
+        .ok_or_else(|| format!("cannot review {}: its feature does not exist", scenario.id))?;
+    let steps = expand::steps(scenario, &feature.procedures).ok_or_else(|| {
+        format!(
+            "cannot review {}: a `use:` does not match a procedure of feature {}",
+            scenario.id, feature.id
+        )
+    })?;
+    let mut reviewed = scenario.clone();
+    reviewed.reviewed = Some(ScenarioReviewed {
+        by: reviewer.to_string(),
+        case_revision: fingerprint::case_revision(&steps, &scenario.results),
+        feature_uid: feature.uid.clone(),
+        feature_description: fingerprint::of_text(&feature.description),
+        authored_by: scenario.authored_by,
+    });
+    reviewing.plan.ops.push(Op::WriteFile {
+        path: path.under(root),
+        content: serde_yaml_ng::to_string(&reviewed).expect("a scenario is always serializable"),
+    });
+    reviewing
+        .reviewed
+        .push(format!("reviewed {} ({})", scenario.id, scenario.uid));
     Ok(())
 }
 

@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::init::MANAGED_DIR;
-use crate::model::{Body, DisplayId, Feature, Requirement, Uid};
+use crate::model::{Body, DisplayId, Feature, PlacedScenario, Requirement, Scenario, Uid};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
@@ -22,6 +22,10 @@ impl RelPath {
 
     pub fn feature(id: &str) -> RelPath {
         RelPath(format!("{MANAGED_DIR}/features/{id}/feature.yml"))
+    }
+
+    pub fn scenario(feature_id: &str, id: &str) -> RelPath {
+        RelPath(format!("{MANAGED_DIR}/features/{feature_id}/{id}.yml"))
     }
 
     pub fn as_str(&self) -> &str {
@@ -55,6 +59,7 @@ impl fmt::Display for StructureError {
 pub struct Workspace {
     pub requirements: Vec<(RelPath, Requirement)>,
     pub features: Vec<(RelPath, Feature)>,
+    pub scenarios: Vec<(RelPath, PlacedScenario)>,
     pub errors: Vec<StructureError>,
     /// `source` を持つ要求の本文。`strictdoc::resolve` を実行したあとに入る。
     pub source_statements: BTreeMap<Uid, String>,
@@ -101,6 +106,21 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
         let rel = RelPath::feature(&dir);
         if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
             ws.features.push((rel, f));
+        }
+        // 予約語のディレクトリは、feature.yml の `id` が構造エラーになる。配下は読まない。
+        let Ok(feature_id) = DisplayId::try_from(dir.clone()) else {
+            continue;
+        };
+        let scenario_dir = base.join("features").join(&dir);
+        for (name, path) in list_scenario_files(&scenario_dir)? {
+            let rel = RelPath::scenario(&dir, name.strip_suffix(".yml").unwrap_or(&name));
+            if let Some(scenario) = read_entity::<Scenario>(&path, &rel, &mut ws.errors)? {
+                let placed = PlacedScenario {
+                    feature: feature_id.clone(),
+                    scenario,
+                };
+                ws.scenarios.push((rel, placed));
+            }
         }
     }
     Ok(ws)
@@ -160,6 +180,19 @@ fn list_feature_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, L
         let file = path.join("feature.yml");
         if file.is_file() {
             out.push((name, file));
+        }
+    }
+    Ok(out)
+}
+
+fn list_scenario_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, LoadError> {
+    let mut out = Vec::new();
+    for (name, path, is_file) in entries(dir)? {
+        let is_scenario_name = name
+            .strip_suffix(".yml")
+            .is_some_and(|stem| stem != "feature" && DisplayId::is_valid(stem));
+        if is_file && is_scenario_name {
+            out.push((name, path));
         }
     }
     Ok(out)

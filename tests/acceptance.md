@@ -8,7 +8,7 @@ MVP は、1人の開発者が、空のリポジトリから最初の PR まで�
 - 「段階」が「後」の AC は、MVP のあとに実装するふるまいを示す。MVP の判定には使わない。
 - MVP が終わったら、すべての AC を Scenario に移す(自動化できないものは `mode: manual`)。「後」の AC は、実装が無いので Binding を持たず、`unguaranteed` と表示される。そのうえで、本書を削除する。このとき、Developer Guide の「MVP のあいだ」の小節も削除する。
 
-AC-031 は欠番である(範囲外のケースのため削除した)。
+AC-031 は欠番である(範囲外のケースのため削除した)。AC-065 も欠番である(Scenario を `apply` で書けるようになり、`scenarios` を拒否する条件が成り立たなくなったため削除した)。
 
 | # | 条件 | 期待結果 | 観点 | 段階 |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,6 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-062 | 実行したディレクトリに `.markharness/` が無い(親ディレクトリにだけある場合を含む)、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
 | AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
 | AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |
-| AC-065 | `apply` の入力に `scenarios` を書く | 「この版では未対応」の構造エラーで拒否し、何も書き込まないこと。 | structure-error | MVP |
 | AC-066 | `status` を実行 | 要求を単位にし、判定状態が付く機能を、満たす要求の下に出すこと。`suspect` と `dangling` には理由を添えること。 | status | MVP |
 | AC-067 | サブディレクトリで `init` を実行 | 実行したディレクトリの直下に `.markharness/` を作り、そのディレクトリの外には書かないこと。 | init | MVP |
 | AC-068 | `init` を実行 | `config.yml` と4つのディレクトリを作り、各ディレクトリに空の `.keep` を置くこと。すでにあるディレクトリに `.keep` が無いときは、足すこと。 | init | MVP |
@@ -123,3 +122,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。
 | AC-110 | `binding_stale` の `target` が複数ある | `target` ごとの理由が、その Scenario と所属 Feature の下に出ること。 Scenario が `unreviewed` や `suspect` でも、 `binding_stale` の判定は変わらないこと。 | status, binding | 後 |
 | AC-111 | `review --all-unreviewed` と `review --all-suspect` | Scenario も確認すること。所属 Feature が `unreviewed`、`suspect`、`dangling` でも、Scenario を確認できること。 | review, scenario | 後 |
 | AC-112 | 検証先のパスが、あとから、ディレクトリになる、またはシンボリックリンクになる | `binding_stale` になること(「`path` が通常のファイルとして存在しない」)。 | binding | 後 |
+| AC-113 | `feature`、`con` などの予約語を、Requirement、Feature、Scenario の表示IDに使う(`apply` の入力、または保存済みのファイル) | `apply` が何も書かず構造エラーで拒否し、`status` が終了コード1を返すこと。`feature-a` のように、予約語を含むだけの表示IDは使えること。 | structure-error | 後 |
+| AC-114 | 判定状態が付く Feature と Scenario がある状態で `status` を実行 | 行に種類(`feature`、`scenario`)を添え、`unreviewed` または `suspect` の行に、`review` に指定できる UID を添えること。`dangling` だけの行には、UID を添えないこと。 | status, review | 後 |
+| AC-115 | Feature に判定状態が無く、配下の Scenario に判定状態が付く状態で `status` を実行 | その Feature を、満たす要求の下に出し、判定状態が付く Scenario だけを、その下に出すこと。判定状態が付かない Feature と Scenario は、出さないこと。 | status, scenario | 後 |
+| AC-116 | Scenario が `suspect` の状態で `status` を実行 | 所属 Feature の機能仕様が確認時と違う、という理由を添えること。 | status, scenario | 後 |

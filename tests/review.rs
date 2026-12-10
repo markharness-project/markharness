@@ -168,7 +168,10 @@ fn ac_076_a_uid_that_is_not_a_feature_is_rejected_without_writing() {
     let repo = workspace("human", "機能仕様");
     let missing = "01J8CCCCCCCCCCCCCCCCCCCCCC";
     assert_rejected_without_writing(&repo.run(&["review", missing]), missing);
-    assert_rejected_without_writing(&repo.run(&["review", U1]), "not the UID of a feature");
+    assert_rejected_without_writing(
+        &repo.run(&["review", U1]),
+        "not the UID of a feature or a scenario",
+    );
 }
 
 #[test]
@@ -611,4 +614,146 @@ fn a_bulk_review_with_nothing_to_review_still_needs_a_git_user_name() {
     assert_eq!(repo.run(&["init"]).code, 0);
     let run = repo.run_without_global_git_config(&["review", "--all-unreviewed"]);
     assert_rejected_without_writing(&run, "user.name");
+}
+
+// ---- Scenario の確認 ----
+
+const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
+const SCENARIO_FILE: &str = ".markharness/features/feat-a/sc-a.yml";
+// steps: ["操作"]、results: ["結果"]。Python で、L3 の JSON 形式から独立に求めた。
+const CASE: &str = "07d7c8e88a6cca7974102324e262926191548b501d06fa9e25bc74f0b0961f96";
+
+fn scenario(uid: &str, id: &str) -> String {
+    format!(
+        "uid: {uid}\nid: {id}\ntitle: 題\nauthored_by: human\nsteps:\n- 操作\nresults:\n- 結果\n"
+    )
+}
+
+fn scenario_reviewed_block(case_revision: &str, feature_description: &str) -> String {
+    format!(
+        "reviewed:\n  by: alice\n  case_revision: {case_revision}\n  feature_uid: {U2}\n  \
+         feature_description: {feature_description}\n  authored_by: human\n"
+    )
+}
+
+fn workspace_with_scenario() -> Repo {
+    let repo = workspace("human", "機能仕様");
+    write(&repo, SCENARIO_FILE, &scenario(U5, "sc-a"));
+    repo
+}
+
+fn scenario_line(repo: &Repo) -> Option<String> {
+    let run = repo.run(&["status"]);
+    run.stdout
+        .lines()
+        .find(|l| l.starts_with("    scenario sc-a"))
+        .map(str::to_string)
+}
+
+#[test]
+fn ac_085_review_by_the_uid_of_a_scenario_records_the_review() {
+    let repo = workspace_with_scenario();
+    assert_eq!(
+        scenario_line(&repo).as_deref(),
+        Some(format!("    scenario sc-a [{U5}]: unreviewed").as_str())
+    );
+    let run = repo.run(&["review", U5]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(&format!("reviewed sc-a ({U5})")),
+        "{}",
+        run.stdout
+    );
+    assert_eq!(
+        run.diff(),
+        Diff {
+            changed: vec![PathBuf::from(SCENARIO_FILE)],
+            ..Diff::default()
+        }
+    );
+    assert_eq!(
+        read(&repo, SCENARIO_FILE),
+        format!(
+            "{}{}",
+            scenario(U5, "sc-a"),
+            scenario_reviewed_block(CASE, DESCRIPTION)
+        )
+    );
+    assert_eq!(scenario_line(&repo), None);
+}
+
+#[test]
+fn ac_111_all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature() {
+    let repo = workspace_with_scenario();
+    let run = repo.run(&["review", "--all-unreviewed"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U2) && run.stdout.contains(U5),
+        "{}",
+        run.stdout
+    );
+    all_clear(&repo);
+}
+
+#[test]
+fn ac_111_all_suspect_also_reviews_scenarios_of_a_suspect_feature() {
+    let repo = workspace_with_scenario();
+    assert_eq!(repo.run(&["review", U2, U5]).code, 0);
+    // 要求の変更で Feature が suspect に、Feature の説明の変更で Scenario が suspect になる。
+    write(&repo, REQ_FILE, &requirement("新しい本文"));
+    let saved = read(&repo, FEATURE_FILE);
+    write(
+        &repo,
+        FEATURE_FILE,
+        &saved.replace("機能仕様", "直した仕様"),
+    );
+    let run = repo.run(&["review", "--all-suspect"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(run.stdout.contains(U5), "{}", run.stdout);
+    assert_eq!(scenario_line(&repo), None);
+    // Feature の説明が変わったので、Feature 自身は unreviewed のまま suspect が解消する。
+    assert_eq!(repo.run(&["status", "--fail-on", "suspect"]).code, 0);
+}
+
+#[test]
+fn ac_111_a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped() {
+    let repo = workspace_with_scenario();
+    fs::remove_file(repo.path().join(REQ_FILE)).unwrap();
+    let run = repo.run(&["review", "--all-unreviewed"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U5) && !run.stdout.contains(U2),
+        "{}",
+        run.stdout
+    );
+    assert!(run.stderr.contains(U2), "{}", run.stderr);
+    assert!(read(&repo, SCENARIO_FILE).contains(&scenario_reviewed_block(CASE, DESCRIPTION)));
+}
+
+#[test]
+fn a_scenario_given_twice_or_with_a_bulk_option_is_reviewed_once() {
+    let repo = workspace_with_scenario();
+    let run = repo.run(&["review", U5, U5, "--all-unreviewed"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(run.stdout.matches(U5).count(), 1, "{}", run.stdout);
+}
+
+#[test]
+fn a_scenario_review_is_recorded_for_the_current_expanded_steps() {
+    let repo = workspace("human", "機能仕様");
+    let saved = read(&repo, FEATURE_FILE);
+    write(
+        &repo,
+        FEATURE_FILE,
+        &format!("{saved}procedures:\n  prep:\n  - 準備\n"),
+    );
+    write(
+        &repo,
+        SCENARIO_FILE,
+        &scenario(U5, "sc-a").replace("- 操作", "- use: prep\n- 操作"),
+    );
+    assert_eq!(repo.run(&["review", U5]).code, 0);
+    // steps: ["準備", "操作"]、results: ["結果"]
+    let expected = "8e3356bb0eee56e27c037068d98c35f4f742ca31d0a419ddf9a7b93454df0ce0";
+    assert!(read(&repo, SCENARIO_FILE).contains(&format!("case_revision: {expected}")));
 }

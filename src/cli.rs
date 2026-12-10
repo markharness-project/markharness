@@ -23,22 +23,22 @@ enum Command {
         /// The input file (YAML)
         file: std::path::PathBuf,
     },
-    /// Record that the given features were reviewed
+    /// Record that the given features and scenarios were reviewed
     Review {
-        /// UIDs of the features to review
+        /// UIDs of the features and scenarios to review
         #[arg(required_unless_present_any = ["all_unreviewed", "all_suspect"], value_parser = parse_uid)]
         uids: Vec<Uid>,
-        /// Also review every unreviewed feature
+        /// Also review every unreviewed feature and scenario
         #[arg(long)]
         all_unreviewed: bool,
-        /// Also review every suspect feature
+        /// Also review every suspect feature and scenario
         #[arg(long)]
         all_suspect: bool,
         /// The reviewer's name to record (default: git `user.name`)
         #[arg(long)]
         by: Option<String>,
     },
-    /// List the judgment states of requirements and features
+    /// List the judgment states of requirements, features, and scenarios
     Status {
         /// Exit with 1 if any of these states exist (comma-separated)
         #[arg(long, value_delimiter = ',', value_parser = parse_state)]
@@ -301,10 +301,49 @@ fn print_features_under(report: &judge::Report, uid: &Uid, requirement: Requirem
                 format!("dangling (the requirement {uid} does not exist)")
             });
         }
-        if !marks.is_empty() && f.satisfies.contains(uid) {
-            println!("  {}: {}", f.id, marks.join(", "));
+        let scenarios: Vec<_> = report
+            .scenarios
+            .iter()
+            .filter(|s| s.feature == f.id)
+            .collect();
+        let has_scenario_state = scenarios.iter().any(|s| s.unreviewed || s.suspect);
+        if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
+            continue;
+        }
+        // `review` に渡せるのは、unreviewed または suspect の行だけ。dangling だけの行には UID を添えない。
+        let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
+        print_row("  feature", &f.id, &f.uid, reviewable, &marks);
+        for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
+            let mut marks = Vec::new();
+            if s.unreviewed {
+                marks.push("unreviewed".to_string());
+            }
+            if s.suspect {
+                marks.push(
+                    "suspect (the description of the feature differs from the reviewed one)"
+                        .to_string(),
+                );
+            }
+            print_row("    scenario", &s.id, &s.uid, true, &marks);
         }
     }
+}
+
+fn print_row(
+    prefix: &str,
+    id: &impl std::fmt::Display,
+    uid: &Uid,
+    with_uid: bool,
+    marks: &[String],
+) {
+    let mut line = format!("{prefix} {id}");
+    if with_uid {
+        line += &format!(" [{uid}]");
+    }
+    if !marks.is_empty() {
+        line += &format!(": {}", marks.join(", "));
+    }
+    println!("{line}");
 }
 
 fn fail(e: impl std::fmt::Display) -> Exit {

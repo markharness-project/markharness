@@ -1104,7 +1104,9 @@ STATUS: Draft
 TAGS: command, status
 TITLE: 一覧の構成
 STATEMENT: >>>
-``status`` の一覧は、要求を単位にし、要求は常に出すこと。判定状態が付く機能は、それが満たす要求の下に出すこと。参照先の要求が存在しない機能は、参照先のUIDの下に出すこと。 ``suspect`` 、 ``dangling`` 、 ``unguaranteed`` 、 ``binding_stale`` には、理由を添えること。
+``status`` の一覧は、要求を単位にし、要求は常に出すこと。判定状態が付く機能は、それが満たす要求の下に出すこと。判定状態が付くScenarioを持つ機能は、機能自身に判定状態が無くても、同じ位置に出すこと。Scenarioは、判定状態が付くものだけを、所属する機能の下に出すこと。判定状態が付かない機能とScenarioは、出さないこと。参照先の要求が存在しない機能は、参照先のUIDの下に出すこと。 ``suspect`` 、 ``dangling`` 、 ``unguaranteed`` 、 ``binding_stale`` には、理由を添えること。
+
+機能とScenarioの行には、種類( ``feature`` 、 ``scenario`` )を添えること。 ``unreviewed`` または ``suspect`` の機能とScenarioの行には、 ``review`` に指定できるUIDを添えること。Scenarioの行には、検証手段の種別( ``automated`` 、 ``manual`` 、未宣言)を添えること。
 <<<
 RELATIONS:
 - TYPE: Parent

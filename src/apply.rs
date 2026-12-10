@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 use serde_yaml_ng::Value;
 
 use crate::model::{
-    AuthoredBy, Body, DisplayId, Feature, Requirement, RequirementStatus, Satisfies, Source, Uid,
+    AuthoredBy, Body, DisplayId, Feature, PlacedScenario, Requirement, RequirementStatus,
+    Satisfies, Scenario, Source, Step, Uid,
 };
 use crate::plan::{Op, Plan};
 use crate::validate;
@@ -53,8 +54,20 @@ struct FeatureDecl {
     procedures: Option<BTreeMap<String, Vec<String>>>,
     #[serde(default, deserialize_with = "present")]
     reviewed: Option<Value>,
+    scenarios: Option<Vec<ScenarioDecl>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ScenarioDecl {
+    uid: Option<Uid>,
+    id: Option<DisplayId>,
+    title: Option<String>,
+    authored_by: Option<AuthoredBy>,
+    steps: Option<Vec<Step>>,
+    results: Option<Vec<String>>,
     #[serde(default, deserialize_with = "present")]
-    scenarios: Option<Value>,
+    reviewed: Option<Value>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -114,6 +127,24 @@ impl Element for Feature {
     }
 }
 
+impl Element for PlacedScenario {
+    const KIND: &'static str = "scenario";
+    const OWNS_DIR: bool = false;
+
+    fn uid(&self) -> &Uid {
+        &self.scenario.uid
+    }
+    fn id(&self) -> &DisplayId {
+        &self.scenario.id
+    }
+    fn path(&self) -> RelPath {
+        RelPath::scenario(self.feature.as_str(), self.scenario.id.as_str())
+    }
+    fn render(&self) -> String {
+        serde_yaml_ng::to_string(&self.scenario).expect("a scenario is always serializable")
+    }
+}
+
 trait Declaration {
     fn uid(&self) -> Option<&Uid>;
 }
@@ -125,6 +156,12 @@ impl Declaration for RequirementDecl {
 }
 
 impl Declaration for FeatureDecl {
+    fn uid(&self) -> Option<&Uid> {
+        self.uid.as_ref()
+    }
+}
+
+impl Declaration for ScenarioDecl {
     fn uid(&self) -> Option<&Uid> {
         self.uid.as_ref()
     }
@@ -157,6 +194,11 @@ pub fn apply(
 
     let mut requirements = ws.requirements.clone();
     let mut features = ws.features.clone();
+    let mut scenarios = ws.scenarios.clone();
+    let old_feature_ids: BTreeMap<Uid, DisplayId> = features
+        .iter()
+        .map(|(_, f)| (f.uid.clone(), f.id.clone()))
+        .collect();
     let mut changes = Changes::default();
 
     for (n, uid) in input.remove.iter().enumerate() {
@@ -166,6 +208,7 @@ pub fn apply(
             ));
         } else if !take(&mut requirements, uid, &mut changes)
             && !take(&mut features, uid, &mut changes)
+            && !take(&mut scenarios, uid, &mut changes)
         {
             changes
                 .errors
@@ -177,18 +220,45 @@ pub fn apply(
         input.requirements,
         &mut requirements,
         &mut changes,
-        |old, decl| match old {
+        |_, old, decl| match old {
             Some(old) => update_requirement(old, decl),
             None => create_requirement(decl, &mut *new_uid),
         },
     );
+    let mut declared_scenarios = Vec::new();
     declare(
         "features",
         input.features,
         &mut features,
         &mut changes,
-        |old, decl| build_feature(old, decl, &requirements, &mut *new_uid),
+        |n, old, mut decl| {
+            let nested = decl.scenarios.take();
+            let feature = build_feature(old, decl, &requirements, &mut *new_uid)?;
+            if let Some(nested) = nested {
+                declared_scenarios.push((n, feature.id.clone(), nested));
+            }
+            Ok(feature)
+        },
     );
+    relocate_scenarios(&old_feature_ids, &features, &mut scenarios, &mut changes);
+    for (n, feature_id, decls) in declared_scenarios {
+        declare(
+            &format!("features[{n}].scenarios"),
+            decls,
+            &mut scenarios,
+            &mut changes,
+            |_, old, decl| build_scenario(old, decl, &feature_id, &mut *new_uid),
+        );
+    }
+    for (_, placed) in &scenarios {
+        if !features.iter().any(|(_, f)| f.id == placed.feature) {
+            changes.errors.push(format!(
+                "scenario {} ({}) would be left without its feature {}; \
+                 remove the scenario too, or move it to another feature",
+                placed.scenario.id, placed.scenario.uid, placed.feature
+            ));
+        }
+    }
     if !changes.errors.is_empty() {
         return Err(ApplyError::Structure(changes.errors));
     }
@@ -196,6 +266,7 @@ pub fn apply(
     let after = Workspace {
         requirements,
         features,
+        scenarios,
         errors: Vec::new(),
         ..Default::default()
     };
@@ -214,6 +285,7 @@ fn into_applied(root: &Path, after: Workspace, changes: Changes) -> Applied {
         .iter()
         .map(|(p, _)| p.clone())
         .chain(after.features.iter().map(|(p, _)| p.clone()))
+        .chain(after.scenarios.iter().map(|(p, _)| p.clone()))
         .collect();
     let mut report = changes.report;
     let mut ops = Vec::new();
@@ -263,7 +335,7 @@ fn declare<E: Element, D: Declaration>(
     decls: Vec<D>,
     entries: &mut Vec<(RelPath, E)>,
     changes: &mut Changes,
-    mut build: impl FnMut(Option<&E>, D) -> Result<E, String>,
+    mut build: impl FnMut(usize, Option<&E>, D) -> Result<E, String>,
 ) {
     for (n, decl) in decls.into_iter().enumerate() {
         let label = format!("{section}[{n}]");
@@ -287,7 +359,7 @@ fn declare<E: Element, D: Declaration>(
             }
             None => None,
         };
-        let element = match build(existing.map(|i| &entries[i].1), decl) {
+        let element = match build(n, existing.map(|i| &entries[i].1), decl) {
             Ok(e) => e,
             Err(message) => {
                 changes.errors.push(format!("{label}: {message}"));
@@ -324,7 +396,6 @@ fn declare<E: Element, D: Declaration>(
 
 fn reject_forbidden(input: &Input) -> Result<(), ApplyError> {
     const REVIEWED: &str = "`reviewed` cannot be written; only `review` records it";
-    const SCENARIOS: &str = "`scenarios` is not supported in this version";
     let mut errors = Vec::new();
     for (n, d) in input.requirements.iter().enumerate() {
         if d.reviewed.is_some() {
@@ -335,8 +406,10 @@ fn reject_forbidden(input: &Input) -> Result<(), ApplyError> {
         if d.reviewed.is_some() {
             errors.push(format!("features[{n}]: {REVIEWED}"));
         }
-        if d.scenarios.is_some() {
-            errors.push(format!("features[{n}]: {SCENARIOS}"));
+        for (m, s) in d.scenarios.iter().flatten().enumerate() {
+            if s.reviewed.is_some() {
+                errors.push(format!("features[{n}].scenarios[{m}]: {REVIEWED}"));
+            }
         }
     }
     if errors.is_empty() {
@@ -434,6 +507,73 @@ fn build_feature(
             })
         }
     }
+}
+
+/// Feature の rename に合わせて、配下の Scenario を新しいディレクトリへ移す。
+fn relocate_scenarios(
+    old_ids: &BTreeMap<Uid, DisplayId>,
+    features: &[(RelPath, Feature)],
+    scenarios: &mut [(RelPath, PlacedScenario)],
+    changes: &mut Changes,
+) {
+    let renamed: BTreeMap<&DisplayId, &DisplayId> = features
+        .iter()
+        .filter_map(|(_, f)| {
+            let old = old_ids.get(&f.uid)?;
+            (old != &f.id).then_some((old, &f.id))
+        })
+        .collect();
+    for (path, placed) in scenarios.iter_mut() {
+        let Some(new_feature) = renamed.get(&placed.feature) else {
+            continue;
+        };
+        placed.feature = (*new_feature).clone();
+        let new_path = placed.path();
+        changes.writes.push((new_path.clone(), placed.render()));
+        let old_path = std::mem::replace(path, new_path);
+        changes.removed.push(Removed {
+            path: old_path,
+            owns_dir: false,
+        });
+    }
+}
+
+fn build_scenario(
+    old: Option<&PlacedScenario>,
+    decl: ScenarioDecl,
+    feature: &DisplayId,
+    new_uid: &mut dyn FnMut() -> Uid,
+) -> Result<PlacedScenario, String> {
+    let scenario = match old {
+        Some(old) => {
+            let old = &old.scenario;
+            Scenario {
+                uid: old.uid.clone(),
+                id: decl.id.unwrap_or_else(|| old.id.clone()),
+                title: decl.title.unwrap_or_else(|| old.title.clone()),
+                authored_by: decl.authored_by.unwrap_or(old.authored_by),
+                steps: decl.steps.unwrap_or_else(|| old.steps.clone()),
+                results: decl.results.unwrap_or_else(|| old.results.clone()),
+                reviewed: old.reviewed.clone(),
+            }
+        }
+        None => {
+            let missing = |name: &str| missing(name, "scenario");
+            Scenario {
+                uid: new_uid(),
+                id: decl.id.ok_or_else(|| missing("id"))?,
+                title: decl.title.ok_or_else(|| missing("title"))?,
+                authored_by: decl.authored_by.ok_or_else(|| missing("authored_by"))?,
+                steps: decl.steps.ok_or_else(|| missing("steps"))?,
+                results: decl.results.ok_or_else(|| missing("results"))?,
+                reviewed: None,
+            }
+        }
+    };
+    Ok(PlacedScenario {
+        feature: feature.clone(),
+        scenario,
+    })
 }
 
 fn resolve_satisfies(
