@@ -1172,3 +1172,108 @@ fn ac_055_rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
         run.stdout
     );
 }
+
+fn requirement_lines(run: &Run) -> Vec<&str> {
+    run.stdout
+        .lines()
+        .filter(|l| !l.starts_with(' ') && !l.starts_with("Listed ") && !l.starts_with('('))
+        .collect()
+}
+
+#[test]
+fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
+    let repo = scenario_workspace();
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement_with(U3, "req-b", "proposed", ""),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-c.yml",
+        requirement(U5, "req-c"),
+    );
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+    assert_eq!(
+        requirement_lines(&run),
+        vec!["req-c [unsatisfied]"],
+        "{}",
+        run.stdout
+    );
+    assert_eq!(
+        run.stdout.lines().last(),
+        Some("Listed 1 of 3 requirements."),
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_117_the_footer_is_printed_when_nothing_is_listed() {
+    let repo = scenario_workspace();
+    let run = status(&repo);
+    assert_eq!(run.code, 0, "{}", run.stderr);
+    assert_eq!(
+        run.stdout.trim_end(),
+        "Listed 0 of 1 requirements.",
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_117_accepted_with_unknowns_is_listed() {
+    let repo = scenario_workspace();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement_with(U1, "req-a", "accepted", "unknowns:\n  - 未決の点\n"),
+    );
+    let run = status(&repo);
+    assert_eq!(
+        requirement_lines(&run),
+        vec!["req-a [accepted_with_unknowns]"],
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn ac_117_a_requirement_with_a_feature_to_list_is_listed_without_a_state() {
+    let repo = valid_workspace();
+    let run = status(&repo);
+    assert_eq!(requirement_lines(&run), vec!["req-a"], "{}", run.stdout);
+    assert!(
+        has_line(&run, &format!("  feature feat-a [{U2}]: unreviewed")),
+        "{}",
+        run.stdout
+    );
+    assert_eq!(
+        run.stdout.lines().last(),
+        Some("Listed 1 of 1 requirements.")
+    );
+}
+
+#[test]
+fn ac_117_a_missing_requirement_is_in_neither_count() {
+    let repo = valid_workspace();
+    write(
+        &repo,
+        ".markharness/features/feat-b/feature.yml",
+        feature(U3, "feat-b", "[01J8DDDDDDDDDDDDDDDDDDDDDD]"),
+    );
+    let run = status(&repo);
+    assert!(
+        run.stdout
+            .contains("(missing requirement 01J8DDDDDDDDDDDDDDDDDDDDDD)"),
+        "{}",
+        run.stdout
+    );
+    assert_eq!(
+        run.stdout.lines().last(),
+        Some("Listed 1 of 1 requirements."),
+        "{}",
+        run.stdout
+    );
+}
