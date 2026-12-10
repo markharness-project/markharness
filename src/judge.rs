@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 
-use crate::model::{DisplayId, Feature, PlacedScenario, RequirementStatus, Uid};
-use crate::workspace::Workspace;
-use crate::{expand, fingerprint};
+use crate::check::{Checked, CheckedFeature, CheckedScenario};
+use crate::fingerprint;
+use crate::model::{DisplayId, RequirementStatus, Uid};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
@@ -84,16 +84,17 @@ impl Report {
     }
 }
 
-pub fn judge(ws: &Workspace) -> Report {
-    let satisfied: BTreeSet<&Uid> = ws
+pub fn judge(ck: &Checked) -> Report {
+    let satisfied: BTreeSet<&Uid> = ck
         .features
         .iter()
-        .flat_map(|(_, f)| f.satisfies.as_slice())
+        .flat_map(|f| f.feature.satisfies.as_slice())
         .collect();
-    let requirements = ws
+    let requirements = ck
         .requirements
         .iter()
-        .map(|(_, r)| RequirementEntry {
+        .map(|r| &r.requirement)
+        .map(|r| RequirementEntry {
             uid: r.uid.clone(),
             id: r.id.clone(),
             unsatisfied: r.status == RequirementStatus::Accepted && !satisfied.contains(&r.uid),
@@ -101,19 +102,11 @@ pub fn judge(ws: &Workspace) -> Report {
                 && !r.unknowns.is_empty(),
         })
         .collect();
-    let features = ws
+    let features = ck.features.iter().map(|f| judge_feature(ck, f)).collect();
+    let scenarios = ck
         .features
         .iter()
-        .map(|(_, f)| judge_feature(ws, f))
-        .collect();
-    let scenarios = ws
-        .scenarios
-        .iter()
-        .filter_map(|(_, placed)| {
-            // 所属 Feature が無いのは構造エラーで、status はその前に止まる。
-            let (_, feature) = ws.features.iter().find(|(_, f)| f.id == placed.feature)?;
-            Some(judge_scenario(placed, feature))
-        })
+        .flat_map(|f| f.scenarios.iter().map(move |s| judge_scenario(f, s)))
         .collect();
     Report {
         requirements,
@@ -122,15 +115,12 @@ pub fn judge(ws: &Workspace) -> Report {
     }
 }
 
-fn judge_scenario(placed: &PlacedScenario, feature: &Feature) -> ScenarioJudgment {
-    let scenario = &placed.scenario;
+fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment {
+    let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
         None => true,
         Some(r) => {
-            // 展開できない `use:` は構造エラーで、通常はここへ来ない。来たら確認済みとはみなさない。
-            let current = expand::steps(scenario, &feature.procedures)
-                .map(|steps| fingerprint::case_revision(&steps, &scenario.results));
-            current.as_deref() != Some(r.case_revision.as_str())
+            fingerprint::case_revision(&cs.steps, &scenario.results) != r.case_revision
                 || r.feature_uid != feature.uid
                 || r.authored_by != scenario.authored_by
         }
@@ -142,13 +132,14 @@ fn judge_scenario(placed: &PlacedScenario, feature: &Feature) -> ScenarioJudgmen
     ScenarioJudgment {
         uid: scenario.uid.clone(),
         id: scenario.id.clone(),
-        feature: placed.feature.clone(),
+        feature: feature.id.clone(),
         unreviewed,
         suspect,
     }
 }
 
-fn judge_feature(ws: &Workspace, f: &Feature) -> FeatureJudgment {
+fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
+    let f = &cf.feature;
     let reviewed = f.reviewed.as_ref();
     let satisfies = f.satisfies.as_slice();
     let unreviewed = match reviewed {
@@ -163,22 +154,15 @@ fn judge_feature(ws: &Workspace, f: &Feature) -> FeatureJudgment {
     let mut suspect = Vec::new();
     let mut dangling = Vec::new();
     for uid in satisfies {
-        let requirement = ws
-            .requirements
-            .iter()
-            .map(|(_, r)| r)
-            .find(|r| r.uid == *uid);
-        let Some(requirement) = requirement else {
+        let Some(requirement) = ck.requirement(uid) else {
             dangling.push(uid.clone());
             continue;
         };
-        if requirement.status == RequirementStatus::Rejected {
+        if requirement.requirement.status == RequirementStatus::Rejected {
             dangling.push(uid.clone());
         }
-        let now = ws.statement_of(requirement).map(fingerprint::of_text);
-        let then = reviewed.and_then(|r| r.requirements.get(uid));
-        if let (Some(now), Some(then)) = (now, then)
-            && now != *then
+        if let Some(then) = reviewed.and_then(|r| r.requirements.get(uid))
+            && fingerprint::of_text(&requirement.statement) != *then
         {
             suspect.push(uid.clone());
         }
@@ -196,8 +180,10 @@ fn judge_feature(ws: &Workspace, f: &Feature) -> FeatureJudgment {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{Requirement, Scenario};
-    use crate::workspace::RelPath;
+    use crate::check::check;
+    use crate::expand::ExpandedSteps;
+    use crate::model::{Feature, PlacedScenario, Requirement, Scenario};
+    use crate::workspace::{RelPath, Workspace};
 
     const U1: &str = "01J8AAAAAAAAAAAAAAAAAAAAAA";
     const U2: &str = "01J8BBBBBBBBBBBBBBBBBBBBBB";
@@ -252,18 +238,22 @@ mod tests {
                 .into_iter()
                 .map(|f| (RelPath::feature(f.id.as_str()), f))
                 .collect(),
-            errors: Vec::new(),
             ..Default::default()
         }
     }
 
+    fn judged(ws: Workspace) -> Report {
+        let checked = check(std::path::Path::new("."), ws).expect("the workspace is valid");
+        judge(&checked)
+    }
+
     fn states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
-        judge(&ws(requirements, vec![feature])).present()
+        judged(ws(requirements, vec![feature])).present()
     }
 
     #[test]
     fn rejected_requirement_makes_the_pair_dangling_and_not_unsatisfied() {
-        let r = judge(&ws(vec![req("rejected", "")], vec![feat(U1)]));
+        let r = judged(ws(vec![req("rejected", "")], vec![feat(U1)]));
         assert!(r.present().contains(&State::Dangling));
         assert!(!r.present().contains(&State::Unsatisfied));
         assert_eq!(
@@ -274,7 +264,7 @@ mod tests {
 
     #[test]
     fn missing_requirement_makes_the_pair_dangling() {
-        let r = judge(&ws(vec![], vec![feat(U1)]));
+        let r = judged(ws(vec![], vec![feat(U1)]));
         assert!(r.present().contains(&State::Dangling));
     }
 
@@ -282,9 +272,9 @@ mod tests {
     fn only_accepted_requirements_can_be_unsatisfied_or_have_unknowns() {
         let unknowns = "unknowns: [u]
 ";
-        let r = judge(&ws(vec![req("accepted", unknowns)], vec![]));
+        let r = judged(ws(vec![req("accepted", unknowns)], vec![]));
         assert!(r.requirements[0].unsatisfied && r.requirements[0].accepted_with_unknowns);
-        let r = judge(&ws(vec![req("proposed", unknowns)], vec![]));
+        let r = judged(ws(vec![req("proposed", unknowns)], vec![]));
         assert!(r.present().is_empty() && !r.requirements[0].accepted_with_unknowns);
     }
 
@@ -361,7 +351,6 @@ mod tests {
     const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
     const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
 
-    /// 説明が `d`、共通手順 `p`(`prep`)を持つ Feature。
     fn feat_with_procedure(uid: &str, description: &str, prep: &str) -> Feature {
         serde_yaml_ng::from_str(&format!(
             "uid: {uid}\nid: feat-a\ntitle: t\nauthored_by: human\n\
@@ -372,10 +361,8 @@ mod tests {
 
     fn scenario(steps: &str, authored_by: &str, reviewed: Option<ScenarioReview>) -> Scenario {
         let reviewed = reviewed.map_or(String::new(), |r| {
-            let revision = fingerprint::case_revision(
-                &r.steps.iter().map(|s| s.to_string()).collect::<Vec<_>>(),
-                &["r".to_string()],
-            );
+            let revision =
+                fingerprint::case_revision(&ExpandedSteps::from_texts(r.steps), &["r".to_string()]);
             format!(
                 "reviewed:\n  by: a\n  case_revision: {revision}\n  feature_uid: {}\n  \
                  feature_description: {}\n  authored_by: {}\n",
@@ -398,7 +385,6 @@ mod tests {
         authored_by: &'a str,
     }
 
-    /// `[prep, 操作]` を確認し、Feature(U2、説明 `d`)に置かれた Scenario。
     fn review_of_scenario() -> ScenarioReview<'static> {
         ScenarioReview {
             steps: &["p1", "do"],
@@ -408,7 +394,6 @@ mod tests {
         }
     }
 
-    /// Scenario に出た状態だけ。Feature 自身の状態は含めない。
     fn scenario_states(feature: Feature, scenarios: Vec<Scenario>) -> BTreeSet<State> {
         let report = scenario_report(feature, scenarios);
         [State::Unreviewed, State::Suspect]
@@ -433,7 +418,7 @@ mod tests {
                 )
             })
             .collect();
-        judge(&w)
+        judged(w)
     }
 
     fn reviewed_scenario() -> Scenario {

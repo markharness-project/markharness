@@ -89,11 +89,6 @@ fn scenario_shapes(ws: &Workspace) -> Vec<StructureError> {
     let mut errors = Vec::new();
     for (path, placed) in &ws.scenarios {
         let scenario = &placed.scenario;
-        let procedures = ws
-            .features
-            .iter()
-            .find(|(_, f)| f.id == placed.feature)
-            .map(|(_, f)| &f.procedures);
         let mut problems = Vec::new();
         if scenario.steps.is_empty() {
             problems.push("`steps` must contain at least one item".to_string());
@@ -102,24 +97,10 @@ fn scenario_shapes(ws: &Workspace) -> Vec<StructureError> {
             problems.push("`results` must contain at least one item".to_string());
         }
         for step in &scenario.steps {
-            match step {
-                Step::Text(text) if text.trim().is_empty() => {
-                    problems.push("`steps` contains an empty item".to_string());
-                }
-                Step::Text(_) => {}
-                Step::Use(u) => match u.procedure.as_deref().map(str::trim) {
-                    None | Some("") => {
-                        problems.push("a `use:` in `steps` has an empty name".to_string());
-                    }
-                    Some(name) => {
-                        if !procedures.is_some_and(|p| p.contains_key(name)) {
-                            problems.push(format!(
-                                "`use: {name}` does not match a procedure of feature {}",
-                                placed.feature
-                            ));
-                        }
-                    }
-                },
+            if let Step::Text(text) = step
+                && text.trim().is_empty()
+            {
+                problems.push("`steps` contains an empty item".to_string());
             }
         }
         if scenario.results.iter().any(|r| r.trim().is_empty()) {
@@ -164,7 +145,6 @@ statement: s
                 ),
             ],
             features: Vec::new(),
-            errors: Vec::new(),
             ..Default::default()
         };
         let errors = validate(&ws);
