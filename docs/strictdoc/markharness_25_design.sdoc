@@ -275,7 +275,9 @@ STATEMENT: >>>
 - **model:** 永続エンティティの型。空であってはならない集合(``satisfies``、``mode: automated`` の ``targets``)は、空の値を作れない型にする。読み込みで型に合わなければ、構造エラーになる。
 - **fingerprint:** fingerprint と ``case_revision`` を算出する唯一の場所。算出方法は L3([LINK: TKT-L3-003]、[LINK: TKT-L3-004]、[LINK: TKT-L3-005])に従う。
 - **workspace:** ``.markharness/`` を読み、``Workspace`` にする。外部との境界は、ファイルシステム、Git、StrictDoc の実行の3つに閉じ込める。
-- **validate、expand、judge:** ``Workspace`` を受け取る純粋関数。構造エラーの検査、共通手順の展開(TestCase の生成)、判定状態の計算を行う。
+- **validate、expand:** ``Workspace`` の要素を受け取る純粋関数。構造エラーの検査と、共通手順の展開(TestCase の生成)を行う。
+- **check:** ``Workspace`` を、検査済みの ``Checked`` にする。validate と expand を通し、StrictDoc から要求の本文を解決する。構造エラーが1つでもあれば、``Checked`` を作らない。``Checked`` では、Scenario は Feature の下にあり、要求は本文を持ち、Scenario の手順は展開済みである。
+- **judge:** ``Checked`` を受け取る純粋関数。判定状態を計算する。
 - **plan:** ``apply``、``review``、``bind``、``build`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``validate`` し、構造エラーがなければ ``Plan`` を返す。``--check`` は ``Plan`` を書かないだけで、検証は同じである。
 - **exec:** ``Plan`` を書く唯一の場所。一時ファイルに書いてから置き換える。
 - **cli:** 引数の解釈と終了コードへの変換。構造エラーは終了コード1、入力不正は2にする。
