@@ -98,9 +98,10 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
                 continue;
             }
         };
-        if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
-            ws.features.push((rel, f));
-        }
+        let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? else {
+            continue;
+        };
+        ws.features.push((rel, f));
         let scenario_dir = base.join("features").join(&dir);
         for (name, path) in list_scenario_files(&scenario_dir)? {
             let rel = RelPath::scenario(&dir, name.strip_suffix(".yml").unwrap_or(&name));

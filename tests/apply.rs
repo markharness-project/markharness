@@ -1085,3 +1085,20 @@ fn ac_113_a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_n
         "structure error: .markharness/features/con/feature.yml: display ID \"con\" is reserved",
     );
 }
+
+#[test]
+fn an_unreadable_feature_is_one_structure_error_without_errors_for_its_scenarios() {
+    let (repo, _, _) = with_scenario();
+    fs::write(
+        repo.path().join(".markharness/features/feat-a/feature.yml"),
+        "uid: x\n",
+    )
+    .unwrap();
+    let run = repo.run(&["status"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert_eq!(
+        run.stderr.trim_end(),
+        "structure error: .markharness/features/feat-a/feature.yml: \
+         invalid UID \"x\": expected a 26-character uppercase ULID",
+    );
+}
