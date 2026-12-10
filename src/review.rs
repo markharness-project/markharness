@@ -36,8 +36,6 @@ pub fn selected(report: &Report, all_unreviewed: bool, all_suspect: bool) -> Vec
     .collect()
 }
 
-/// `given` は利用者が指定した UID で、確認できないものが1件でもあればエラーにする。
-/// `selected` は `--all-*` が選んだ UID で、確認できないものは飛ばす。
 pub fn plan(
     root: &Path,
     ws: &Workspace,
@@ -124,7 +122,6 @@ fn record_feature(
     Ok(())
 }
 
-/// Scenario の確認は、機能仕様との対応だけを記録する。所属 Feature の状態は問わない。
 fn record_scenario(
     root: &Path,
     ws: &Workspace,

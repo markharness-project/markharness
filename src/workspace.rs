@@ -61,12 +61,10 @@ pub struct Workspace {
     pub features: Vec<(RelPath, Feature)>,
     pub scenarios: Vec<(RelPath, PlacedScenario)>,
     pub errors: Vec<StructureError>,
-    /// `source` を持つ要求の本文。`strictdoc::resolve` を実行したあとに入る。
     pub source_statements: BTreeMap<Uid, String>,
 }
 
 impl Workspace {
-    /// 照合に使う要求の本文。`source` の本文は `resolve` の前は空なので、`None` になる。
     pub fn statement_of<'a>(&'a self, r: &'a Requirement) -> Option<&'a str> {
         match &r.body {
             Body::Statement(s) => Some(s),
@@ -107,7 +105,6 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
         if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
             ws.features.push((rel, f));
         }
-        // 予約語のディレクトリは、feature.yml の `id` が構造エラーになる。配下は読まない。
         let Ok(feature_id) = DisplayId::try_from(dir.clone()) else {
             continue;
         };

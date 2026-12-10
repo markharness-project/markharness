@@ -329,7 +329,6 @@ fn feature_rows_under(
         if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
             continue;
         }
-        // `review` に渡せるのは、unreviewed または suspect の行だけ。dangling だけの行には UID を添えない。
         let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
         rows.push(format_row("  feature", &f.id, &f.uid, reviewable, &marks));
         for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
