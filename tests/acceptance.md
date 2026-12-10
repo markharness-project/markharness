@@ -122,3 +122,4 @@ AC-031 は欠番である(範囲外のケースのため削除した)。AC-065 �
 | AC-110 | `binding_stale` の `target` が複数ある | `target` ごとの理由が、その Scenario と所属 Feature の下に出ること。 Scenario が `unreviewed` や `suspect` でも、 `binding_stale` の判定は変わらないこと。 | status, binding | 後 |
 | AC-111 | `review --all-unreviewed` と `review --all-suspect` | Scenario も確認すること。所属 Feature が `unreviewed`、`suspect`、`dangling` でも、Scenario を確認できること。 | review, scenario | 後 |
 | AC-112 | 検証先のパスが、あとから、ディレクトリになる、またはシンボリックリンクになる | `binding_stale` になること(「`path` が通常のファイルとして存在しない」)。 | binding | 後 |
+| AC-113 | `feature`、`con` などの予約語を、Requirement、Feature、Scenario の表示IDに使う(`apply` の入力、または保存済みのファイル) | `apply` が何も書かず構造エラーで拒否し、`status` が終了コード1を返すこと。`feature-a` のように、予約語を含むだけの表示IDは使えること。 | structure-error | 後 |
