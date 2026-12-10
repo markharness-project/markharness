@@ -1063,6 +1063,8 @@ TAGS: command, status
 TITLE: 一覧の出力
 STATEMENT: >>>
 ``status`` は、要求ごとにそれを満たす機能を、機能ごとにその保証(Scenario、検証手段とその種別、確認状態)を一覧し、判定状態6種と参考情報1種を出力すること。 ``mode: manual`` のBindingの件数も表示すること。
+
+Scenarioは、所属する機能の下に、判定状態( ``unreviewed`` 、 ``suspect`` )を添えて並べること。判定状態が付くScenarioを持つ機能は、機能自身に判定状態が無くても、満たす要求の下に並べること。
 <<<
 RELATIONS:
 - TYPE: Parent
