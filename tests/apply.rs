@@ -1080,6 +1080,8 @@ fn ac_113_a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_n
     fs::rename(&from, repo.path().join(".markharness/features/con")).unwrap();
     let run = repo.run(&["status"]);
     assert_eq!(run.code, 1, "stderr: {}", run.stderr);
-    assert!(run.stderr.contains("structure error"), "{}", run.stderr);
-    assert!(!run.stderr.contains("panicked"), "{}", run.stderr);
+    assert_eq!(
+        run.stderr.trim_end(),
+        "structure error: .markharness/features/con/feature.yml: display ID \"con\" is reserved",
+    );
 }

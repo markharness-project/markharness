@@ -1,4 +1,5 @@
 mod apply;
+mod check;
 mod cli;
 mod exec;
 mod expand;

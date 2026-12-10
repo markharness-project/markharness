@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
 use std::io;
@@ -8,7 +7,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::init::MANAGED_DIR;
-use crate::model::{Body, DisplayId, Feature, PlacedScenario, Requirement, Scenario, Uid};
+use crate::model::{DisplayId, Feature, PlacedScenario, Requirement, Scenario};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
@@ -61,16 +60,6 @@ pub struct Workspace {
     pub features: Vec<(RelPath, Feature)>,
     pub scenarios: Vec<(RelPath, PlacedScenario)>,
     pub errors: Vec<StructureError>,
-    pub source_statements: BTreeMap<Uid, String>,
-}
-
-impl Workspace {
-    pub fn statement_of<'a>(&'a self, r: &'a Requirement) -> Option<&'a str> {
-        match &r.body {
-            Body::Statement(s) => Some(s),
-            Body::Source(_) => self.source_statements.get(&r.uid).map(String::as_str),
-        }
-    }
 }
 
 #[derive(Debug)]
@@ -102,12 +91,16 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
     }
     for (dir, entry_path) in list_feature_files(&base.join("features"))? {
         let rel = RelPath::feature(&dir);
+        let feature_id = match DisplayId::try_from(dir.clone()) {
+            Ok(id) => id,
+            Err(message) => {
+                ws.errors.push(StructureError { path: rel, message });
+                continue;
+            }
+        };
         if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
             ws.features.push((rel, f));
         }
-        let Ok(feature_id) = DisplayId::try_from(dir.clone()) else {
-            continue;
-        };
         let scenario_dir = base.join("features").join(&dir);
         for (name, path) in list_scenario_files(&scenario_dir)? {
             let rel = RelPath::scenario(&dir, name.strip_suffix(".yml").unwrap_or(&name));

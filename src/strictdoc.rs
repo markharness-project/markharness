@@ -5,9 +5,6 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use crate::model::{Body, Requirement};
-use crate::workspace::{RelPath, StructureError, Workspace};
-
 #[derive(Debug)]
 pub struct StrictdocError(String);
 
@@ -17,33 +14,8 @@ impl fmt::Display for StrictdocError {
     }
 }
 
-pub fn resolve(root: &Path, ws: &mut Workspace) -> Result<(), StrictdocError> {
-    let sources: Vec<(&RelPath, &Requirement, &str)> = ws
-        .requirements
-        .iter()
-        .filter_map(|(path, r)| match &r.body {
-            Body::Source(s) => Some((path, r, s.mid.as_str())),
-            Body::Statement(_) => None,
-        })
-        .collect();
-    if sources.is_empty() {
-        return Ok(());
-    }
-    let statements = requirement_statements(&export(root)?)?;
-    let mut errors = Vec::new();
-    let mut resolved = Vec::new();
-    for (path, r, mid) in sources {
-        match statements.get(mid) {
-            Some(statement) => resolved.push((r.uid.clone(), statement.clone())),
-            None => errors.push(StructureError {
-                path: path.clone(),
-                message: format!("MID {mid:?} is not found in the StrictDoc requirements"),
-            }),
-        }
-    }
-    ws.errors.extend(errors);
-    ws.source_statements.extend(resolved);
-    Ok(())
+pub fn statements_by_mid(root: &Path) -> Result<BTreeMap<String, String>, StrictdocError> {
+    requirement_statements(&export(root)?)
 }
 
 fn export(root: &Path) -> Result<String, StrictdocError> {

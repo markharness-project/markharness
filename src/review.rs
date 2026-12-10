@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::process::Command;
 
+use crate::check::{Checked, CheckedFeature, CheckedScenario};
+use crate::fingerprint;
 use crate::judge::{Report, State};
-use crate::model::{Feature, PlacedScenario, Reviewed, ScenarioReviewed, Uid};
+use crate::model::{Reviewed, ScenarioReviewed, Uid};
 use crate::plan::{Op, Plan};
-use crate::workspace::{RelPath, Workspace};
-use crate::{expand, fingerprint};
 
 pub struct Reviewing {
     pub plan: Plan,
@@ -36,11 +36,15 @@ pub fn selected(report: &Report, all_unreviewed: bool, all_suspect: bool) -> Vec
     .collect()
 }
 
+pub enum Request {
+    Named(Uid),
+    Swept(Uid),
+}
+
 pub fn plan(
     root: &Path,
-    ws: &Workspace,
-    given: &[Uid],
-    selected: &[Uid],
+    ck: &Checked,
+    requests: &[Request],
     reviewer: &str,
 ) -> Result<Reviewing, String> {
     let mut reviewing = Reviewing {
@@ -49,16 +53,19 @@ pub fn plan(
         skipped: Vec::new(),
     };
     let mut seen: Vec<&Uid> = Vec::new();
-    for uid in given {
-        if !seen.contains(&uid) {
-            seen.push(uid);
-            record(root, ws, uid, reviewer, &mut reviewing)?;
+    for request in requests {
+        let uid = match request {
+            Request::Named(uid) | Request::Swept(uid) => uid,
+        };
+        if seen.contains(&uid) {
+            continue;
         }
-    }
-    for uid in selected {
-        if !seen.contains(&uid) {
-            seen.push(uid);
-            if let Err(reason) = record(root, ws, uid, reviewer, &mut reviewing) {
+        seen.push(uid);
+        let recorded = record(root, ck, uid, reviewer, &mut reviewing);
+        match (request, recorded) {
+            (_, Ok(())) => {}
+            (Request::Named(_), Err(reason)) => return Err(reason),
+            (Request::Swept(_), Err(reason)) => {
                 reviewing.skipped.push(format!("skipped {uid}: {reason}"));
             }
         }
@@ -68,42 +75,41 @@ pub fn plan(
 
 fn record(
     root: &Path,
-    ws: &Workspace,
+    ck: &Checked,
     uid: &Uid,
     reviewer: &str,
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
-    if let Some((path, feature)) = ws.features.iter().find(|(_, f)| f.uid == *uid) {
-        return record_feature(root, ws, path, feature, reviewer, reviewing);
+    if let Some(cf) = ck.feature(uid) {
+        return record_feature(root, ck, cf, reviewer, reviewing);
     }
-    if let Some((path, placed)) = ws.scenarios.iter().find(|(_, s)| s.scenario.uid == *uid) {
-        return record_scenario(root, ws, path, placed, reviewer, reviewing);
+    if let Some((cf, cs)) = ck.scenario(uid) {
+        record_scenario(root, cf, cs, reviewer, reviewing);
+        return Ok(());
     }
     Err(format!("{uid} is not the UID of a feature or a scenario"))
 }
 
 fn record_feature(
     root: &Path,
-    ws: &Workspace,
-    path: &RelPath,
-    feature: &Feature,
+    ck: &Checked,
+    cf: &CheckedFeature,
     reviewer: &str,
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
+    let feature = &cf.feature;
     let mut requirements = std::collections::BTreeMap::new();
     for req_uid in feature.satisfies.as_slice() {
-        let statement = ws
-            .requirements
-            .iter()
-            .find(|(_, r)| r.uid == *req_uid)
-            .and_then(|(_, r)| ws.statement_of(r))
-            .ok_or_else(|| {
-                format!(
-                    "cannot review {}: the requirement {req_uid} it satisfies does not exist",
-                    feature.id
-                )
-            })?;
-        requirements.insert(req_uid.clone(), fingerprint::of_text(statement));
+        let requirement = ck.requirement(req_uid).ok_or_else(|| {
+            format!(
+                "cannot review {}: the requirement {req_uid} it satisfies does not exist",
+                feature.id
+            )
+        })?;
+        requirements.insert(
+            req_uid.clone(),
+            fingerprint::of_text(&requirement.statement),
+        );
     }
     let mut reviewed = feature.clone();
     reviewed.reviewed = Some(Reviewed {
@@ -113,7 +119,7 @@ fn record_feature(
         authored_by: feature.authored_by,
     });
     reviewing.plan.ops.push(Op::WriteFile {
-        path: path.under(root),
+        path: cf.path.under(root),
         content: serde_yaml_ng::to_string(&reviewed).expect("a feature is always serializable"),
     });
     reviewing
@@ -124,40 +130,27 @@ fn record_feature(
 
 fn record_scenario(
     root: &Path,
-    ws: &Workspace,
-    path: &RelPath,
-    placed: &PlacedScenario,
+    cf: &CheckedFeature,
+    cs: &CheckedScenario,
     reviewer: &str,
     reviewing: &mut Reviewing,
-) -> Result<(), String> {
-    let scenario = &placed.scenario;
-    let (_, feature) = ws
-        .features
-        .iter()
-        .find(|(_, f)| f.id == placed.feature)
-        .ok_or_else(|| format!("cannot review {}: its feature does not exist", scenario.id))?;
-    let steps = expand::steps(scenario, &feature.procedures).ok_or_else(|| {
-        format!(
-            "cannot review {}: a `use:` does not match a procedure of feature {}",
-            scenario.id, feature.id
-        )
-    })?;
+) {
+    let (feature, scenario) = (&cf.feature, &cs.scenario);
     let mut reviewed = scenario.clone();
     reviewed.reviewed = Some(ScenarioReviewed {
         by: reviewer.to_string(),
-        case_revision: fingerprint::case_revision(&steps, &scenario.results),
+        case_revision: fingerprint::case_revision(&cs.steps, &scenario.results),
         feature_uid: feature.uid.clone(),
         feature_description: fingerprint::of_text(&feature.description),
         authored_by: scenario.authored_by,
     });
     reviewing.plan.ops.push(Op::WriteFile {
-        path: path.under(root),
+        path: cs.path.under(root),
         content: serde_yaml_ng::to_string(&reviewed).expect("a scenario is always serializable"),
     });
     reviewing
         .reviewed
         .push(format!("reviewed {} ({})", scenario.id, scenario.uid));
-    Ok(())
 }
 
 pub fn reviewer_name(root: &Path, by: Option<&str>) -> Result<String, String> {

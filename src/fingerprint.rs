@@ -1,5 +1,7 @@
 use sha2::{Digest, Sha256};
 
+use crate::expand::ExpandedSteps;
+
 pub fn of_text(text: &str) -> String {
     let normalized = text.replace("\r\n", "\n");
     sha256_hex(normalized.as_bytes())
@@ -12,8 +14,8 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-pub fn case_revision(steps: &[String], results: &[String]) -> String {
-    sha256_hex(case_json(steps, results).as_bytes())
+pub fn case_revision(steps: &ExpandedSteps, results: &[String]) -> String {
+    sha256_hex(case_json(steps.as_slice(), results).as_bytes())
 }
 
 fn case_json(steps: &[String], results: &[String]) -> String {
@@ -62,11 +64,15 @@ mod tests {
         items.iter().map(|s| s.to_string()).collect()
     }
 
+    fn expanded(items: &[&str]) -> ExpandedSteps {
+        ExpandedSteps::from_texts(items)
+    }
+
     #[test]
     fn case_revision_hashes_the_fixed_json_form() {
-        let (steps, results) = (strings(&["a"]), strings(&["b"]));
+        let (steps, results) = (expanded(&["a"]), strings(&["b"]));
         assert_eq!(
-            case_json(&steps, &results),
+            case_json(steps.as_slice(), &results),
             r#"{"steps":["a"],"results":["b"]}"#
         );
         assert_eq!(
@@ -77,10 +83,10 @@ mod tests {
 
     #[test]
     fn case_revision_escapes_only_quotes_backslashes_and_control_characters() {
-        let steps = strings(&["a\"\\\n\r\t\u{8}\u{c}\u{1}\u{1f} é 日本"]);
+        let steps = expanded(&["a\"\\\n\r\t\u{8}\u{c}\u{1}\u{1f} é 日本"]);
         let results = strings(&["x"]);
         assert_eq!(
-            case_json(&steps, &results),
+            case_json(steps.as_slice(), &results),
             "{\"steps\":[\"a\\\"\\\\\\n\\r\\t\\b\\f\\u0001\\u001f é 日本\"],\"results\":[\"x\"]}"
         );
         assert_eq!(
@@ -93,20 +99,20 @@ mod tests {
     fn case_revision_does_not_normalize_line_breaks() {
         let results = strings(&["y"]);
         assert_eq!(
-            case_revision(&strings(&["a\r\nb"]), &results),
+            case_revision(&expanded(&["a\r\nb"]), &results),
             "bb7a54d4f2fc04abb783419c67df07fb0208b630e10578a5d96c5a230395bb4b"
         );
         assert_ne!(
-            case_revision(&strings(&["a\r\nb"]), &results),
-            case_revision(&strings(&["a\nb"]), &results)
+            case_revision(&expanded(&["a\r\nb"]), &results),
+            case_revision(&expanded(&["a\nb"]), &results)
         );
     }
 
     #[test]
     fn case_revision_tells_steps_from_results() {
-        let a = case_revision(&strings(&["a", "b"]), &[]);
-        let b = case_revision(&strings(&["a"]), &strings(&["b"]));
-        let c = case_revision(&[], &strings(&["a", "b"]));
+        let a = case_revision(&expanded(&["a", "b"]), &[]);
+        let b = case_revision(&expanded(&["a"]), &strings(&["b"]));
+        let c = case_revision(&expanded(&[]), &strings(&["a", "b"]));
         assert_eq!(
             a,
             "5114af390b9bfba9d3a949c435c6a44484e8862c58a7d7c6b2c3744853ef4632"
