@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
 use std::io;
@@ -8,7 +7,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::init::MANAGED_DIR;
-use crate::model::{Body, DisplayId, Feature, PlacedScenario, Requirement, Scenario, Uid};
+use crate::model::{DisplayId, Feature, PlacedScenario, Requirement, Scenario};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
@@ -61,18 +60,6 @@ pub struct Workspace {
     pub features: Vec<(RelPath, Feature)>,
     pub scenarios: Vec<(RelPath, PlacedScenario)>,
     pub errors: Vec<StructureError>,
-    /// `source` を持つ要求の本文。`strictdoc::resolve` を実行したあとに入る。
-    pub source_statements: BTreeMap<Uid, String>,
-}
-
-impl Workspace {
-    /// 照合に使う要求の本文。`source` の本文は `resolve` の前は空なので、`None` になる。
-    pub fn statement_of<'a>(&'a self, r: &'a Requirement) -> Option<&'a str> {
-        match &r.body {
-            Body::Statement(s) => Some(s),
-            Body::Source(_) => self.source_statements.get(&r.uid).map(String::as_str),
-        }
-    }
 }
 
 #[derive(Debug)]
@@ -104,13 +91,17 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
     }
     for (dir, entry_path) in list_feature_files(&base.join("features"))? {
         let rel = RelPath::feature(&dir);
-        if let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? {
-            ws.features.push((rel, f));
-        }
-        // 予約語のディレクトリは、feature.yml の `id` が構造エラーになる。配下は読まない。
-        let Ok(feature_id) = DisplayId::try_from(dir.clone()) else {
+        let feature_id = match DisplayId::try_from(dir.clone()) {
+            Ok(id) => id,
+            Err(message) => {
+                ws.errors.push(StructureError { path: rel, message });
+                continue;
+            }
+        };
+        let Some(f) = read_entity(&entry_path, &rel, &mut ws.errors)? else {
             continue;
         };
+        ws.features.push((rel, f));
         let scenario_dir = base.join("features").join(&dir);
         for (name, path) in list_scenario_files(&scenario_dir)? {
             let rel = RelPath::scenario(&dir, name.strip_suffix(".yml").unwrap_or(&name));

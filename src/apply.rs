@@ -2,7 +2,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use serde_yaml_ng::Value;
 
 use crate::model::{
     AuthoredBy, Body, DisplayId, Feature, PlacedScenario, Requirement, RequirementStatus,
@@ -23,9 +22,11 @@ struct Input {
     remove: Vec<Uid>,
 }
 
-/// キーが書いてあれば、値が null でも `Some` にする。
-fn present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
-    Value::deserialize(d).map(Some)
+#[derive(Debug)]
+struct KeyPresent;
+
+fn key_present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<KeyPresent>, D::Error> {
+    serde::de::IgnoredAny::deserialize(d).map(|_| Some(KeyPresent))
 }
 
 #[derive(Debug, Deserialize)]
@@ -38,8 +39,8 @@ struct RequirementDecl {
     statement: Option<String>,
     source: Option<Source>,
     unknowns: Option<Vec<String>>,
-    #[serde(default, deserialize_with = "present")]
-    reviewed: Option<Value>,
+    #[serde(default, deserialize_with = "key_present")]
+    reviewed: Option<KeyPresent>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -52,8 +53,8 @@ struct FeatureDecl {
     description: Option<String>,
     satisfies: Option<Vec<String>>,
     procedures: Option<BTreeMap<String, Vec<String>>>,
-    #[serde(default, deserialize_with = "present")]
-    reviewed: Option<Value>,
+    #[serde(default, deserialize_with = "key_present")]
+    reviewed: Option<KeyPresent>,
     scenarios: Option<Vec<ScenarioDecl>>,
 }
 
@@ -66,8 +67,8 @@ struct ScenarioDecl {
     authored_by: Option<AuthoredBy>,
     steps: Option<Vec<Step>>,
     results: Option<Vec<String>>,
-    #[serde(default, deserialize_with = "present")]
-    reviewed: Option<Value>,
+    #[serde(default, deserialize_with = "key_present")]
+    reviewed: Option<KeyPresent>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -268,7 +269,6 @@ pub fn apply(
         features,
         scenarios,
         errors: Vec::new(),
-        ..Default::default()
     };
     let post = validate::validate(&after);
     if !post.is_empty() {
@@ -509,7 +509,6 @@ fn build_feature(
     }
 }
 
-/// Feature の rename に合わせて、配下の Scenario を新しいディレクトリへ移す。
 fn relocate_scenarios(
     old_ids: &BTreeMap<Uid, DisplayId>,
     features: &[(RelPath, Feature)],

@@ -3,9 +3,11 @@ use std::collections::BTreeSet;
 use clap::{Parser, Subcommand};
 
 use crate::apply::{self, ApplyError};
+use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
 use crate::model::Uid;
-use crate::{exec, init, review, strictdoc, validate, workspace};
+use crate::review::Request;
+use crate::{exec, init, review, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -150,15 +152,9 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
         Uid::try_from(ulid::Ulid::generate().to_string()).expect("a generated ULID is a valid UID")
     };
     match apply::apply(root, &ws, bytes, &mut new_uid) {
-        Ok(mut applied) => {
-            if let Err(e) = strictdoc::resolve(root, &mut applied.planned) {
-                return fail(e);
-            }
-            if !applied.planned.errors.is_empty() {
-                for e in &applied.planned.errors {
-                    eprintln!("structure error: {e}");
-                }
-                return Exit::Findings;
+        Ok(applied) => {
+            if let Err(exit) = report_check(check::check(root, applied.planned)) {
+                return exit;
             }
             match exec::execute(&applied.plan) {
                 Ok(()) => {
@@ -179,18 +175,22 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
     }
 }
 
-fn load_checked(root: &std::path::Path) -> Result<workspace::Workspace, Exit> {
-    let mut ws = workspace::load(root).map_err(fail)?;
-    let cross_file = validate::validate(&ws);
-    ws.errors.extend(cross_file);
-    strictdoc::resolve(root, &mut ws).map_err(fail)?;
-    if ws.errors.is_empty() {
-        return Ok(ws);
+fn load_checked(root: &std::path::Path) -> Result<Checked, Exit> {
+    let ws = workspace::load(root).map_err(fail)?;
+    report_check(check::check(root, ws))
+}
+
+fn report_check(checked: Result<Checked, CheckError>) -> Result<Checked, Exit> {
+    match checked {
+        Ok(checked) => Ok(checked),
+        Err(CheckError::Strictdoc(e)) => Err(fail(e)),
+        Err(CheckError::Structure(errors)) => {
+            for e in &errors {
+                eprintln!("structure error: {e}");
+            }
+            Err(Exit::Findings)
+        }
     }
-    for e in &ws.errors {
-        eprintln!("structure error: {e}");
-    }
-    Err(Exit::Findings)
 }
 
 fn parse_uid(s: &str) -> Result<Uid, String> {
@@ -204,16 +204,25 @@ fn review(
     all_suspect: bool,
     by: Option<&str>,
 ) -> Exit {
-    let ws = match load_checked(root) {
-        Ok(ws) => ws,
+    let checked = match load_checked(root) {
+        Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let selected = review::selected(&judge::judge(&ws), all_unreviewed, all_suspect);
+    let requests: Vec<Request> = uids
+        .iter()
+        .cloned()
+        .map(Request::Named)
+        .chain(
+            review::selected(&judge::judge(&checked), all_unreviewed, all_suspect)
+                .into_iter()
+                .map(Request::Swept),
+        )
+        .collect();
     let reviewer = match review::reviewer_name(root, by) {
         Ok(name) => name,
         Err(e) => return fail(e),
     };
-    let reviewing = match review::plan(root, &ws, uids, &selected, &reviewer) {
+    let reviewing = match review::plan(root, &checked, &requests, &reviewer) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
@@ -234,11 +243,11 @@ fn review(
 }
 
 fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
-    let ws = match load_checked(root) {
-        Ok(ws) => ws,
+    let checked = match load_checked(root) {
+        Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let report = judge::judge(&ws);
+    let report = judge::judge(&checked);
     print_report(&report);
     if fail_on.iter().any(|s| report.present().contains(s)) {
         Exit::Findings
@@ -329,7 +338,6 @@ fn feature_rows_under(
         if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
             continue;
         }
-        // `review` に渡せるのは、unreviewed または suspect の行だけ。dangling だけの行には UID を添えない。
         let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
         rows.push(format_row("  feature", &f.id, &f.uid, reviewable, &marks));
         for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
