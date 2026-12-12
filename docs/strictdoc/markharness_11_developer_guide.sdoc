@@ -88,9 +88,9 @@ TITLE: markharness での管理
 [TEXT]
 MID: 39ca14fbc8dd49feb0bf349bf7db18ed
 STATEMENT: >>>
-このリポジトリで実装する機能は、すべて markharness で管理すること。実装が満たす要求を Requirement として登録し、それを満たす Feature の ``satisfies`` に入れる。
+このリポジトリで実装する機能は、すべて markharness で管理すること。実装する要求を Requirement として登録し、それを満たす Feature の ``satisfies`` に入れる。
 
-登録するのは、実装が満たす要求だけとすること。要件定義書にあっても、実装しない要求は登録しない。
+登録するのは、実装する要求だけとすること。要件定義書にあっても、実装しない要求は登録しない。
 
 理由: ツールは、登録されていない要求を知ることができない。登録されていれば、満たす Feature が無い要求は ``unsatisfied`` になり、CI で止まる。
 <<<
