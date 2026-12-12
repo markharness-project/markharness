@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
-use crate::model::{DisplayId, RequirementStatus, Uid};
+use crate::model::{DisplayId, Mode, RequirementStatus, Uid};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
@@ -10,6 +10,7 @@ pub enum State {
     Suspect,
     Dangling,
     Unsatisfied,
+    Unguaranteed,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -28,6 +29,15 @@ pub struct FeatureJudgment {
     pub unreviewed: bool,
     pub suspect_requirements: Vec<Uid>,
     pub dangling_requirements: Vec<Uid>,
+    /// 他の状態とは独立に判定する。
+    pub unguaranteed: Option<Unguaranteed>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unguaranteed {
+    NoScenario,
+    /// 検証手段(Binding)が未宣言の Scenario の UID。
+    Undeclared(Vec<Uid>),
 }
 
 impl FeatureJudgment {
@@ -36,6 +46,7 @@ impl FeatureJudgment {
             State::Unreviewed => self.unreviewed,
             State::Suspect => !self.suspect_requirements.is_empty(),
             State::Dangling => !self.dangling_requirements.is_empty(),
+            State::Unguaranteed => self.unguaranteed.is_some(),
             State::Unsatisfied => false,
         }
     }
@@ -48,14 +59,27 @@ pub struct ScenarioJudgment {
     pub feature: DisplayId,
     pub unreviewed: bool,
     pub suspect: bool,
+    pub verification: Verification,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Verification {
+    Undeclared,
+    Manual,
+    Automated,
 }
 
 impl ScenarioJudgment {
+    /// 一覧に出す状態が、1つでもあるか。
+    pub fn has_state(&self) -> bool {
+        self.unreviewed || self.suspect
+    }
+
     pub fn has(&self, state: State) -> bool {
         match state {
             State::Unreviewed => self.unreviewed,
             State::Suspect => self.suspect,
-            State::Dangling | State::Unsatisfied => false,
+            State::Dangling | State::Unsatisfied | State::Unguaranteed => false,
         }
     }
 }
@@ -73,7 +97,12 @@ impl Report {
         if self.requirements.iter().any(|r| r.unsatisfied) {
             out.insert(State::Unsatisfied);
         }
-        for state in [State::Unreviewed, State::Suspect, State::Dangling] {
+        for state in [
+            State::Unreviewed,
+            State::Suspect,
+            State::Dangling,
+            State::Unguaranteed,
+        ] {
             if self.features.iter().any(|f| f.has(state))
                 || self.scenarios.iter().any(|s| s.has(state))
             {
@@ -135,6 +164,11 @@ fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment
         feature: feature.id.clone(),
         unreviewed,
         suspect,
+        verification: match cs.binding.as_ref().map(|b| &b.mode) {
+            None => Verification::Undeclared,
+            Some(Mode::Manual) => Verification::Manual,
+            Some(Mode::Automated(_)) => Verification::Automated,
+        },
     }
 }
 
@@ -167,6 +201,19 @@ fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
             suspect.push(uid.clone());
         }
     }
+    let undeclared: Vec<Uid> = cf
+        .scenarios
+        .iter()
+        .filter(|s| s.binding.is_none())
+        .map(|s| s.scenario.uid.clone())
+        .collect();
+    let unguaranteed = if cf.scenarios.is_empty() {
+        Some(Unguaranteed::NoScenario)
+    } else if undeclared.is_empty() {
+        None
+    } else {
+        Some(Unguaranteed::Undeclared(undeclared))
+    };
     FeatureJudgment {
         uid: f.uid.clone(),
         id: f.id.clone(),
@@ -174,6 +221,7 @@ fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
         unreviewed,
         suspect_requirements: suspect,
         dangling_requirements: dangling,
+        unguaranteed,
     }
 }
 
@@ -247,8 +295,11 @@ mod tests {
         judge(&checked)
     }
 
+    /// 確認に関わる状態だけを返す。Scenario の無い Feature は `unguaranteed` になるので、除く。
     fn states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
-        judged(ws(requirements, vec![feature])).present()
+        let mut present = judged(ws(requirements, vec![feature])).present();
+        present.remove(&State::Unguaranteed);
+        present
     }
 
     #[test]

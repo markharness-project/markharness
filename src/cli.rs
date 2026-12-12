@@ -142,7 +142,7 @@ const STATE_NAMES: [(&str, StateName); 7] = [
     ("unsatisfied", StateName::Judged(State::Unsatisfied)),
     ("unreviewed", StateName::Judged(State::Unreviewed)),
     ("suspect", StateName::Judged(State::Suspect)),
-    ("unguaranteed", StateName::NotYetAvailable),
+    ("unguaranteed", StateName::Judged(State::Unguaranteed)),
     ("binding_stale", StateName::NotYetAvailable),
     ("accepted_with_unknowns", StateName::Informational),
 ];
@@ -462,6 +462,15 @@ fn print_report(report: &judge::Report) {
         "Listed {listed} of {} requirements.",
         report.requirements.len()
     );
+    let manual = report
+        .scenarios
+        .iter()
+        .filter(|s| s.verification == judge::Verification::Manual)
+        .count();
+    println!(
+        "Manual verification: {manual} of {} scenarios.",
+        report.scenarios.len()
+    );
 }
 
 #[derive(PartialEq)]
@@ -494,18 +503,36 @@ fn feature_rows_under(
                 format!("dangling (the requirement {uid} does not exist)")
             });
         }
+        match &f.unguaranteed {
+            None => {}
+            Some(judge::Unguaranteed::NoScenario) => {
+                marks.push("unguaranteed (no scenario)".to_string());
+            }
+            Some(judge::Unguaranteed::Undeclared(uids)) => {
+                let uids: Vec<String> = uids.iter().map(ToString::to_string).collect();
+                marks.push(format!(
+                    "unguaranteed (no verification declared for scenario {})",
+                    uids.join(", ")
+                ));
+            }
+        }
         let scenarios: Vec<_> = report
             .scenarios
             .iter()
             .filter(|s| s.feature == f.id)
             .collect();
-        let has_scenario_state = scenarios.iter().any(|s| s.unreviewed || s.suspect);
+        let has_scenario_state = scenarios.iter().any(|s| s.has_state());
         if (marks.is_empty() && !has_scenario_state) || !f.satisfies.contains(uid) {
             continue;
         }
         let reviewable = f.unreviewed || f.suspect_requirements.contains(uid);
-        rows.push(format_row("  feature", &f.id, &f.uid, reviewable, &marks));
-        for s in scenarios.into_iter().filter(|s| s.unreviewed || s.suspect) {
+        rows.push(format_row(
+            &format!("  feature {}", f.id),
+            &f.uid,
+            reviewable,
+            &marks,
+        ));
+        for s in scenarios.into_iter().filter(|s| s.has_state()) {
             let mut marks = Vec::new();
             if s.unreviewed {
                 marks.push("unreviewed".to_string());
@@ -516,20 +543,25 @@ fn feature_rows_under(
                         .to_string(),
                 );
             }
-            rows.push(format_row("    scenario", &s.id, &s.uid, true, &marks));
+            let kind = match s.verification {
+                judge::Verification::Undeclared => "undeclared",
+                judge::Verification::Manual => "manual",
+                judge::Verification::Automated => "automated",
+            };
+            let prefix = format!("    scenario {} ({kind})", s.id);
+            rows.push(format_row(
+                &prefix,
+                &s.uid,
+                s.unreviewed || s.suspect,
+                &marks,
+            ));
         }
     }
     rows
 }
 
-fn format_row(
-    prefix: &str,
-    id: &impl std::fmt::Display,
-    uid: &Uid,
-    with_uid: bool,
-    marks: &[String],
-) -> String {
-    let mut line = format!("{prefix} {id}");
+fn format_row(head: &str, uid: &Uid, with_uid: bool, marks: &[String]) -> String {
+    let mut line = head.to_string();
     if with_uid {
         line += &format!(" [{uid}]");
     }
