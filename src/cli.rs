@@ -133,7 +133,6 @@ pub fn run() -> Exit {
 
 enum StateName {
     Judged(State),
-    NotYetAvailable,
     Informational,
 }
 
@@ -143,14 +142,13 @@ const STATE_NAMES: [(&str, StateName); 7] = [
     ("unreviewed", StateName::Judged(State::Unreviewed)),
     ("suspect", StateName::Judged(State::Suspect)),
     ("unguaranteed", StateName::Judged(State::Unguaranteed)),
-    ("binding_stale", StateName::NotYetAvailable),
+    ("binding_stale", StateName::Judged(State::BindingStale)),
     ("accepted_with_unknowns", StateName::Informational),
 ];
 
 fn parse_state(s: &str) -> Result<State, String> {
     let reason = match STATE_NAMES.iter().find(|(name, _)| *name == s) {
         Some((_, StateName::Judged(state))) => return Ok(*state),
-        Some((_, StateName::NotYetAvailable)) => "is not available in this version",
         Some((_, StateName::Informational)) => "is informational and cannot be used",
         None => "is not a state name",
     };
@@ -378,9 +376,13 @@ fn review(
         .cloned()
         .map(Request::Named)
         .chain(
-            review::selected(&judge::judge(&checked), all_unreviewed, all_suspect)
-                .into_iter()
-                .map(Request::Swept),
+            review::selected(
+                &judge::judge(&checked, &judge::Observations::new()),
+                all_unreviewed,
+                all_suspect,
+            )
+            .into_iter()
+            .map(Request::Swept),
         )
         .collect();
     let reviewer = match review::reviewer_name(root, by) {
@@ -412,13 +414,30 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let report = judge::judge(&checked);
+    let observations = match observe_bindings(root, &checked) {
+        Ok(observations) => observations,
+        Err(e) => return fail(e),
+    };
+    let report = judge::judge(&checked, &observations);
     print_report(&report);
     if fail_on.iter().any(|s| report.present().contains(s)) {
         Exit::Findings
     } else {
         Exit::Ok
     }
+}
+
+/// `mode: automated` の Binding が無ければ、Git を使わない。
+fn observe_bindings(
+    root: &std::path::Path,
+    checked: &Checked,
+) -> Result<judge::Observations, git::GitError> {
+    let paths: Vec<&TargetPath> = judge::automated_targets(checked).into_iter().collect();
+    if paths.is_empty() {
+        return Ok(judge::Observations::new());
+    }
+    let observed = git::observe(root, &paths)?;
+    Ok(paths.into_iter().cloned().zip(observed).collect())
 }
 
 fn print_report(report: &judge::Report) {
@@ -543,10 +562,19 @@ fn feature_rows_under(
                         .to_string(),
                 );
             }
+            if !s.verification.stale().is_empty() {
+                let targets: Vec<String> = s
+                    .verification
+                    .stale()
+                    .iter()
+                    .map(|t| format!("{}#{}: {}", t.path, t.keyword, t.reason))
+                    .collect();
+                marks.push(format!("binding_stale ({})", targets.join("; ")));
+            }
             let kind = match s.verification {
                 judge::Verification::Undeclared => "undeclared",
                 judge::Verification::Manual => "manual",
-                judge::Verification::Automated => "automated",
+                judge::Verification::Automated { .. } => "automated",
             };
             let prefix = format!("    scenario {} ({kind})", s.id);
             rows.push(format_row(
