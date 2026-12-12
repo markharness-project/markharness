@@ -201,10 +201,11 @@ TITLE: bind <case_uid>
 [TEXT]
 MID: 592ed80ea97745b0add0d48c722ec72e
 STATEMENT: >>>
-Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。``--refresh`` で、``automated`` の既存の Binding の検証先の fingerprint を、現在の内容で更新する。
+Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。``--refresh`` で、``automated`` の既存の Binding の検証先の fingerprint を、現在の内容で更新する。宣言した Scenario の表示IDと UID を、作成・更新・fingerprint の更新の別とともに、標準出力に出す。
 
 次のときは、何も書かずに終了コード2で拒否する。
 
+- ``--target`` の値に ``#`` が無い
 - ``automated`` で ``--target`` が無い、または ``manual`` で ``--target`` がある
 - 検証先が、通常のファイルでない(存在しない、ディレクトリ、シンボリックリンク)、または ``.gitignore`` などで除外されている
 - 検証先のファイルに、キーワードが見つからない
