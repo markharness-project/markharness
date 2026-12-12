@@ -1,8 +1,9 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
-use crate::model::{DisplayId, Mode, RequirementStatus, Uid};
+use crate::git::Observed;
+use crate::model::{DisplayId, Keyword, Mode, RequirementStatus, Target, TargetPath, Uid};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
@@ -11,6 +12,24 @@ pub enum State {
     Dangling,
     Unsatisfied,
     Unguaranteed,
+    BindingStale,
+}
+
+/// 検証先の観測結果。検証先のパスで引く。
+pub type Observations = BTreeMap<TargetPath, Observed>;
+
+/// 観測が必要な検証先。`mode: automated` の Binding の `targets` である。
+pub fn automated_targets(ck: &Checked) -> BTreeSet<&TargetPath> {
+    ck.features
+        .iter()
+        .flat_map(|f| &f.scenarios)
+        .filter_map(|s| match s.binding.as_ref().map(|b| &b.mode) {
+            Some(Mode::Automated(targets)) => Some(targets.as_slice()),
+            _ => None,
+        })
+        .flatten()
+        .map(|t| &t.path)
+        .collect()
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -47,7 +66,7 @@ impl FeatureJudgment {
             State::Suspect => !self.suspect_requirements.is_empty(),
             State::Dangling => !self.dangling_requirements.is_empty(),
             State::Unguaranteed => self.unguaranteed.is_some(),
-            State::Unsatisfied => false,
+            State::Unsatisfied | State::BindingStale => false,
         }
     }
 }
@@ -66,19 +85,56 @@ pub struct ScenarioJudgment {
 pub enum Verification {
     Undeclared,
     Manual,
-    Automated,
+    /// `stale` は、検証先ごとの、`binding_stale` の理由。
+    Automated {
+        stale: Vec<StaleTarget>,
+    },
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct StaleTarget {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub reason: StaleReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StaleReason {
+    NotRegularFile,
+    KeywordNotFound,
+    FingerprintDiffers,
+}
+
+impl std::fmt::Display for StaleReason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            StaleReason::NotRegularFile => "not a regular file",
+            StaleReason::KeywordNotFound => "keyword not found",
+            StaleReason::FingerprintDiffers => "fingerprint differs",
+        })
+    }
+}
+
+impl Verification {
+    pub fn stale(&self) -> &[StaleTarget] {
+        match self {
+            Verification::Automated { stale } => stale,
+            Verification::Undeclared | Verification::Manual => &[],
+        }
+    }
 }
 
 impl ScenarioJudgment {
     /// 一覧に出す状態が、1つでもあるか。
     pub fn has_state(&self) -> bool {
-        self.unreviewed || self.suspect
+        self.unreviewed || self.suspect || self.has(State::BindingStale)
     }
 
     pub fn has(&self, state: State) -> bool {
         match state {
             State::Unreviewed => self.unreviewed,
             State::Suspect => self.suspect,
+            State::BindingStale => !self.verification.stale().is_empty(),
             State::Dangling | State::Unsatisfied | State::Unguaranteed => false,
         }
     }
@@ -102,6 +158,7 @@ impl Report {
             State::Suspect,
             State::Dangling,
             State::Unguaranteed,
+            State::BindingStale,
         ] {
             if self.features.iter().any(|f| f.has(state))
                 || self.scenarios.iter().any(|s| s.has(state))
@@ -113,7 +170,8 @@ impl Report {
     }
 }
 
-pub fn judge(ck: &Checked) -> Report {
+/// 検証先を観測できていなければ、その検証先は判定しない。
+pub fn judge(ck: &Checked, observations: &Observations) -> Report {
     let satisfied: BTreeSet<&Uid> = ck
         .features
         .iter()
@@ -135,7 +193,11 @@ pub fn judge(ck: &Checked) -> Report {
     let scenarios = ck
         .features
         .iter()
-        .flat_map(|f| f.scenarios.iter().map(move |s| judge_scenario(f, s)))
+        .flat_map(|f| {
+            f.scenarios
+                .iter()
+                .map(move |s| judge_scenario(f, s, observations))
+        })
         .collect();
     Report {
         requirements,
@@ -144,7 +206,11 @@ pub fn judge(ck: &Checked) -> Report {
     }
 }
 
-fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment {
+fn judge_scenario(
+    cf: &CheckedFeature,
+    cs: &CheckedScenario,
+    observations: &Observations,
+) -> ScenarioJudgment {
     let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
         None => true,
@@ -167,9 +233,32 @@ fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment
         verification: match cs.binding.as_ref().map(|b| &b.mode) {
             None => Verification::Undeclared,
             Some(Mode::Manual) => Verification::Manual,
-            Some(Mode::Automated(_)) => Verification::Automated,
+            Some(Mode::Automated(targets)) => Verification::Automated {
+                stale: targets
+                    .as_slice()
+                    .iter()
+                    .filter_map(|t| stale_target(t, observations.get(&t.path)?))
+                    .collect(),
+            },
         },
     }
+}
+
+/// 理由は、1つの検証先に1つだけ。通常のファイルでない、キーワードが無い、fingerprint が違う、の順に当たるもの。
+fn stale_target(target: &Target, observed: &Observed) -> Option<StaleTarget> {
+    let reason = match observed {
+        Observed::NotRegularFile(_) => StaleReason::NotRegularFile,
+        Observed::Stored(bytes) if !target.keyword.found_in(bytes) => StaleReason::KeywordNotFound,
+        Observed::Stored(bytes) if fingerprint::of_stored(bytes) != target.fingerprint => {
+            StaleReason::FingerprintDiffers
+        }
+        Observed::Stored(_) => return None,
+    };
+    Some(StaleTarget {
+        path: target.path.clone(),
+        keyword: target.keyword.clone(),
+        reason,
+    })
 }
 
 fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
@@ -292,7 +381,7 @@ mod tests {
 
     fn judged(ws: Workspace) -> Report {
         let checked = check(std::path::Path::new("."), ws).expect("the workspace is valid");
-        judge(&checked)
+        judge(&checked, &Observations::new())
     }
 
     /// 確認に関わる状態だけを返す。Scenario の無い Feature は `unguaranteed` になるので、除く。
@@ -564,5 +653,42 @@ mod tests {
             .map(|s| (s.id.as_str(), s.unreviewed))
             .collect();
         assert_eq!(unreviewed, vec![("sc-a", true), ("sc-b", false)]);
+    }
+
+    fn stale_reason(
+        path_state: Observed,
+        keyword: &str,
+        fingerprint_of: &[u8],
+    ) -> Option<StaleReason> {
+        let target = Target {
+            path: TargetPath::try_from("t.txt".to_string()).unwrap(),
+            keyword: Keyword::try_from(keyword.to_string()).unwrap(),
+            fingerprint: fingerprint::of_stored(fingerprint_of),
+        };
+        stale_target(&target, &path_state).map(|t| t.reason)
+    }
+
+    #[test]
+    fn a_target_has_one_reason_in_the_order_file_keyword_fingerprint() {
+        let gone = Observed::NotRegularFile(crate::git::Why::Missing);
+        assert_eq!(
+            stale_reason(gone, "kw", b"kw"),
+            Some(StaleReason::NotRegularFile)
+        );
+        // キーワードが無ければ、fingerprint も違うが、キーワードの理由だけが出る。
+        let other = Observed::Stored(b"other".to_vec());
+        assert_eq!(
+            stale_reason(other, "kw", b"kw"),
+            Some(StaleReason::KeywordNotFound)
+        );
+        let changed = Observed::Stored(b"kw!".to_vec());
+        assert_eq!(
+            stale_reason(changed, "kw", b"kw"),
+            Some(StaleReason::FingerprintDiffers)
+        );
+        assert_eq!(
+            stale_reason(Observed::Stored(b"kw".to_vec()), "kw", b"kw"),
+            None
+        );
     }
 }
