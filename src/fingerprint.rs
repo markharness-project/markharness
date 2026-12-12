@@ -7,6 +7,11 @@ pub fn of_text(text: &str) -> String {
     sha256_hex(normalized.as_bytes())
 }
 
+/// `git add` が格納する形のバイト列から取る。正規化しない。
+pub fn of_stored(bytes: &[u8]) -> String {
+    sha256_hex(bytes)
+}
+
 fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
@@ -126,6 +131,15 @@ mod tests {
             of_text("abc"),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
+    }
+
+    #[test]
+    fn of_stored_is_the_lowercase_hex_sha256_without_normalization() {
+        assert_eq!(
+            of_stored(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert_ne!(of_stored(b"a\r\nb"), of_stored(b"a\nb"));
     }
 
     #[test]

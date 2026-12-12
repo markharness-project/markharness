@@ -264,10 +264,23 @@ pub fn apply(
         return Err(ApplyError::Structure(changes.errors));
     }
 
+    // Scenario を消すと、その Binding も消す。
+    let mut bindings = ws.bindings.clone();
+    bindings.retain(|(path, b)| {
+        let owned = scenarios.iter().any(|(_, s)| s.scenario.uid == b.case_uid);
+        if !owned {
+            changes.removed.push(Removed {
+                path: path.clone(),
+                owns_dir: false,
+            });
+        }
+        owned
+    });
     let after = Workspace {
         requirements,
         features,
         scenarios,
+        bindings,
         errors: Vec::new(),
     };
     let post = validate::validate(&after);
@@ -286,6 +299,7 @@ fn into_applied(root: &Path, after: Workspace, changes: Changes) -> Applied {
         .map(|(p, _)| p.clone())
         .chain(after.features.iter().map(|(p, _)| p.clone()))
         .chain(after.scenarios.iter().map(|(p, _)| p.clone()))
+        .chain(after.bindings.iter().map(|(p, _)| p.clone()))
         .collect();
     let mut report = changes.report;
     let mut ops = Vec::new();
