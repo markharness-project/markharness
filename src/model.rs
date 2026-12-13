@@ -311,8 +311,8 @@ impl TryFrom<String> for Keyword {
 }
 
 impl Keyword {
-    pub fn as_bytes(&self) -> &[u8] {
-        self.0.as_bytes()
+    pub fn found_in(&self, stored: &[u8]) -> bool {
+        stored.windows(self.0.len()).any(|w| w == self.0.as_bytes())
     }
 }
 
@@ -427,5 +427,24 @@ impl From<Binding> for RawBinding {
                 targets: Some(targets.0),
             },
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn found(keyword: &str, stored: &[u8]) -> bool {
+        Keyword::try_from(keyword.to_string())
+            .unwrap()
+            .found_in(stored)
+    }
+
+    #[test]
+    fn matching_is_case_sensitive_and_works_on_bytes() {
+        assert!(found("Hello", b"say Hello"));
+        assert!(!found("hello", b"say Hello"));
+        assert!(found("a", &[0xff, b'a', 0xfe]));
+        assert!(!found("a", b""));
     }
 }

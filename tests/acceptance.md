@@ -71,7 +71,7 @@ AC-031 は欠番である(範囲外のケースのため削除した)。AC-065 �
 | AC-058 | `source.mid` の MID が、StrictDoc の要求に無い | 構造エラーを報告し、終了コード1を返すこと。 | requirement, strictdoc, structure-error | MVP |
 | AC-059 | `apply` の入力に `source.mid` を書く | MID を StrictDoc で確かめ、`statement` を保存せずに Requirement を作ること。 | requirement, strictdoc | MVP |
 | AC-060 | `init` を2回実行する | 2回目は何も変えず、結果が同じであること。すでにあるファイルとディレクトリは変わらず、足りないものだけが作られること。 | init | MVP |
-| AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できる状態名であり、その状態があれば終了コード1を、無ければ0を返すこと。MVP のあいだは、状態の有無にかかわらず、入力不正として終了コード2で拒否する(終了コード1にはならない)。 | structure-error | 後 |
+| AC-061 | `--fail-on` に `unguaranteed` または `binding_stale` を指定する | 指定できる状態名であり、その状態があれば終了コード1を、無ければ0を返すこと。 | structure-error | 後 |
 | AC-062 | 実行したディレクトリに `.markharness/` が無い(親ディレクトリにだけある場合を含む)、または設定ファイルの `schema_version` が未知で `status` を実行 | `init` の実行を促し、終了コード2を返すこと。 | init | MVP |
 | AC-063 | approve をせずに、`status --fail-on unreviewed,suspect,dangling,unsatisfied` を CI で実行 | 確認漏れがあれば終了コード1を返し、無ければ0を返すこと。 | review | MVP |
 | AC-064 | Featureのsatisfiesを空にする | `build` が構造エラーで拒否すること。 | feature, structure-error | 後 |

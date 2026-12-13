@@ -1,8 +1,9 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
-use crate::model::{DisplayId, RequirementStatus, Uid};
+use crate::git::Observed;
+use crate::model::{DisplayId, Keyword, Mode, RequirementStatus, Target, TargetPath, Uid};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
@@ -10,6 +11,23 @@ pub enum State {
     Suspect,
     Dangling,
     Unsatisfied,
+    Unguaranteed,
+    BindingStale,
+}
+
+pub type Observations = BTreeMap<TargetPath, Observed>;
+
+pub fn automated_targets(ck: &Checked) -> BTreeSet<&TargetPath> {
+    ck.features
+        .iter()
+        .flat_map(|f| &f.scenarios)
+        .filter_map(|s| match s.binding.as_ref().map(|b| &b.mode) {
+            Some(Mode::Automated(targets)) => Some(targets.as_slice()),
+            _ => None,
+        })
+        .flatten()
+        .map(|t| &t.path)
+        .collect()
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -28,6 +46,13 @@ pub struct FeatureJudgment {
     pub unreviewed: bool,
     pub suspect_requirements: Vec<Uid>,
     pub dangling_requirements: Vec<Uid>,
+    pub unguaranteed: Option<Unguaranteed>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unguaranteed {
+    NoScenario,
+    Undeclared(Vec<Uid>),
 }
 
 impl FeatureJudgment {
@@ -36,7 +61,8 @@ impl FeatureJudgment {
             State::Unreviewed => self.unreviewed,
             State::Suspect => !self.suspect_requirements.is_empty(),
             State::Dangling => !self.dangling_requirements.is_empty(),
-            State::Unsatisfied => false,
+            State::Unguaranteed => self.unguaranteed.is_some(),
+            State::Unsatisfied | State::BindingStale => false,
         }
     }
 }
@@ -48,14 +74,60 @@ pub struct ScenarioJudgment {
     pub feature: DisplayId,
     pub unreviewed: bool,
     pub suspect: bool,
+    pub verification: Verification,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Verification {
+    Undeclared,
+    Manual,
+    Automated { stale: Vec<StaleTarget> },
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct StaleTarget {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub reason: StaleReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StaleReason {
+    NotRegularFile,
+    KeywordNotFound,
+    FingerprintDiffers,
+}
+
+impl std::fmt::Display for StaleReason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            StaleReason::NotRegularFile => "not a regular file",
+            StaleReason::KeywordNotFound => "keyword not found",
+            StaleReason::FingerprintDiffers => "fingerprint differs",
+        })
+    }
+}
+
+impl Verification {
+    pub fn stale(&self) -> &[StaleTarget] {
+        match self {
+            Verification::Automated { stale } => stale,
+            Verification::Undeclared | Verification::Manual => &[],
+        }
+    }
 }
 
 impl ScenarioJudgment {
+    pub fn has_state(&self) -> bool {
+        self.unreviewed || self.suspect || self.has(State::BindingStale)
+    }
+
     pub fn has(&self, state: State) -> bool {
         match state {
             State::Unreviewed => self.unreviewed,
             State::Suspect => self.suspect,
-            State::Dangling | State::Unsatisfied => false,
+            State::BindingStale => !self.verification.stale().is_empty(),
+            State::Dangling | State::Unsatisfied | State::Unguaranteed => false,
         }
     }
 }
@@ -73,7 +145,13 @@ impl Report {
         if self.requirements.iter().any(|r| r.unsatisfied) {
             out.insert(State::Unsatisfied);
         }
-        for state in [State::Unreviewed, State::Suspect, State::Dangling] {
+        for state in [
+            State::Unreviewed,
+            State::Suspect,
+            State::Dangling,
+            State::Unguaranteed,
+            State::BindingStale,
+        ] {
             if self.features.iter().any(|f| f.has(state))
                 || self.scenarios.iter().any(|s| s.has(state))
             {
@@ -84,7 +162,7 @@ impl Report {
     }
 }
 
-pub fn judge(ck: &Checked) -> Report {
+pub fn judge(ck: &Checked, observations: Option<&Observations>) -> Report {
     let satisfied: BTreeSet<&Uid> = ck
         .features
         .iter()
@@ -106,7 +184,11 @@ pub fn judge(ck: &Checked) -> Report {
     let scenarios = ck
         .features
         .iter()
-        .flat_map(|f| f.scenarios.iter().map(move |s| judge_scenario(f, s)))
+        .flat_map(|f| {
+            f.scenarios
+                .iter()
+                .map(move |s| judge_scenario(f, s, observations))
+        })
         .collect();
     Report {
         requirements,
@@ -115,7 +197,11 @@ pub fn judge(ck: &Checked) -> Report {
     }
 }
 
-fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment {
+fn judge_scenario(
+    cf: &CheckedFeature,
+    cs: &CheckedScenario,
+    observations: Option<&Observations>,
+) -> ScenarioJudgment {
     let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
         None => true,
@@ -135,7 +221,36 @@ fn judge_scenario(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioJudgment
         feature: feature.id.clone(),
         unreviewed,
         suspect,
+        verification: match cs.binding.as_ref().map(|b| &b.mode) {
+            None => Verification::Undeclared,
+            Some(Mode::Manual) => Verification::Manual,
+            Some(Mode::Automated(targets)) => Verification::Automated {
+                stale: observations.map_or_else(Vec::new, |observed| {
+                    targets
+                        .as_slice()
+                        .iter()
+                        .filter_map(|t| stale_target(t, &observed[&t.path]))
+                        .collect()
+                }),
+            },
+        },
     }
+}
+
+fn stale_target(target: &Target, observed: &Observed) -> Option<StaleTarget> {
+    let reason = match observed {
+        Observed::NotRegularFile(_) => StaleReason::NotRegularFile,
+        Observed::Stored(bytes) if !target.keyword.found_in(bytes) => StaleReason::KeywordNotFound,
+        Observed::Stored(bytes) if fingerprint::of_stored(bytes) != target.fingerprint => {
+            StaleReason::FingerprintDiffers
+        }
+        Observed::Stored(_) => return None,
+    };
+    Some(StaleTarget {
+        path: target.path.clone(),
+        keyword: target.keyword.clone(),
+        reason,
+    })
 }
 
 fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
@@ -167,6 +282,19 @@ fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
             suspect.push(uid.clone());
         }
     }
+    let undeclared: Vec<Uid> = cf
+        .scenarios
+        .iter()
+        .filter(|s| s.binding.is_none())
+        .map(|s| s.scenario.uid.clone())
+        .collect();
+    let unguaranteed = if cf.scenarios.is_empty() {
+        Some(Unguaranteed::NoScenario)
+    } else if undeclared.is_empty() {
+        None
+    } else {
+        Some(Unguaranteed::Undeclared(undeclared))
+    };
     FeatureJudgment {
         uid: f.uid.clone(),
         id: f.id.clone(),
@@ -174,6 +302,7 @@ fn judge_feature(ck: &Checked, cf: &CheckedFeature) -> FeatureJudgment {
         unreviewed,
         suspect_requirements: suspect,
         dangling_requirements: dangling,
+        unguaranteed,
     }
 }
 
@@ -244,11 +373,13 @@ mod tests {
 
     fn judged(ws: Workspace) -> Report {
         let checked = check(std::path::Path::new("."), ws).expect("the workspace is valid");
-        judge(&checked)
+        judge(&checked, None)
     }
 
-    fn states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
-        judged(ws(requirements, vec![feature])).present()
+    fn review_states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
+        let mut present = judged(ws(requirements, vec![feature])).present();
+        present.remove(&State::Unguaranteed);
+        present
     }
 
     #[test]
@@ -280,20 +411,20 @@ mod tests {
 
     #[test]
     fn a_feature_without_a_review_is_unreviewed_and_not_suspect() {
-        let s = states(vec![req("accepted", "")], feat(U1));
+        let s = review_states(vec![req("accepted", "")], feat(U1));
         assert_eq!(s, BTreeSet::from([State::Unreviewed]));
     }
 
     #[test]
     fn a_feature_matching_its_review_has_no_state() {
         let f = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "s")]));
-        assert!(states(vec![req("accepted", "")], f).is_empty());
+        assert!(review_states(vec![req("accepted", "")], f).is_empty());
     }
 
     #[test]
     fn a_changed_statement_makes_the_feature_suspect_only() {
         let f = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "old")]));
-        let s = states(vec![req("accepted", "")], f);
+        let s = review_states(vec![req("accepted", "")], f);
         assert_eq!(s, BTreeSet::from([State::Suspect]));
     }
 
@@ -302,10 +433,13 @@ mod tests {
         let reviewed_crlf = reviewed("human", "d", &[(U1, "a\r\nb")]);
         let same = feat_reviewed(U1, "human", "d", &reviewed_crlf);
         let r = req_with(U1, "req-a", "accepted", r#""a\nb""#, "");
-        assert!(states(vec![r], same).is_empty());
+        assert!(review_states(vec![r], same).is_empty());
         let spaced = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "A  B")]));
         let r = req_with(U1, "req-a", "accepted", "A B", "");
-        assert_eq!(states(vec![r], spaced), BTreeSet::from([State::Suspect]));
+        assert_eq!(
+            review_states(vec![r], spaced),
+            BTreeSet::from([State::Suspect])
+        );
     }
 
     #[test]
@@ -322,7 +456,7 @@ mod tests {
             feat_reviewed(U3, "human", "d", &review),
         ];
         for f in cases {
-            let s = states(two.clone(), f);
+            let s = review_states(two.clone(), f);
             assert!(s.contains(&State::Unreviewed), "{s:?}");
         }
     }
@@ -330,7 +464,7 @@ mod tests {
     #[test]
     fn a_suspect_feature_stays_suspect_when_it_is_also_unreviewed() {
         let f = feat_reviewed(U1, "ai", "d", &reviewed("human", "d", &[(U1, "old")]));
-        let s = states(vec![req("accepted", "")], f);
+        let s = review_states(vec![req("accepted", "")], f);
         assert_eq!(s, BTreeSet::from([State::Unreviewed, State::Suspect]));
     }
 
@@ -345,7 +479,7 @@ mod tests {
             "unknowns: [x]
 ",
         );
-        assert!(states(vec![r], f).is_empty());
+        assert!(review_states(vec![r], f).is_empty());
     }
 
     const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
@@ -513,5 +647,41 @@ mod tests {
             .map(|s| (s.id.as_str(), s.unreviewed))
             .collect();
         assert_eq!(unreviewed, vec![("sc-a", true), ("sc-b", false)]);
+    }
+
+    fn stale_reason(
+        path_state: Observed,
+        keyword: &str,
+        fingerprint_of: &[u8],
+    ) -> Option<StaleReason> {
+        let target = Target {
+            path: TargetPath::try_from("t.txt".to_string()).unwrap(),
+            keyword: Keyword::try_from(keyword.to_string()).unwrap(),
+            fingerprint: fingerprint::of_stored(fingerprint_of),
+        };
+        stale_target(&target, &path_state).map(|t| t.reason)
+    }
+
+    #[test]
+    fn a_target_has_one_reason_in_the_order_file_keyword_fingerprint() {
+        let gone = Observed::NotRegularFile(crate::git::Why::Missing);
+        assert_eq!(
+            stale_reason(gone, "kw", b"kw"),
+            Some(StaleReason::NotRegularFile)
+        );
+        let other = Observed::Stored(b"other".to_vec());
+        assert_eq!(
+            stale_reason(other, "kw", b"kw"),
+            Some(StaleReason::KeywordNotFound)
+        );
+        let changed = Observed::Stored(b"kw!".to_vec());
+        assert_eq!(
+            stale_reason(changed, "kw", b"kw"),
+            Some(StaleReason::FingerprintDiffers)
+        );
+        assert_eq!(
+            stale_reason(Observed::Stored(b"kw".to_vec()), "kw", b"kw"),
+            None
+        );
     }
 }
