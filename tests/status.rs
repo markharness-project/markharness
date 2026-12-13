@@ -830,7 +830,6 @@ fn scenario_workspace() -> Repo {
     repo
 }
 
-/// 確認済みで、検証手段を手動と宣言した Scenario を、`feature_id` に置く。Feature は `unguaranteed` でなくなる。
 fn guarantee(repo: &Repo, feature_id: &str, uid: &str, id: &str, feature_uid: &str) {
     let sc = Sc {
         feature_uid,
@@ -853,7 +852,6 @@ fn without_uid(text: &str) -> String {
     }
 }
 
-/// 行から ` (<種別>)` を除く。
 fn without_kind(text: &str) -> String {
     ["undeclared", "manual", "automated"]
         .iter()

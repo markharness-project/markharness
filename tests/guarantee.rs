@@ -1,5 +1,3 @@
-//! `status` の、Feature の保証(`unguaranteed`)と Binding(`binding_stale`)の判定。
-
 mod common;
 
 use std::fs;
@@ -12,7 +10,6 @@ fn requirement(statement: &str) -> String {
     )
 }
 
-/// `scenarios` は、Scenario の `id`。Feature `feat-a` に、順に作る。
 fn input(scenarios: &[&str]) -> String {
     let mut out = requirement("s");
     out += "features:\n  - id: feat-a\n    title: 題名\n    authored_by: human\n    \
@@ -29,7 +26,6 @@ fn input(scenarios: &[&str]) -> String {
     out
 }
 
-/// 初期化したリポジトリに `input` を `apply` し、作られた Scenario の UID を、作った順に返す。
 fn workspace_in(repo: &Repo, scenarios: &[&str]) -> Vec<String> {
     assert_eq!(repo.run(&["init"]).code, 0);
     let run = apply(repo, &input(scenarios));
@@ -153,7 +149,6 @@ fn ac_109_unguaranteed_is_judged_apart_from_the_other_states_of_the_feature() {
     let (repo, _) = workspace(&[]);
     let by = ["review", "--all-unreviewed", "--by", "tester"];
     assert_eq!(repo.run(&by).code, 0);
-    // suspect(本文が変わる)、dangling(要求が rejected)、unreviewed(authored_by が変わる)。
     let req = ".markharness/requirements/req-a.yml";
     let text = fs::read_to_string(repo.path().join(req)).unwrap();
     let text = text
@@ -187,7 +182,6 @@ fn write(repo: &Repo, rel: &str, content: impl AsRef<[u8]>) {
     fs::write(repo.path().join(rel), content).unwrap();
 }
 
-/// `uid` の Scenario に、`path#keyword` を検証先とする `mode: automated` を、`autocrlf` の設定で宣言する。
 fn bind_with(repo: &Repo, uid: &str, targets: &[&str], autocrlf: &str) {
     let mut args = vec!["bind", uid, "--mode", "automated"];
     for t in targets {
@@ -212,7 +206,6 @@ fn stale_mark(run: &Run) -> Option<&str> {
         .and_then(|l| l.find("binding_stale").map(|i| &l[i..]))
 }
 
-/// 検証先 `t.txt#kw` を宣言した Scenario が 1 つあり、`content` を `t.txt` に置いた作業ツリー。
 fn bound(content: impl AsRef<[u8]>) -> (Repo, String) {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "t.txt", content);
@@ -271,12 +264,10 @@ fn ac_008_a_work_tree_made_crlf_only_by_autocrlf_is_not_stale() {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "t.txt", "a\nkw\n");
     bind_with(&repo, &uids[0], &["t.txt#kw"], "true");
-    // `core.autocrlf=true` のチェックアウトが作る、作業ツリーだけの CRLF。
     write(&repo, "t.txt", "a\r\nkw\r\n");
     let bytes = fs::read(repo.path().join("t.txt")).unwrap();
     assert!(bytes.windows(2).any(|w| w == b"\r\n"));
     assert_clean(&stale_status(&repo, "true"));
-    // 対照。autocrlf が無ければ、同じ作業ツリーは格納内容が変わり、binding_stale になる。
     assert_stale(
         &stale_status(&repo, "false"),
         "binding_stale (t.txt#kw: fingerprint differs)",
@@ -355,7 +346,6 @@ fn ac_110_every_target_gets_its_own_reason_whatever_the_review_state_of_the_scen
     write(&repo, "edited.txt", "kw!\n");
     write(&repo, "gone.txt", "other\n");
     let mark = "binding_stale (moved.txt#kw: not a regular file; edited.txt#kw: fingerprint differs; gone.txt#kw: keyword not found)";
-    // Scenario が unreviewed のとき。
     let run = stale_status(&repo, "false");
     assert_stale(&run, mark);
     let row = run
@@ -370,7 +360,6 @@ fn ac_110_every_target_gets_its_own_reason_whatever_the_review_state_of_the_scen
         )),
         "{row}"
     );
-    // 確認済みのとき。Feature の下に出て、bind に渡せる UID を添える。
     let by = ["review", "--all-unreviewed", "--by", "tester"];
     assert_eq!(repo.run(&by).code, 0);
     let run = stale_status(&repo, "false");
@@ -404,7 +393,6 @@ fn ac_093_an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
     assert_eq!(run.code, 2, "stdout: {}", run.stdout);
     assert!(run.stderr.contains("Git"), "stderr: {}", run.stderr);
     assert_eq!(run.diff(), Diff::default());
-    // Git を実行できないときも、同じ。
     let run = repo.run_with_path(empty.path(), &["status"]);
     assert_eq!(run.code, 2, "stdout: {}", run.stdout);
 }
@@ -427,7 +415,6 @@ fn ac_061_fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states() {
     assert_eq!(fail_on("binding_stale"), 1);
     assert_eq!(fail_on(all), 1);
     assert_eq!(fail_on("unguaranteed"), 0);
-    // 検証手段が未宣言の Scenario を足すと、unguaranteed も 1 を返す。
     fs::remove_file(
         repo.path()
             .join(format!(".markharness/bindings/{}.yml", uids[1])),

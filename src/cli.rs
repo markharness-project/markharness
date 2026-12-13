@@ -376,13 +376,9 @@ fn review(
         .cloned()
         .map(Request::Named)
         .chain(
-            review::selected(
-                &judge::judge(&checked, &judge::Observations::new()),
-                all_unreviewed,
-                all_suspect,
-            )
-            .into_iter()
-            .map(Request::Swept),
+            review::selected(&judge::judge(&checked, None), all_unreviewed, all_suspect)
+                .into_iter()
+                .map(Request::Swept),
         )
         .collect();
     let reviewer = match review::reviewer_name(root, by) {
@@ -418,7 +414,7 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
         Ok(observations) => observations,
         Err(e) => return fail(e),
     };
-    let report = judge::judge(&checked, &observations);
+    let report = judge::judge(&checked, Some(&observations));
     print_report(&report);
     if fail_on.iter().any(|s| report.present().contains(s)) {
         Exit::Findings
@@ -427,7 +423,6 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
     }
 }
 
-/// `mode: automated` の Binding が無ければ、Git を使わない。
 fn observe_bindings(
     root: &std::path::Path,
     checked: &Checked,
