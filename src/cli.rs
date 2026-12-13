@@ -517,18 +517,17 @@ fn feature_rows_under(
                 format!("dangling (the requirement {uid} does not exist)")
             });
         }
-        match &f.unguaranteed {
-            None => {}
-            Some(judge::Unguaranteed::NoScenario) => {
-                marks.push("unguaranteed (no scenario)".to_string());
-            }
-            Some(judge::Unguaranteed::Undeclared(uids)) => {
-                let uids: Vec<String> = uids.iter().map(ToString::to_string).collect();
-                marks.push(format!(
-                    "unguaranteed (no verification declared for scenario {})",
-                    uids.join(", ")
-                ));
-            }
+        if let Some(unguaranteed) = &f.unguaranteed {
+            marks.push(match unguaranteed {
+                judge::Unguaranteed::NoScenario => "unguaranteed (no scenario)".to_string(),
+                judge::Unguaranteed::Undeclared(uids) => {
+                    let uids: Vec<String> = uids.iter().map(ToString::to_string).collect();
+                    format!(
+                        "unguaranteed (no verification declared for scenario {})",
+                        uids.join(", ")
+                    )
+                }
+            });
         }
         let scenarios: Vec<_> = report
             .scenarios
