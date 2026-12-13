@@ -92,7 +92,7 @@ impl Declaration<'_> {
                             return Err(format!("{path} is not a regular file: {why}"));
                         }
                     };
-                    if !contains(&stored, keyword.as_bytes()) {
+                    if !keyword.found_in(&stored) {
                         return Err(format!(
                             "the keyword {:?} is not found in {path}",
                             keyword.to_string()
@@ -134,22 +134,5 @@ impl Declaration<'_> {
                 self.scenario_id, self.case_uid
             ),
         })
-    }
-}
-
-fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.windows(needle.len()).any(|w| w == needle)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn matching_is_case_sensitive_and_works_on_bytes() {
-        assert!(contains(b"say Hello", b"Hello"));
-        assert!(!contains(b"say Hello", b"hello"));
-        assert!(contains(&[0xff, b'a', 0xfe], b"a"));
-        assert!(!contains(b"", b"a"));
     }
 }

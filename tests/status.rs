@@ -598,22 +598,6 @@ fn ac_027_accepted_with_unknowns_cannot_be_a_fail_on_state() {
 }
 
 #[test]
-fn ac_061_fail_on_with_states_unavailable_in_mvp_is_rejected_with_2() {
-    for state in ["unguaranteed", "binding_stale"] {
-        // 状態の有無にかかわらず 2 になる。構造エラーがあっても 1 にならない。
-        for repo in [initialized(), valid_workspace()] {
-            let run = repo.run(&["status", "--fail-on", state]);
-            assert_eq!(run.code, 2, "{state}: {}", run.stderr);
-            assert!(run.stderr.contains(state), "stderr: {}", run.stderr);
-            assert_eq!(run.diff(), Diff::default());
-        }
-        let repo = valid_workspace();
-        let run = repo.run(&["status", "--fail-on", &format!("dangling,{state}")]);
-        assert_eq!(run.code, 2, "{state}: {}", run.stderr);
-    }
-}
-
-#[test]
 fn ac_061_fail_on_with_unknown_state_name_is_rejected_with_2() {
     let repo = valid_workspace();
     let run = repo.run(&["status", "--fail-on", "nonsense"]);
@@ -629,7 +613,7 @@ fn ac_061_rejection_takes_precedence_over_structure_errors() {
         ".markharness/requirements/req-a.yml",
         requirement(U1, "other-id"),
     );
-    let run = repo.run(&["status", "--fail-on", "unguaranteed"]);
+    let run = repo.run(&["status", "--fail-on", "nonsense"]);
     assert_eq!(run.code, 2, "stderr: {}", run.stderr);
 }
 
@@ -751,6 +735,7 @@ fn ac_057_strictdoc_is_not_run_without_source_requirements() {
 
 const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
 const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
+const U6: &str = "01J8FFFFFFFFFFFFFFFFFFFFFF";
 
 // 次の値は、Python で、L3 の JSON 形式から独立に求めた。
 const STATEMENT_HASH: &str = "6b2676d80da84264c9c704f58ab4ba961651f6e4de14d639e54431c44fd5da8e";
@@ -845,6 +830,16 @@ fn scenario_workspace() -> Repo {
     repo
 }
 
+fn guarantee(repo: &Repo, feature_id: &str, uid: &str, id: &str, feature_uid: &str) {
+    let sc = Sc {
+        feature_uid,
+        ..Sc::reviewed(uid, id)
+    };
+    sc.write_to(repo, feature_id);
+    let run = repo.run(&["bind", uid, "--mode", "manual"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+}
+
 fn has_line(run: &Run, line: &str) -> bool {
     run.stdout.lines().any(|l| l == line)
 }
@@ -857,6 +852,14 @@ fn without_uid(text: &str) -> String {
     }
 }
 
+fn without_kind(text: &str) -> String {
+    ["undeclared", "manual", "automated"]
+        .iter()
+        .fold(text.to_string(), |t, kind| {
+            t.replacen(&format!(" ({kind})"), "", 1)
+        })
+}
+
 /// Feature の下に字下げして並ぶ Scenario の行を、`<feature>/<scenario>[: <状態>]` に直したもの(UID は除く)。
 /// 状態の理由(括弧書き)も除く。
 fn scenario_lines(run: &Run) -> Vec<String> {
@@ -864,7 +867,7 @@ fn scenario_lines(run: &Run) -> Vec<String> {
     let mut out = Vec::new();
     for line in run.stdout.lines() {
         if let Some(rest) = line.strip_prefix("    scenario ") {
-            let row = without_uid(rest);
+            let row = without_kind(&without_uid(rest));
             let row = row.split(" (").next().unwrap_or(&row).to_string();
             out.push(format!("{feature}/{row}"));
         } else if let Some(rest) = line.strip_prefix("  feature ") {
@@ -1071,12 +1074,20 @@ fn ac_114_rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
     let run = status(&repo);
     assert_eq!(run.code, 0, "{}", run.stderr);
     assert!(
-        has_line(&run, &format!("  feature feat-a [{U2}]: unreviewed")),
+        has_line(
+            &run,
+            &format!(
+                "  feature feat-a [{U2}]: unreviewed, unguaranteed (no verification declared for scenario {U4})"
+            )
+        ),
         "{}",
         run.stdout
     );
     assert!(
-        has_line(&run, &format!("    scenario sc-a [{U4}]: unreviewed")),
+        has_line(
+            &run,
+            &format!("    scenario sc-a (undeclared) [{U4}]: unreviewed")
+        ),
         "{}",
         run.stdout
     );
@@ -1100,12 +1111,17 @@ fn ac_115_a_feature_with_only_scenario_states_is_listed_without_uid() {
         ..Sc::reviewed(U4, "sc-a")
     };
     sc.write_to(&repo, "feat-a");
-    Sc::reviewed(U5, "sc-b").write_to(&repo, "feat-a");
+    guarantee(&repo, "feat-a", U5, "sc-b", U2);
+    repo.run(&["bind", U4, "--mode", "manual"]);
     second_feature_for_move(&repo, "仕様", DESC_HASH);
+    guarantee(&repo, "feat-b", U6, "sc-c", U3);
     let run = status(&repo);
     assert!(has_line(&run, "  feature feat-a"), "{}", run.stdout);
     assert!(
-        has_line(&run, &format!("    scenario sc-a [{U4}]: unreviewed")),
+        has_line(
+            &run,
+            &format!("    scenario sc-a (manual) [{U4}]: unreviewed")
+        ),
         "{}",
         run.stdout
     );
@@ -1127,7 +1143,7 @@ fn ac_116_a_suspect_scenario_carries_its_reason() {
         has_line(
             &run,
             &format!(
-                "    scenario sc-a [{U4}]: suspect (the description of the feature differs from the reviewed one)"
+                "    scenario sc-a (undeclared) [{U4}]: suspect (the description of the feature differs from the reviewed one)"
             )
         ),
         "{}",
@@ -1176,13 +1192,19 @@ fn ac_055_rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
 fn requirement_lines(run: &Run) -> Vec<&str> {
     run.stdout
         .lines()
-        .filter(|l| !l.starts_with(' ') && !l.starts_with("Listed ") && !l.starts_with('('))
+        .filter(|l| {
+            !l.starts_with(' ')
+                && !l.starts_with("Listed ")
+                && !l.starts_with("Manual verification")
+                && !l.starts_with('(')
+        })
         .collect()
 }
 
 #[test]
 fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
     let repo = scenario_workspace();
+    guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     write(
         &repo,
         ".markharness/requirements/req-b.yml",
@@ -1201,9 +1223,8 @@ fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
         "{}",
         run.stdout
     );
-    assert_eq!(
-        run.stdout.lines().last(),
-        Some("Listed 1 of 3 requirements."),
+    assert!(
+        has_line(&run, "Listed 1 of 3 requirements."),
         "{}",
         run.stdout
     );
@@ -1212,11 +1233,12 @@ fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
 #[test]
 fn ac_117_the_footer_is_printed_when_nothing_is_listed() {
     let repo = scenario_workspace();
+    guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     let run = status(&repo);
     assert_eq!(run.code, 0, "{}", run.stderr);
     assert_eq!(
-        run.stdout.trim_end(),
-        "Listed 0 of 1 requirements.",
+        run.stdout.lines().next(),
+        Some("Listed 0 of 1 requirements."),
         "{}",
         run.stdout
     );
@@ -1225,6 +1247,7 @@ fn ac_117_the_footer_is_printed_when_nothing_is_listed() {
 #[test]
 fn ac_117_accepted_with_unknowns_is_listed() {
     let repo = scenario_workspace();
+    guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     write(
         &repo,
         ".markharness/requirements/req-a.yml",
@@ -1245,14 +1268,14 @@ fn ac_117_a_requirement_with_a_feature_to_list_is_listed_without_a_state() {
     let run = status(&repo);
     assert_eq!(requirement_lines(&run), vec!["req-a"], "{}", run.stdout);
     assert!(
-        has_line(&run, &format!("  feature feat-a [{U2}]: unreviewed")),
+        has_line(
+            &run,
+            &format!("  feature feat-a [{U2}]: unreviewed, unguaranteed (no scenario)")
+        ),
         "{}",
         run.stdout
     );
-    assert_eq!(
-        run.stdout.lines().last(),
-        Some("Listed 1 of 1 requirements.")
-    );
+    assert!(has_line(&run, "Listed 1 of 1 requirements."));
 }
 
 #[test]
@@ -1270,9 +1293,8 @@ fn ac_117_a_missing_requirement_is_in_neither_count() {
         "{}",
         run.stdout
     );
-    assert_eq!(
-        run.stdout.lines().last(),
-        Some("Listed 1 of 1 requirements."),
+    assert!(
+        has_line(&run, "Listed 1 of 1 requirements."),
         "{}",
         run.stdout
     );

@@ -121,6 +121,16 @@ impl Repo {
         self.run_with(Path::new(""), args, Some(path), &[])
     }
 
+    /// 外側の環境の `GIT_CONFIG_*` によらず、`core.autocrlf` を `value` にして実行する。
+    pub fn run_with_autocrlf(&self, args: &[&str], value: &str) -> Run {
+        let envs = [
+            ("GIT_CONFIG_COUNT", "1"),
+            ("GIT_CONFIG_KEY_0", "core.autocrlf"),
+            ("GIT_CONFIG_VALUE_0", value),
+        ];
+        self.run_with(Path::new(""), args, None, &envs)
+    }
+
     pub fn run_without_global_git_config(&self, args: &[&str]) -> Run {
         let envs = [("GIT_CONFIG_GLOBAL", "NUL"), ("GIT_CONFIG_SYSTEM", "NUL")];
         self.run_with(Path::new(""), args, None, &envs)
