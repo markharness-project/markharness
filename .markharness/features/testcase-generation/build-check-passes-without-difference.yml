@@ -1,0 +1,8 @@
+uid: 01M9QNV9V8PKS2VYF57CTP3R9T
+id: build-check-passes-without-difference
+title: 差分が無ければ、build --check は成功する
+authored_by: ai
+steps:
+- build のあと、何も変えずに build --check を実行する
+results:
+- 終了コード0を返す

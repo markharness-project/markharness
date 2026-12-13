@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6ARZ610XYG1HJRZM7
+id: target-without-hash-is-rejected
+title: '# の無い --target を拒否する'
+authored_by: ai
+steps:
+- '--target の値に # を書かずに bind する'
+results:
+- 何も書かず、終了コード2を返す

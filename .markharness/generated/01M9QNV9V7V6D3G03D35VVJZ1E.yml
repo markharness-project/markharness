@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V7V6D3G03D35VVJZ1E
+case_revision: 807f2820ee39ad7cbb311af6b76a49b04397eac3fa2a05a49a825924954805b2
+feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+id: missing-mid-is-structure-error
+title: StrictDoc に無い MID は、構造エラーになる
+steps:
+- source.mid に、StrictDoc の要求に無い MID を置く
+- status を実行する
+results:
+- 構造エラーを報告し、終了コード1を返す

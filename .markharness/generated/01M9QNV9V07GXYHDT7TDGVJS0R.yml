@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V07GXYHDT7TDGVJS0R
+case_revision: d9c1109813f57a83a277cb9ad9818deb81825f46278a5aa89875b8e207081033
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: review-survives-release-tags
+title: リリースのタグをまたいでも、確認が残る
+steps:
+- Feature を確認する
+- リリースのタグを付け、次の変更を重ねる
+results:
+- 確認が残る

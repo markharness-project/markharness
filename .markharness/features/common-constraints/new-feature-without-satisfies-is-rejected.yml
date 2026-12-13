@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4SS49S3135TR42D60
+id: new-feature-without-satisfies-is-rejected
+title: satisfies の無い新しい Feature を拒否する
+authored_by: ai
+steps:
+- apply の入力で、新しい Feature の satisfies を省く
+results:
+- 構造エラーで拒否し、何も書き込まない

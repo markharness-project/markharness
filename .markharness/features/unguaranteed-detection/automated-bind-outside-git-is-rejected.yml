@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6GSA4Y104SP3KCN6T
+id: automated-bind-outside-git-is-rejected
+title: Git の外では、automated の bind を拒否する
+authored_by: ai
+steps:
+- プロジェクトルートが Git の作業ツリーの外で、bind --mode automated を実行する
+results:
+- 何も書かず、終了コード2を返す

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5NDDNXX02XMKF6XKJ
+id: removing-requirement-with-all-features-is-approved
+title: 要求と関連 Feature をすべて削除する変更は、責任者が承認で確かめる
+authored_by: ai
+steps:
+- 要求と、関連する Feature をすべて削除する PR を作る
+results:
+- ツールは判定状態を出さないので、PR の差分を責任者が確かめて承認する

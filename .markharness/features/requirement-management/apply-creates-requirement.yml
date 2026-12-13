@@ -1,0 +1,9 @@
+uid: 01M9QNV9V549RMZAT0821060AS
+id: apply-creates-requirement
+title: apply は、新しい要求に UID を発行して書く
+authored_by: ai
+steps:
+- apply の入力に、uid の無い要求を書く
+results:
+- UID を発行し、結果に出力する
+- requirements/<id>.yml を書く

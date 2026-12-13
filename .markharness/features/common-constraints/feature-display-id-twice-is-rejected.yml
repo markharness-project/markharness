@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3VEXGJS15WCEMAYNA
+id: feature-display-id-twice-is-rejected
+title: Feature の表示IDが入力の中で重なると、拒否する
+authored_by: ai
+steps:
+- apply の入力で、新しい Feature 2件に、同じ表示IDを付ける
+results:
+- 構造エラーで拒否し、何も書き込まない

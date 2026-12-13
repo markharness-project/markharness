@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V8CYRVF5Z8T7E7D8PH
+case_revision: 3948fbe76c8be17751075c4b8fe0f02dae8b038c18d6f877032ed5984cadff78
+feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+id: requirement-update-changes-only-written-fields
+title: uid で要求を更新すると、書いたフィールドだけが変わる
+steps:
+- apply の入力に、既存の要求の uid と、一部のフィールドだけを書く
+results:
+- 書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つ

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5204A3EHZYGSFTGDW
+id: removing-feature-after-moving-scenarios
+title: 配下の Scenario を移せば、Feature を削除できる
+authored_by: ai
+steps:
+- 配下の Scenario を同じ入力で別の Feature へ移し、元の Feature を remove する
+results:
+- 反映後に Scenario が残らないので、削除できる

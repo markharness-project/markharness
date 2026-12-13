@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6FYQ3NSVBBRM7F63C
+case_revision: 3b31920a91bfc5dfffa772e7e0a8ae68ee03e206f5a6d70392c42e11d9d0c369
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: manual-bind-needs-no-git
+title: mode manual の bind は、Git が無くても動く
+steps:
+- プロジェクトルートが Git の作業ツリーの外で、bind --mode manual を実行する
+results:
+- Binding を書く(mode manual)

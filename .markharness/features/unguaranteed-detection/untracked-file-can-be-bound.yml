@@ -1,0 +1,10 @@
+uid: 01M9QNV9V6Y0QQKDN1396VF8C7
+id: untracked-file-can-be-bound
+title: Git の管理外のファイルにも bind できる
+authored_by: ai
+steps:
+- Git の管理外(untracked だけで、除外されていない)ファイルに bind する
+- そのファイルをコミットする
+results:
+- 宣言できる
+- コミット後も binding_stale にならない

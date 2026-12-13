@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V1Q47XF4A4Z5YX5AXN
+case_revision: bd7ac8f8de567509331d40c43dc304585a50df3c6bd93a34ed64653274f435d1
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: uid-and-bulk-options-review-once
+title: UID と一括の指定を併用しても、1回だけ確認する
+steps:
+- 同じ Feature を、UID と --all-unreviewed と --all-suspect で選んで review を実行する
+results:
+- その Feature を1回だけ確認する

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1Q47XF4A4Z5YX5AXN
+id: uid-and-bulk-options-review-once
+title: UID と一括の指定を併用しても、1回だけ確認する
+authored_by: ai
+steps:
+- 同じ Feature を、UID と --all-unreviewed と --all-suspect で選んで review を実行する
+results:
+- その Feature を1回だけ確認する

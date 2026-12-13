@@ -1,0 +1,11 @@
+uid: 01M9QNV9V8FZ20QT6ASVDDXNCR
+id: unstated-requirements-are-not-listed
+title: 判定状態の付かない要求は出さず、末尾に数を出す
+authored_by: ai
+steps:
+- 判定状態の付かない要求と、判定状態の付く要求を置く
+- status を実行する
+results:
+- 判定状態の付かない要求を出さない
+- unsatisfied または accepted_with_unknowns が付く要求と、下に出す機能がある要求は出す
+- 末尾に、要求の総数と、出した要求の数を添える

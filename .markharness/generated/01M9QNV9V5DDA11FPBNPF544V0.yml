@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V5DDA11FPBNPF544V0
+case_revision: 491c2029c18c626c2046c00ea8b066808396fb6474cccbd1f2ed983a6eb634dc
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: feature-update-without-satisfies-skips-check
+title: satisfies を書かない Feature の更新は、保存済みの参照を確かめない
+steps:
+- 要求を削除し、それを指す Feature を、satisfies を書かずに更新する
+results:
+- apply は拒否しない
+- status が dangling と判定する

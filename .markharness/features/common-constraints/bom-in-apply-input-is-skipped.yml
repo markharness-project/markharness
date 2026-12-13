@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3M67TY8F96F68ETFG
+id: bom-in-apply-input-is-skipped
+title: apply の入力の先頭の BOM を読み飛ばす
+authored_by: ai
+steps:
+- apply の入力ファイルの先頭に、UTF-8 の BOM を付ける
+results:
+- BOM を読み飛ばし、BOM が無い場合と同じ結果になる

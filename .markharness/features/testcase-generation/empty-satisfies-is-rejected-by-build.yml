@@ -1,0 +1,9 @@
+uid: 01M9QNV9V7S7KMRYNMZR42Z34X
+id: empty-satisfies-is-rejected-by-build
+title: satisfies が空の Feature があると、build が拒否する
+authored_by: ai
+steps:
+- Feature の satisfies を空にする
+- build を実行する
+results:
+- build が構造エラーで拒否する

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V2ZGWMT48NJMV8Z4DX
+id: refresh-updates-only-fingerprints
+title: bind --refresh は、fingerprint だけを更新する
+authored_by: ai
+steps:
+- 検証先を変える
+- bind --refresh を実行する
+results:
+- fingerprint だけが現在の内容に変わり、ほかは変わらない

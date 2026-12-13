@@ -1,0 +1,9 @@
+uid: 01M9QNV9V452TA86AVBXM50HPV
+id: emptied-feature-directory-is-removed
+title: Feature の rename や削除で空になったディレクトリを消す
+authored_by: ai
+steps:
+- Feature を rename または削除し、元の features/<id>/ を空にする
+results:
+- 空になったディレクトリも削除する
+- feature.yml 以外のファイルがあれば、残す

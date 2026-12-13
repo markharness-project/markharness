@@ -1,0 +1,8 @@
+uid: 01M9QNV9V55NMWEPYWW2C2HEWY
+id: scenario-rename-keeps-binding
+title: Scenario の表示IDを変えても、Binding が残る
+authored_by: ai
+steps:
+- Binding を持つ Scenario の id を変える
+results:
+- Binding のファイルは変わらない

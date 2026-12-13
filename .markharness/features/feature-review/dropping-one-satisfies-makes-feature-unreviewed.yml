@@ -1,0 +1,8 @@
+uid: 01M9QNV9V0S04D9VNXYHDGWE6B
+id: dropping-one-satisfies-makes-feature-unreviewed
+title: satisfies から1件を外すと、Feature が unreviewed になる
+authored_by: ai
+steps:
+- Feature の satisfies から1件を解除する(残りは1件以上)
+results:
+- Feature が unreviewed になり、review まで残る

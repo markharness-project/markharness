@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6TQJGTB4KAWTK8YDA
+id: feature-authored-by-rewrite-makes-it-unreviewed
+title: Feature の authored_by を ai から human に書き換えると、unreviewed になる
+authored_by: ai
+steps:
+- 確認済みの Feature の authored_by を、ai から human に書き換える
+results:
+- unreviewed になる

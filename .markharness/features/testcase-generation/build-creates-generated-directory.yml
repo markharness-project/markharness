@@ -1,0 +1,9 @@
+uid: 01M9QNV9V8W0VX9JS7BFR4AW11
+id: build-creates-generated-directory
+title: generated が無ければ、build が作る
+authored_by: ai
+steps:
+- generated/ を削除する
+- Scenario がある状態で build を実行する
+results:
+- generated/ を作り、TestCase を書く

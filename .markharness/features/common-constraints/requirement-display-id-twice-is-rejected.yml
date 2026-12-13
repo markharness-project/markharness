@@ -1,0 +1,8 @@
+uid: 01M9QNV9V35G5Y04YBCHF5HHTG
+id: requirement-display-id-twice-is-rejected
+title: 要求の表示IDが入力の中で重なると、拒否する
+authored_by: ai
+steps:
+- apply の入力で、新しい要求2件に、同じ表示IDを付ける
+results:
+- 構造エラーで拒否し、何も書き込まない

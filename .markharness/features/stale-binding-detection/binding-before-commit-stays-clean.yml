@@ -1,0 +1,10 @@
+uid: 01M9QNV9V2MK787DCX9E9WX6AJ
+id: binding-before-commit-stays-clean
+title: コミット前のファイルに bind しても、コミット後に binding_stale にならない
+authored_by: ai
+steps:
+- コミット前の検証先ファイルに bind する
+- そのままコミットする
+results:
+- コミット後も binding_stale にならない
+- 作業ツリーだけが core.autocrlf で CRLF になっても同じである

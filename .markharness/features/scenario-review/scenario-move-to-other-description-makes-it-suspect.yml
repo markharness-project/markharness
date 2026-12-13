@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1CKD8Q9DTT2XRHMMZ
+id: scenario-move-to-other-description-makes-it-suspect
+title: Scenario を機能仕様の違う Feature へ移すと、unreviewed と suspect になる
+authored_by: ai
+steps:
+- Scenario を別の Feature へ移す(機能仕様が異なる)
+results:
+- unreviewed と suspect になる

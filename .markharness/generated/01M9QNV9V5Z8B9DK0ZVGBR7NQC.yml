@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V5Z8B9DK0ZVGBR7NQC
+case_revision: 27f58fd47da89e3f6f3ac6ac15f140b02700f53b0e1e26cb1c8f75c06c44c97e
+feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+id: accepted-with-unknowns-is-shown
+title: 不明点を残した accepted の要求に、参考情報を出す
+steps:
+- 不明点を残したまま、要求を accepted にする
+- status を実行する
+results:
+- 参考情報 accepted_with_unknowns が表示される

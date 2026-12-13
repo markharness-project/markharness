@@ -1,0 +1,8 @@
+uid: 01M9QNV9V2KT9WF70NBWYYYRGT
+id: target-turned-directory-or-link-is-stale
+title: 検証先があとからディレクトリやリンクになると、binding_stale になる
+authored_by: ai
+steps:
+- bind したあとで、検証先のパスを、ディレクトリまたはシンボリックリンクにする
+results:
+- binding_stale になる(path が通常のファイルとして存在しない)

@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V7RFP22NJNXS6BC4XB
+case_revision: e54747c8c8a8c575c62b81acca57e696fa1ff478966e81eec7292c11a30abe7c
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: second-build-changes-nothing
+title: 2回目の build は、何も変えない
+steps:
+- build を2回実行する
+results:
+- 2回目の build は、生成物を変えない

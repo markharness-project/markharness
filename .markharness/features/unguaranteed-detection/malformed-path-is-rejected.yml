@@ -1,0 +1,9 @@
+uid: 01M9QNV9V63DZSYDM035KKVT4F
+id: malformed-path-is-rejected
+title: 書式に反する path を拒否する
+authored_by: ai
+steps:
+- --target の path を、絶対パス、\ を含む、. または .. を含む、/ で終わる、のどれかにする
+results:
+- bind が何も書かず、終了コード2を返す
+- 保存済みのファイルに同じ path があれば、build が構造エラーで拒否する

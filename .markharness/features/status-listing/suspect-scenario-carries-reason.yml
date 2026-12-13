@@ -1,0 +1,8 @@
+uid: 01M9QNV9V8AZR9SBM1PG1AJ3WC
+id: suspect-scenario-carries-reason
+title: suspect の Scenario に理由を添える
+authored_by: ai
+steps:
+- Scenario が suspect の状態で status を実行する
+results:
+- 所属 Feature の機能仕様が確認時と違う、という理由を添える

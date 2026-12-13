@@ -1,0 +1,9 @@
+uid: 01M9QNV9V36MSG4BZMTTAGNKFG
+id: non-matching-file-names-are-ignored
+title: 書式仕様に合わない名前のファイルは、読まない
+authored_by: ai
+steps:
+- 管理ディレクトリの中に、書式仕様に定めた名前に合わないファイル(.keep を含む)を置く
+- status を実行する
+results:
+- そのファイルを読まず、構造エラーにしない

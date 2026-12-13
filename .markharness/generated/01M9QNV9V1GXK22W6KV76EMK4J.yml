@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V1GXK22W6KV76EMK4J
+case_revision: d1a13684e5f2cf13289cb4816788bf86a56921dba1c7f50a9d17ceb31a50513e
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: procedure-change-makes-only-its-users-unreviewed
+title: 共通手順を変えると、参照する Scenario だけが unreviewed になる
+steps:
+- 共通手順を変更する
+results:
+- 参照する Scenario だけが unreviewed になる

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V40B1KPZPAX37ZK1VE
+id: swapping-display-ids-keeps-both-files
+title: 2つの要求の表示IDを入れ替えても、両方のファイルが残る
+authored_by: ai
+steps:
+- 2つの要求の id を入れ替える
+results:
+- 両方のファイルが、入れ替えた id のパスに、それぞれの UID で残る

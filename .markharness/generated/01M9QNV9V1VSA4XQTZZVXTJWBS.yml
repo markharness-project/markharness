@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V1VSA4XQTZZVXTJWBS
+case_revision: 3eec3503fa7a308588f3bbdbbbbd9e84939c200ee40b4fa887a9669ce3fe56bc
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: never-reviewed-feature-is-unreviewed
+title: 確認の記録が無い Feature は、unreviewed になる
+steps:
+- reviewed の無い Feature を置く
+- status --fail-on unreviewed を実行する
+- その Feature を review してから、もう一度実行する
+results:
+- 最初は unreviewed で終了コード1を返す
+- 確認のあとは終了コード0を返す

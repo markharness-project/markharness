@@ -1,0 +1,8 @@
+uid: 01M9QNV9V2HAJ7E94GADBSRKP9
+id: requirement-change-does-not-touch-scenario
+title: 要求の本文を変えても、Scenario は変わらない
+authored_by: ai
+steps:
+- 要求の本文を変更する
+results:
+- Scenario は変化しない

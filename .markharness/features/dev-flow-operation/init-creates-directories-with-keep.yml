@@ -1,0 +1,9 @@
+uid: 01M9QNV9V7P6WPYYAE5MTDS1J5
+id: init-creates-directories-with-keep
+title: init は、設定ファイルと4つのディレクトリを作る
+authored_by: ai
+steps:
+- init を実行する
+results:
+- config.yml と4つのディレクトリを作り、各ディレクトリに空の .keep を置く
+- すでにあるディレクトリに .keep が無いときは、足す

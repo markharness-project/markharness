@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V8FFNHWRN6A5FSGGB1
+case_revision: 5a7b28545b49121a48a467b6284328dfeb25e017028bc5c67a3b6bd7a721db66
+feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+id: apply-writes-scenario-under-feature
+title: Scenario は、所属 Feature のディレクトリに書かれる
+steps:
+- apply の入力で、Feature の scenarios に Scenario を書く
+results:
+- features/<feature-id>/<scenario-id>.yml に書く
+- status が構造エラーなしで読める

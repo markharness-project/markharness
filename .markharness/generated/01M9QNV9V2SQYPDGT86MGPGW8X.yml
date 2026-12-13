@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V2SQYPDGT86MGPGW8X
+case_revision: 8031dfc2c4a747f659d7fc7362522bc19ac34372bc69ff93d397fb1eb3e1ba3a
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: scenario-review-uses-expanded-steps
+title: Scenario の確認は、共通手順を展開した形で記録する
+steps:
+- 共通手順を use で参照する Scenario を review する
+results:
+- 共通手順を展開した steps と results から算出した case_revision を記録する

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V4ZAVFE7VV63W118X7
+id: requirement-rename-moves-file
+title: 要求の表示IDを変えると、ファイルが移る
+authored_by: ai
+steps:
+- 要求の id を変える
+results:
+- 旧パスを削除して新パスに書き、結果に旧パスを出力する
+- UID は変わらない

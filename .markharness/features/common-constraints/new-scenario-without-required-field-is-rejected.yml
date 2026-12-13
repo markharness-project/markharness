@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4KJWHV8YYSB80TVTQ
+id: new-scenario-without-required-field-is-rejected
+title: 必須フィールドの無い新しい Scenario を拒否する
+authored_by: ai
+steps:
+- apply の入力で、新しい Scenario の results を省く
+results:
+- 構造エラーで拒否し、何も書き込まない

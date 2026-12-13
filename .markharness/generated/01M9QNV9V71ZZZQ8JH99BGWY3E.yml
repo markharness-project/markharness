@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V71ZZZQ8JH99BGWY3E
+case_revision: 40d49b5731d58b46b4170230e3798fe84ce08bbda9564951deb80110a3f6c6f3
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: apply-without-init-asks-for-init
+title: 管理ディレクトリが無いと、apply も init を促す
+steps:
+- .markharness/ の無いディレクトリで apply を実行する
+results:
+- init の実行を促し、終了コード2を返す
+- 何も書き込まない

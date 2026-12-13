@@ -1,0 +1,9 @@
+uid: 01M9QNV9V4EYDBBZ7DYZEXJBY2
+id: bind-stops-on-structure-error
+title: 構造エラーがあると、bind は何も書かない
+authored_by: ai
+steps:
+- 保存したファイルに構造エラーを作る
+- bind を実行する
+results:
+- 何も書き込まず、終了コード1を返す

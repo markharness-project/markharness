@@ -1,0 +1,8 @@
+uid: 01M9QNV9V40S145VJ2JXZ7TEM3
+id: uid-removed-and-declared-is-rejected
+title: 同じ UID を remove と宣言の両方に書くと、拒否する
+authored_by: ai
+steps:
+- apply の入力で、同じ UID を remove と宣言の両方に書く
+results:
+- 構造エラーで拒否し、何も書き込まない

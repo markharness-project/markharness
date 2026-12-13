@@ -1,0 +1,9 @@
+uid: 01M9QNV9V80T7EDMBX9YX2BJZV
+id: feature-description-is-not-in-test-case
+title: 機能仕様を変えても、TestCase は変わらない
+authored_by: ai
+steps:
+- Feature の機能仕様と title を変える
+- build --check を実行する
+results:
+- 差分が無く、終了コード0を返す

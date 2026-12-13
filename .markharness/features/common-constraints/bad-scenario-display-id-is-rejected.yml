@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3P8PTKJF4712JASDK
+id: bad-scenario-display-id-is-rejected
+title: 書式に反する Scenario の表示IDは、構造エラーになる
+authored_by: ai
+steps:
+- Scenario の表示IDを、書式に反するもの、またはファイル名と食い違うものにする
+results:
+- apply と build が構造エラーで拒否する

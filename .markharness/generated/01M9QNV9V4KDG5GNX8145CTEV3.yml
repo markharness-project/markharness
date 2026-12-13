@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V4KDG5GNX8145CTEV3
+case_revision: ead3cbf41c73be7830e477bc3391707f21a77cf81c981c3d73e742cee95243e5
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: review-stops-on-structure-error
+title: 構造エラーがあると、review は何も書かない
+steps:
+- 保存したファイルに構造エラーを作る
+- review を実行する
+results:
+- 何も書き込まず、終了コード1を返す

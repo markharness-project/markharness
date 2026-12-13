@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V69ZW8P8P17FR3W375
+case_revision: f24bfc62d7f4f414bc4c40a25d7d7e0df97607e57e4c6bf6ba4f148182ff93aa
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: automated-bind-records-target
+title: bind --mode automated は、検証先と fingerprint を記録する
+steps:
+- bind --mode automated --target <path>#<keyword> を実行する
+results:
+- bindings/<case_uid>.yml だけを書き、検証先と、その fingerprint を記録する
+- 宣言した Scenario の UID を、結果に出力する

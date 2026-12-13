@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V1SHN0YPKDBETCVDSZ
+case_revision: bfe081261865a3c7c24833737c8fd11180a7d03e1df15f6ea2939d4befbe54bb
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: scenario-selected-twice-is-reviewed-once
+title: 同じ Scenario を何度選んでも、1回だけ確認する
+steps:
+- 同じ Scenario の UID を2回指定し、一括の指定も付けて review を実行する
+results:
+- その Scenario を1回だけ確認する

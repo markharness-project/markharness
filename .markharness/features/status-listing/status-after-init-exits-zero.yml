@@ -1,0 +1,9 @@
+uid: 01M9QNV9V848PTQ1PQQ2Y985NB
+id: status-after-init-exits-zero
+title: init の直後の status は、成功する
+authored_by: ai
+steps:
+- init の直後に status を実行する
+results:
+- 終了コード0を返す
+- ファイルを書かない

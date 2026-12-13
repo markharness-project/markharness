@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V4CZSTRDWSEERKTG3B
+case_revision: 60aeedcf9af3c65db6bf2e44b7dedd071c9128c0bcc753c5fbf711b29afcde9f
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-scenario-uid-is-rejected
+title: 既存の Scenario に当たらない UID の更新を拒否する
+steps:
+- apply の入力で、既存の要素に当たらない UID の Scenario を更新する
+results:
+- 構造エラーで拒否し、何も書き込まない

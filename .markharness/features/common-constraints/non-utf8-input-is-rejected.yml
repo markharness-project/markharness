@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3NCMAQJT5CYTBCZTZ
+id: non-utf8-input-is-rejected
+title: UTF-8 でない入力は、構造エラーになる
+authored_by: ai
+steps:
+- 入力ファイルを UTF-16(BOM つき)にする、または UTF-8 として不正なバイト列を含める
+results:
+- UTF-8 ではないことを示す構造エラーで拒否する

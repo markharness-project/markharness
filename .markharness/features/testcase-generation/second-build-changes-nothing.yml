@@ -1,0 +1,8 @@
+uid: 01M9QNV9V7RFP22NJNXS6BC4XB
+id: second-build-changes-nothing
+title: 2回目の build は、何も変えない
+authored_by: ai
+steps:
+- build を2回実行する
+results:
+- 2回目の build は、生成物を変えない

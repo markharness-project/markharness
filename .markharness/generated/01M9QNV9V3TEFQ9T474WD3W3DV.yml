@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V3TEFQ9T474WD3W3DV
+case_revision: cd2007e94bce29e9ed514da583e7cd3978fabc412648b7f823f7e0ff73e3f91d
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: files-from-bom-input-have-no-bom
+title: BOM つきの入力から書いたファイルに、BOM を付けない
+steps:
+- BOM つきの入力に apply を実行する
+results:
+- 書き出したファイルに BOM が付かない

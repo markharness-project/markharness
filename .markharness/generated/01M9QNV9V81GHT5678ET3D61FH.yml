@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V81GHT5678ET3D61FH
+case_revision: 991cbaded7923b4d07cfafcd9351ae0241bc87e7e550cdbfba708477ab932d4e
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: build-rewrites-differing-file
+title: build は、違う生成物だけを書き直す
+steps:
+- 生成物の1件を手で書き換える
+- build を実行する
+results:
+- 書き換えた生成物だけを書き直し、更新したことを結果に出力する

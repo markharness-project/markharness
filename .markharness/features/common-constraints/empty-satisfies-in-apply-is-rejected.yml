@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3BANDEY6M3SAVXGCK
+id: empty-satisfies-in-apply-is-rejected
+title: apply の入力で satisfies を空にすると、拒否する
+authored_by: ai
+steps:
+- apply の入力で、Feature の satisfies を空にする
+results:
+- apply が構造エラーで拒否する

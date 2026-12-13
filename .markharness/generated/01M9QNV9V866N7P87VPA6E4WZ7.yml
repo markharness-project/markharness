@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V866N7P87VPA6E4WZ7
+case_revision: 026cb89298460cf00f7a2b8b05c228a39d2792a969eed71ee4aac4cac6ea4de5
+feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+id: written-procedures-replace-stored-ones
+title: 書いた共通手順は、保存済みの共通手順を全体で置き換える
+steps:
+- apply の入力で、既存の Feature の procedures を書く
+results:
+- 保存済みの procedures を、書いたもので全体を置き換える

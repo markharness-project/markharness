@@ -1,0 +1,9 @@
+uid: 01M9QNV9V81GHT5678ET3D61FH
+id: build-rewrites-differing-file
+title: build は、違う生成物だけを書き直す
+authored_by: ai
+steps:
+- 生成物の1件を手で書き換える
+- build を実行する
+results:
+- 書き換えた生成物だけを書き直し、更新したことを結果に出力する

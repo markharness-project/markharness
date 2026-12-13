@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1R583MVAWANPNAMTN
+id: given-uid-that-cannot-be-reviewed-stops-bulk
+title: 指定した UID を確認できなければ、一括の確認も止める
+authored_by: ai
+steps:
+- UID を指定し、--all-suspect を併用する。指定した UID は確認できないものにする
+results:
+- 何も書き込まず、終了コード2を返す

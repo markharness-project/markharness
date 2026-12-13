@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6JTS2V8GHQV9JHMJX
+id: scenario-authored-by-rewrite-makes-it-unreviewed
+title: Scenario の authored_by を ai から human に書き換えると、unreviewed になる
+authored_by: ai
+steps:
+- 確認済みの Scenario の authored_by を、ai から human に書き換える
+results:
+- unreviewed になる

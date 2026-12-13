@@ -1,0 +1,10 @@
+uid: 01M9QNV9V2XVKD0491932AJ5DZ
+id: each-stale-target-gets-its-reason
+title: binding_stale の target ごとに理由を出す
+authored_by: ai
+steps:
+- binding_stale の target を複数にする
+- status を実行する
+results:
+- target ごとの理由が、その Scenario と所属 Feature の下に出る
+- Scenario が unreviewed や suspect でも、binding_stale の判定は変わらない

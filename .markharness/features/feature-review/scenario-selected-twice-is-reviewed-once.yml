@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1SHN0YPKDBETCVDSZ
+id: scenario-selected-twice-is-reviewed-once
+title: 同じ Scenario を何度選んでも、1回だけ確認する
+authored_by: ai
+steps:
+- 同じ Scenario の UID を2回指定し、一括の指定も付けて review を実行する
+results:
+- その Scenario を1回だけ確認する

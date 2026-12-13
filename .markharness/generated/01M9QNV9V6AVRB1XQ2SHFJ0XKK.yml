@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V6AVRB1XQ2SHFJ0XKK
+case_revision: 1c2f1c497b90cc6bd19700c8b53bec2a0953b56b03405aa088e59c99b8c90d35
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: scenario-without-binding-makes-feature-unguaranteed
+title: Binding の無い Scenario があると、所属 Feature が unguaranteed になる
+steps:
+- Binding を宣言していない Scenario を置く
+- status --fail-on unguaranteed を実行する
+results:
+- 所属 Feature が unguaranteed になる
+- CI が停止する(終了コード1)

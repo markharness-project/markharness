@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V7FKCH6CXPTVT4RF7E
+case_revision: e9697b1bde35139a6e68bfd2a8807384f9773680c79c5957bc0550a9da6603da
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: apply-and-review-leave-generated-alone
+title: apply と review は、generated を変えない
+steps:
+- apply と review を実行する
+results:
+- generated/ を変えない

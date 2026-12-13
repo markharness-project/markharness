@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V5204A3EHZYGSFTGDW
+case_revision: 5a6e6200828c5efd15ba65e298f8ddcc85d41d87544a1fcdeae097d28ead31a2
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: removing-feature-after-moving-scenarios
+title: 配下の Scenario を移せば、Feature を削除できる
+steps:
+- 配下の Scenario を同じ入力で別の Feature へ移し、元の Feature を remove する
+results:
+- 反映後に Scenario が残らないので、削除できる

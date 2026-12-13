@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4D8FANQVKCG17BKZ6
+id: one-bad-entry-writes-nothing
+title: 1件の要素に誤りがあれば、どの要素も書かない
+authored_by: ai
+steps:
+- apply の入力で、新しい要求の1件の必須フィールド(origin)を省く。ほかの要素は正しく書く
+results:
+- 構造エラーで拒否し、どの要素も書き込まない

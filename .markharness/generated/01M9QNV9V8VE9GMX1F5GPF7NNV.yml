@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V8VE9GMX1F5GPF7NNV
+case_revision: 5479a9806d489afe340eb23d7d0b2fb1c2b5ed6fc2727441578490db5e1e6957
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: unguaranteed-and-stale-carry-reasons
+title: unguaranteed と binding_stale に理由を添える
+steps:
+- unguaranteed と binding_stale の Feature がある状態で status を実行する
+results:
+- unguaranteed には、Scenario が無い、または検証手段が未宣言の Scenario の UID を添える
+- binding_stale には、path が無い、keyword が見つからない、fingerprint が違う、のどれかを添える

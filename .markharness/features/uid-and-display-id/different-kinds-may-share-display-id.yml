@@ -1,0 +1,8 @@
+uid: 01M9QNV9V51MHXR53X8RRDYA5A
+id: different-kinds-may-share-display-id
+title: 種類が違えば、同じ表示IDを使える
+authored_by: ai
+steps:
+- Feature と要求に、同じ表示IDを付ける
+results:
+- どちらも書ける

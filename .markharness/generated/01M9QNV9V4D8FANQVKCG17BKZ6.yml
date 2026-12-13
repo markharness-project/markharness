@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V4D8FANQVKCG17BKZ6
+case_revision: 58b236382775e7238b73cb94ff24b1b0489c9ac7268a78c6a3d0459b3f1b95c6
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: one-bad-entry-writes-nothing
+title: 1件の要素に誤りがあれば、どの要素も書かない
+steps:
+- apply の入力で、新しい要求の1件の必須フィールド(origin)を省く。ほかの要素は正しく書く
+results:
+- 構造エラーで拒否し、どの要素も書き込まない

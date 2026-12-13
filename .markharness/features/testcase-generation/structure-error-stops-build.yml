@@ -1,0 +1,9 @@
+uid: 01M9QNV9V7DFJ6VAYGJK1PBB8V
+id: structure-error-stops-build
+title: 構造エラーがあると、build は生成も検査もしない
+authored_by: ai
+steps:
+- 構造エラーがある状態で、build と build --check を実行する
+results:
+- 生成も削除もせず、差分の検査もしない
+- 構造エラーを報告して終了コード1を返す

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V08A2G33RHJ315YD1R
+id: review-of-feature-without-requirement-is-rejected
+title: 満たす要求が存在しない Feature の review を拒否する
+authored_by: ai
+steps:
+- 満たす要求が存在しない Feature に review を実行する
+results:
+- 何も書き込まず、終了コード2を返す

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V326VN9SS4MY5AY7QY
+id: reviewed-in-apply-input-is-rejected
+title: apply の入力に reviewed を書くと、拒否する
+authored_by: ai
+steps:
+- apply の入力に reviewed を書く
+results:
+- 構造エラーで拒否し、何も書き込まない

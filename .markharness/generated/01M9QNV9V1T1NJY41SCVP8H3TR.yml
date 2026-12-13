@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V1T1NJY41SCVP8H3TR
+case_revision: 6e038b3f1ba2349167864d429531f588cc1922111770622e3fe6cc9f5031b7d2
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: review-all-unreviewed-picks-only-unreviewed
+title: review --all-unreviewed は、unreviewed の要素だけを確認する
+steps:
+- unreviewed の Feature と suspect の Feature を置く
+- review --all-unreviewed を実行する
+results:
+- unreviewed の Feature だけを確認し、suspect の Feature は確認しない

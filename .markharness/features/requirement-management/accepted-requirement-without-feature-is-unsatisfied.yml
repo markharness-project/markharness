@@ -1,0 +1,10 @@
+uid: 01M9QNV9V57WSCJ3S7EXP78DH9
+id: accepted-requirement-without-feature-is-unsatisfied
+title: 満たす機能の無い accepted の要求は、unsatisfied になる
+authored_by: ai
+steps:
+- 満たす Feature が無い accepted の要求を置く
+- status --fail-on unsatisfied を実行する
+results:
+- 要求が unsatisfied になる
+- CI が停止する(終了コード1)

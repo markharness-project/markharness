@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V3T56TH6ZH0M7DHX9F
+case_revision: 85f2e6c328b4b3df4dfbf044b11db97b03330a2bcbe8e60b032667c7f1652b3b
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-uid-in-satisfies-is-rejected
+title: satisfies に当たらない UID を書くと、apply が拒否する
+steps:
+- apply の入力で、satisfies に、どの要求にも当たらない UID を書く
+results:
+- apply が構造エラーで拒否し、何も書き込まない

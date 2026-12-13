@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V2KT9WF70NBWYYYRGT
+case_revision: 041b8f33a78fd6e7cf4b35f40f03e818a86fafebc57aeb24887ff267c4c8ef6e
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: target-turned-directory-or-link-is-stale
+title: 検証先があとからディレクトリやリンクになると、binding_stale になる
+steps:
+- bind したあとで、検証先のパスを、ディレクトリまたはシンボリックリンクにする
+results:
+- binding_stale になる(path が通常のファイルとして存在しない)

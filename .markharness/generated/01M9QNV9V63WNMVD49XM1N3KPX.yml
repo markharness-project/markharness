@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V63WNMVD49XM1N3KPX
+case_revision: 2e70afb9d2e6fe9c17f58c7210aaf7e99db5b249e93d00cce2af0b7e0dbb9ada
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: empty-keyword-or-repeated-pair-is-rejected
+title: 空の keyword や、重複する検証先を拒否する
+steps:
+- 空の keyword を指定する、または同じ path と keyword の組を2回指定する
+results:
+- bind が何も書かず、終了コード2を返す
+- 保存済みのファイルなら、build が構造エラーで拒否する

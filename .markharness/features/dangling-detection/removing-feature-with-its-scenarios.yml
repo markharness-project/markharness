@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5V1GR9XCF94ZPHWXS
+id: removing-feature-with-its-scenarios
+title: 配下の Scenario と一緒なら、Feature を削除できる
+authored_by: ai
+steps:
+- 配下の Scenario を同じ入力で remove し、Feature も remove する
+results:
+- 両方を削除できる

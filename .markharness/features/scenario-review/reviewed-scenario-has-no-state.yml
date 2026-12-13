@@ -1,0 +1,10 @@
+uid: 01M9QNV9V271DZ2RKCE5QQ7Y3P
+id: reviewed-scenario-has-no-state
+title: 確認のあと変わっていない Scenario には、判定状態が付かない
+authored_by: ai
+steps:
+- Scenario を確認し、何も変えずに status --fail-on unreviewed
+- suspect を実行する
+results:
+- Scenario の行を出さない
+- 終了コード0を返す

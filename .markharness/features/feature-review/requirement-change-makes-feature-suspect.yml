@@ -1,0 +1,8 @@
+uid: 01M9QNV9V05GRHWESD8Z5HC2CB
+id: requirement-change-makes-feature-suspect
+title: 要求の本文を変えると、満たす Feature が suspect になる
+authored_by: ai
+steps:
+- 要求の本文を変更する
+results:
+- 満たす Feature が suspect になる

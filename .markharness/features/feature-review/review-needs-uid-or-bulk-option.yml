@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1RXS6GZ5C77H8TQ4R
+id: review-needs-uid-or-bulk-option
+title: UID も一括の指定も無い review を拒否する
+authored_by: ai
+steps:
+- UID も、--all-unreviewed と --all-suspect も付けずに review を実行する
+results:
+- 何も書き込まず、終了コード2を返す

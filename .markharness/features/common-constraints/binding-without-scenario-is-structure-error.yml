@@ -1,0 +1,9 @@
+uid: 01M9QNV9V3798403DK8X68BMWJ
+id: binding-without-scenario-is-structure-error
+title: 対応する Scenario の無い Binding は、構造エラーになる
+authored_by: ai
+steps:
+- 対応する Scenario が無い Binding を置く
+results:
+- apply と build が構造エラーで拒否する
+- status が終了コード1を返す

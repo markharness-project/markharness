@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5279DGB0AGE85ED5G
+id: satisfies-points-to-requirement-in-same-input
+title: satisfies は、同じ入力で宣言した要求を指せる
+authored_by: ai
+steps:
+- apply の入力で、要求と、それを表示IDで satisfies に書く Feature を、同時に宣言する
+results:
+- どちらも書ける

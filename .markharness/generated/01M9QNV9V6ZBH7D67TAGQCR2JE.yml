@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6ZBH7D67TAGQCR2JE
+case_revision: b5da05231c99cade19ad99dc5c7b3b5f16b9a306d261eb8d341706c21e679cd0
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: ignored-file-is-rejected
+title: 除外されたファイルへの bind を拒否する
+steps:
+- .gitignore で除外されたファイルに bind する
+results:
+- 何も書かず、終了コード2を返す

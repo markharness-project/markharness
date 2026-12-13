@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V2RVTA162GN1K7EW6Z
+case_revision: dec76ee5f9960ec03c19ee9bd2903136bb757649f383c9836ea2e1d094fb7234
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: keyword-is-matched-by-bytes
+title: keyword は、大文字小文字を区別し、バイト列で照合する
+steps:
+- keyword と大文字小文字だけが違う文字列を検証先に置く
+- UTF-8 でない検証先ファイルに bind する
+results:
+- 大文字小文字は区別して、見つからない
+- UTF-8 でないファイルでも、バイト列で照合できる

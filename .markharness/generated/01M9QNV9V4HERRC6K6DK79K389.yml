@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V4HERRC6K6DK79K389
+case_revision: 1341c895f126dd6d6d9ce522c01c37518248cc10c0f81e17564216d38cce3805
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: feature-rename-moves-its-scenarios
+title: Feature の id を変えると、配下の Scenario も移る
+steps:
+- 配下に Scenario がある Feature の id を変える
+results:
+- 配下の Scenario も新しいディレクトリへ移る
+- 旧ディレクトリが空になれば削除される
+- Scenario の UID、Binding、reviewed は変わらない

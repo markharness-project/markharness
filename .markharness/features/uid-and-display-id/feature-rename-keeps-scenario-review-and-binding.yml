@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4RVQVMKKQ83T20WKZ
+id: feature-rename-keeps-scenario-review-and-binding
+title: Feature の表示IDを変えても、配下の Scenario の確認と Binding が残る
+authored_by: ai
+steps:
+- Feature の表示IDだけを rename する
+results:
+- 配下の Scenario の確認と Binding も維持される

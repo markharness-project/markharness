@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V8W0VX9JS7BFR4AW11
+case_revision: afdd1c97b460912cb7588741570ce888af3151b3a3b80ad2eb5fb1897973c2e6
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: build-creates-generated-directory
+title: generated が無ければ、build が作る
+steps:
+- generated/ を削除する
+- Scenario がある状態で build を実行する
+results:
+- generated/ を作り、TestCase を書く

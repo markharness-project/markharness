@@ -1,0 +1,9 @@
+uid: 01M9QNV9V383VGRRC55R8XMCSN
+id: status-with-automated-binding-outside-git-exits-2
+title: automated の Binding があると、Git の外の status は終了コード2
+authored_by: ai
+steps:
+- mode automated の Binding を置く
+- プロジェクトルートが Git の作業ツリーの外で status を実行する
+results:
+- 終了コード2を返す

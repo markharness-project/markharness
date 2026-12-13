@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6ZBH7D67TAGQCR2JE
+id: ignored-file-is-rejected
+title: 除外されたファイルへの bind を拒否する
+authored_by: ai
+steps:
+- .gitignore で除外されたファイルに bind する
+results:
+- 何も書かず、終了コード2を返す

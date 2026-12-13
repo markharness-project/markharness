@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V6Y0QQKDN1396VF8C7
+case_revision: 288fd888bfec2b48e86ad09cae37be7ea83ba3f554c00e35ec2ece177d9b4567
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: untracked-file-can-be-bound
+title: Git の管理外のファイルにも bind できる
+steps:
+- Git の管理外(untracked だけで、除外されていない)ファイルに bind する
+- そのファイルをコミットする
+results:
+- 宣言できる
+- コミット後も binding_stale にならない

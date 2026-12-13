@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V1X8S8PEZ95GCVY177
+case_revision: a327763a5f4aac5d537984bb52332961ba0602d3247285c7a7fc72eaa497ec2a
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: feature-of-rejected-requirement-is-reviewed
+title: rejected の要求を満たす Feature も確認でき、dangling のまま
+steps:
+- rejected の要求を満たす Feature に review を実行する
+results:
+- 確認を記録する
+- その Feature は dangling のままである

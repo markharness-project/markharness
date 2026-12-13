@@ -1,0 +1,8 @@
+uid: 01M9QNV9V2786BA7RC51GAJC29
+id: review-by-scenario-uid
+title: Scenario の UID を指定して確認する
+authored_by: ai
+steps:
+- Scenario の UID を指定して review を実行する
+results:
+- Scenario の確認を記録する

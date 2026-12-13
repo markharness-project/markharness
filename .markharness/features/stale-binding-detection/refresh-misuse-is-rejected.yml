@@ -1,0 +1,8 @@
+uid: 01M9QNV9V28RASGYY8BGEX0PFM
+id: refresh-misuse-is-rejected
+title: 使えない場面の bind --refresh を拒否する
+authored_by: ai
+steps:
+- bind --refresh を、Binding が無い Scenario、mode manual の Binding、--mode または --target との併用、のどれかで実行する
+results:
+- 何も書かず、終了コード2を返す
