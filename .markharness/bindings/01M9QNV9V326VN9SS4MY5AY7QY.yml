@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V326VN9SS4MY5AY7QY
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn reviewed_in_the_input_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+- path: tests/apply.rs
+  keyword: fn reviewed_on_a_feature_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+- path: tests/apply.rs
+  keyword: fn reviewed_on_a_scenario_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

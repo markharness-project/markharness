@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V3C028YHEV3DBFQ70Y
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn a_bom_on_the_stored_files_leaves_no_state(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
+- path: tests/status.rs
+  keyword: fn leading_bom_is_skipped_once(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

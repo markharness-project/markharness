@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6Y0QQKDN1396VF8C7
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn an_untracked_file_can_be_bound_and_the_binding_survives_a_commit(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
+- path: tests/bind.rs
+  keyword: fn the_fingerprint_follows_the_stored_form_not_the_work_tree_bytes(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

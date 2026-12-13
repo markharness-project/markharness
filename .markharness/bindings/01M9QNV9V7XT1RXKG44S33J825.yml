@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V7XT1RXKG44S33J825
+mode: automated
+targets:
+- path: tests/init.rs
+  keyword: fn init_creates_in_the_directory_it_runs_in(
+  fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786

@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V3TEFQ9T474WD3W3DV
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn files_written_from_a_bom_input_have_no_bom(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

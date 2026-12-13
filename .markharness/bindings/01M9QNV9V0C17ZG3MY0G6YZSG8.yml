@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V0C17ZG3MY0G6YZSG8
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn review_all_suspect_clears_suspect_and_only_suspect(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

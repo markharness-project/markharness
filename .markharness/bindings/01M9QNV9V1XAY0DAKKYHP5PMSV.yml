@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V1XAY0DAKKYHP5PMSV
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn a_bulk_review_skips_what_it_cannot_review_and_exits_one(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

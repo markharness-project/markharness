@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V4GDRH4N0ER4AK6JNT
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn renaming_a_feature_keeps_its_uid_and_reviewed(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+- path: tests/review.rs
+  keyword: fn renaming_only_the_display_id_of_a_feature_leaves_no_state(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

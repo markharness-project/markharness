@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V5279DGB0AGE85ED5G
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_feature_can_point_to_a_requirement_declared_in_the_same_input(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

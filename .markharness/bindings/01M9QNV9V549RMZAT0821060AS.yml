@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V549RMZAT0821060AS
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn creating_a_requirement_issues_a_uid_and_writes_the_file(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

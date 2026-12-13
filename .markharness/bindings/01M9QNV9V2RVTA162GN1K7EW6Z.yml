@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V2RVTA162GN1K7EW6Z
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
