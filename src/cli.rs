@@ -1,13 +1,13 @@
 use std::collections::BTreeSet;
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 
 use crate::apply::{self, ApplyError};
 use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
-use crate::model::Uid;
+use crate::model::{Keyword, TargetPath, Uid};
 use crate::review::Request;
-use crate::{exec, init, review, validate, workspace};
+use crate::{bind, exec, git, init, review, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -40,12 +40,33 @@ enum Command {
         #[arg(long)]
         by: Option<String>,
     },
+    /// Declare how a scenario is verified, or refresh the fingerprints of its targets
+    Bind {
+        /// The UID of the scenario
+        #[arg(value_parser = parse_uid)]
+        case_uid: Uid,
+        /// How the scenario is verified
+        #[arg(long, value_enum, required_unless_present = "refresh")]
+        mode: Option<ModeArg>,
+        /// A test file and a keyword in it, as `<path>#<keyword>` (repeatable)
+        #[arg(long = "target", value_parser = parse_target)]
+        targets: Vec<(TargetPath, Keyword)>,
+        /// Update the fingerprints of the existing targets
+        #[arg(long, conflicts_with_all = ["mode", "targets"])]
+        refresh: bool,
+    },
     /// List the judgment states of requirements, features, and scenarios
     Status {
         /// Exit with 1 if any of these states exist (comma-separated)
         #[arg(long, value_delimiter = ',', value_parser = parse_state)]
         fail_on: Vec<State>,
     },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum ModeArg {
+    Automated,
+    Manual,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,6 +114,12 @@ pub fn run() -> Exit {
             all_suspect,
             by,
         } => review(&root, &uids, all_unreviewed, all_suspect, by.as_deref()),
+        Command::Bind {
+            case_uid,
+            mode,
+            targets,
+            refresh,
+        } => bind(&root, &case_uid, mode, targets, refresh),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -195,6 +222,77 @@ fn report_check(checked: Result<Checked, CheckError>) -> Result<Checked, Exit> {
 
 fn parse_uid(s: &str) -> Result<Uid, String> {
     Uid::try_from(s.to_string())
+}
+
+fn parse_target(s: &str) -> Result<(TargetPath, Keyword), String> {
+    let (path, keyword) = s
+        .split_once('#')
+        .ok_or("expected `<path>#<keyword>`, with a `#` between them")?;
+    Ok((
+        TargetPath::try_from(path.to_string())?,
+        Keyword::try_from(keyword.to_string())?,
+    ))
+}
+
+fn bind(
+    root: &std::path::Path,
+    case_uid: &Uid,
+    mode: Option<ModeArg>,
+    targets: Vec<(TargetPath, Keyword)>,
+    refresh: bool,
+) -> Exit {
+    let checked = match load_checked(root) {
+        Ok(checked) => checked,
+        Err(exit) => return exit,
+    };
+    let request = match (refresh, mode, targets.is_empty()) {
+        (true, ..) => bind::Request::Refresh,
+        (false, Some(ModeArg::Manual), true) => bind::Request::Manual,
+        (false, Some(ModeArg::Manual), false) => {
+            return fail("`--target` cannot be used with `--mode manual`");
+        }
+        (false, Some(ModeArg::Automated), true) => {
+            return fail("`--mode automated` needs at least one `--target`");
+        }
+        (false, Some(ModeArg::Automated), false) => bind::Request::Automated(targets),
+        (false, None, _) => unreachable!("clap requires `--mode` without `--refresh`"),
+    };
+    let declaration = match bind::declare(&checked, case_uid, request) {
+        Ok(d) => d,
+        Err(e) => return fail(e),
+    };
+    let observed = match observe_targets(root, &declaration) {
+        Ok(observed) => observed,
+        Err(e) => return fail(e),
+    };
+    let bound = match declaration.finish(root, observed) {
+        Ok(b) => b,
+        Err(e) => return fail(e),
+    };
+    match exec::execute(&bound.plan) {
+        Ok(()) => {
+            println!("{}", bound.report);
+            Exit::Ok
+        }
+        Err(e) => fail(e),
+    }
+}
+
+fn observe_targets(
+    root: &std::path::Path,
+    declaration: &bind::Declaration,
+) -> Result<Vec<git::Observed>, String> {
+    if declaration.wanted().is_empty() {
+        return Ok(Vec::new());
+    }
+    let paths: Vec<&TargetPath> = declaration.wanted().iter().map(|(p, _)| p).collect();
+    if declaration.rejects_excluded() {
+        let excluded = git::excluded(root, &paths).map_err(|e| e.to_string())?;
+        if let Some((path, _)) = paths.iter().zip(excluded).find(|(_, x)| *x) {
+            return Err(format!("{path} is excluded by Git's ignore rules"));
+        }
+    }
+    git::observe(root, &paths).map_err(|e| e.to_string())
 }
 
 fn review(

@@ -243,3 +243,189 @@ pub struct PlacedScenario {
     pub feature: DisplayId,
     pub scenario: Scenario,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(try_from = "String")]
+pub struct TargetPath(String);
+
+impl TryFrom<String> for TargetPath {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<Self, String> {
+        let bad = |reason: &str| Err(format!("invalid target path {s:?}: {reason}"));
+        if s.is_empty() {
+            return bad("it is empty");
+        }
+        if s.contains('\\') {
+            return bad("it contains `\\`; separate elements with `/`");
+        }
+        if s.starts_with('/') {
+            return bad("it is absolute; give a path relative to the project root");
+        }
+        if s.ends_with('/') {
+            return bad("it ends with `/`; give a file");
+        }
+        if s.split('/').any(str::is_empty) {
+            return bad("it has an empty element");
+        }
+        if s.split('/').any(|e| e == "." || e == "..") {
+            return bad("it has a `.` or `..` element");
+        }
+        let path = std::path::Path::new(&s);
+        if path
+            .components()
+            .any(|c| matches!(c, std::path::Component::Prefix(_)))
+        {
+            return bad("it is absolute; give a path relative to the project root");
+        }
+        Ok(TargetPath(s))
+    }
+}
+
+impl TargetPath {
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for TargetPath {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(try_from = "String")]
+pub struct Keyword(String);
+
+impl TryFrom<String> for Keyword {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<Self, String> {
+        if s.is_empty() {
+            Err("the keyword is empty".to_string())
+        } else {
+            Ok(Keyword(s))
+        }
+    }
+}
+
+impl Keyword {
+    pub fn as_bytes(&self) -> &[u8] {
+        self.0.as_bytes()
+    }
+}
+
+impl fmt::Display for Keyword {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Target {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub fingerprint: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "Vec<Target>")]
+pub struct Targets(Vec<Target>);
+
+impl TryFrom<Vec<Target>> for Targets {
+    type Error = String;
+
+    fn try_from(v: Vec<Target>) -> Result<Self, String> {
+        if v.is_empty() {
+            return Err("`targets` must contain at least one target".to_string());
+        }
+        for (i, t) in v.iter().enumerate() {
+            if v[..i]
+                .iter()
+                .any(|u| u.path == t.path && u.keyword == t.keyword)
+            {
+                return Err(format!(
+                    "the target {:?} with keyword {:?} appears more than once",
+                    t.path.as_str(),
+                    t.keyword.to_string()
+                ));
+            }
+        }
+        Ok(Targets(v))
+    }
+}
+
+impl Targets {
+    pub fn as_slice(&self) -> &[Target] {
+        &self.0
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Mode {
+    Manual,
+    Automated(Targets),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum ModeName {
+    Automated,
+    Manual,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct RawBinding {
+    case_uid: Uid,
+    mode: ModeName,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    targets: Option<Vec<Target>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(try_from = "RawBinding", into = "RawBinding")]
+pub struct Binding {
+    pub case_uid: Uid,
+    pub mode: Mode,
+}
+
+impl TryFrom<RawBinding> for Binding {
+    type Error = String;
+
+    fn try_from(raw: RawBinding) -> Result<Self, String> {
+        let mode = match (raw.mode, raw.targets) {
+            (ModeName::Manual, None) => Mode::Manual,
+            (ModeName::Manual, Some(_)) => {
+                return Err("`targets` is not allowed with `mode: manual`".to_string());
+            }
+            (ModeName::Automated, Some(targets)) => Mode::Automated(Targets::try_from(targets)?),
+            (ModeName::Automated, None) => {
+                return Err("`mode: automated` requires `targets`".to_string());
+            }
+        };
+        Ok(Binding {
+            case_uid: raw.case_uid,
+            mode,
+        })
+    }
+}
+
+impl From<Binding> for RawBinding {
+    fn from(b: Binding) -> RawBinding {
+        match b.mode {
+            Mode::Manual => RawBinding {
+                case_uid: b.case_uid,
+                mode: ModeName::Manual,
+                targets: None,
+            },
+            Mode::Automated(targets) => RawBinding {
+                case_uid: b.case_uid,
+                mode: ModeName::Automated,
+                targets: Some(targets.0),
+            },
+        }
+    }
+}

@@ -7,7 +7,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::init::MANAGED_DIR;
-use crate::model::{DisplayId, Feature, PlacedScenario, Requirement, Scenario};
+use crate::model::{Binding, DisplayId, Feature, PlacedScenario, Requirement, Scenario, Uid};
 
 const SUPPORTED_SCHEMA_VERSION: u64 = 1;
 
@@ -25,6 +25,10 @@ impl RelPath {
 
     pub fn scenario(feature_id: &str, id: &str) -> RelPath {
         RelPath(format!("{MANAGED_DIR}/features/{feature_id}/{id}.yml"))
+    }
+
+    pub fn binding(case_uid: &Uid) -> RelPath {
+        RelPath(format!("{MANAGED_DIR}/bindings/{case_uid}.yml"))
     }
 
     pub fn as_str(&self) -> &str {
@@ -59,6 +63,7 @@ pub struct Workspace {
     pub requirements: Vec<(RelPath, Requirement)>,
     pub features: Vec<(RelPath, Feature)>,
     pub scenarios: Vec<(RelPath, PlacedScenario)>,
+    pub bindings: Vec<(RelPath, Binding)>,
     pub errors: Vec<StructureError>,
 }
 
@@ -112,6 +117,12 @@ pub fn load(root: &Path) -> Result<Workspace, LoadError> {
                 };
                 ws.scenarios.push((rel, placed));
             }
+        }
+    }
+    for (uid, entry_path) in list_binding_files(&base.join("bindings"))? {
+        let rel = RelPath::binding(&uid);
+        if let Some(b) = read_entity(&entry_path, &rel, &mut ws.errors)? {
+            ws.bindings.push((rel, b));
         }
     }
     Ok(ws)
@@ -184,6 +195,19 @@ fn list_scenario_files(dir: &Path) -> Result<Vec<(String, std::path::PathBuf)>, 
             .is_some_and(|stem| stem != "feature" && DisplayId::is_valid(stem));
         if is_file && is_scenario_name {
             out.push((name, path));
+        }
+    }
+    Ok(out)
+}
+
+fn list_binding_files(dir: &Path) -> Result<Vec<(Uid, std::path::PathBuf)>, LoadError> {
+    let mut out = Vec::new();
+    for (name, path, is_file) in entries(dir)? {
+        let uid = name
+            .strip_suffix(".yml")
+            .and_then(|stem| Uid::try_from(stem.to_string()).ok());
+        if let (true, Some(uid)) = (is_file, uid) {
+            out.push((uid, path));
         }
     }
     Ok(out)
