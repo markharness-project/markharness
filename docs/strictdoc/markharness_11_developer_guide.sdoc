@@ -197,9 +197,7 @@ TITLE: CI での確認
 [TEXT]
 MID: c751724c412b46cdba17cbfc3fa4e5a3
 STATEMENT: >>>
-CI は、 ``markharness status --fail-on`` で、確認漏れを止めること。拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` の4つとすること。
-
-Scenario と Binding を実装し、 ``unguaranteed`` と ``binding_stale`` を ``--fail-on`` に指定できるようになったら、この2つを足し、6状態すべてを拒否すること。
+CI は、 ``markharness status --fail-on`` で、確認漏れを止めること。拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` の6状態すべてとすること。
 
 理由: 承認の有無に頼らず、確認の記録が無い変更や、確認のあとに変わった変更を、マージの前に見つけるため。1人で運用するときも同じである。
 <<<
