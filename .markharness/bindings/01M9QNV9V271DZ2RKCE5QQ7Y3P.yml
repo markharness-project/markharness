@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V271DZ2RKCE5QQ7Y3P
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn a_scenario_matching_its_review_has_no_state(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

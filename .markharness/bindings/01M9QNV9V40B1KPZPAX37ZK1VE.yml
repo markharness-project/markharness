@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V40B1KPZPAX37ZK1VE
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn swapping_two_display_ids_keeps_both_files(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V53X7RD8581DXT83JX
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_scenario_can_move_to_a_feature_that_has_the_procedure(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

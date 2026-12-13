@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V66MZ4KCT5AWNH0Y3V
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn the_target_is_split_at_the_first_hash(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V5XE6VXSTNRZ49ZKGB
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn removing_a_feature_that_still_has_scenarios_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

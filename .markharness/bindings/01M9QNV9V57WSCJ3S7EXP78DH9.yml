@@ -1,0 +1,15 @@
+case_uid: 01M9QNV9V57WSCJ3S7EXP78DH9
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn accepted_requirement_without_feature_is_unsatisfied(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
+- path: tests/status.rs
+  keyword: fn unsatisfied_does_not_stop_without_fail_on(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
+- path: tests/status.rs
+  keyword: fn proposed_and_rejected_requirements_are_not_unsatisfied(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
+- path: tests/status.rs
+  keyword: fn satisfied_requirement_passes_fail_on(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

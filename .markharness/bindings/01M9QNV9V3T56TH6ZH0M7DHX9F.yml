@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V3T56TH6ZH0M7DHX9F
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_uid_in_satisfies_that_matches_no_requirement_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

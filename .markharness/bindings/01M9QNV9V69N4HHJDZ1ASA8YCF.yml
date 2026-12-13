@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V69N4HHJDZ1ASA8YCF
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn several_targets_are_all_recorded(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

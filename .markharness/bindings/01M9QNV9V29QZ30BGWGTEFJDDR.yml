@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V29QZ30BGWGTEFJDDR
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
+- path: tests/review.rs
+  keyword: fn all_suspect_also_reviews_scenarios_of_a_suspect_feature(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
+- path: tests/review.rs
+  keyword: fn a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

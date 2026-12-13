@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V2HWFDG119S9B9HEAR
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn changing_only_the_line_endings_of_the_stored_content_makes_the_binding_stale(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
