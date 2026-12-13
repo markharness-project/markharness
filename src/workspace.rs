@@ -31,6 +31,10 @@ impl RelPath {
         RelPath(format!("{MANAGED_DIR}/bindings/{case_uid}.yml"))
     }
 
+    pub fn generated(case_uid: &Uid) -> RelPath {
+        RelPath(format!("{MANAGED_DIR}/generated/{case_uid}.yml"))
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }

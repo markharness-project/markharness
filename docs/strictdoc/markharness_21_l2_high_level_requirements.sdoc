@@ -1030,7 +1030,7 @@ STATUS: Draft
 TAGS: command, build
 TITLE: 生成と検査
 STATEMENT: >>>
-``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。構造エラーがあるときは、生成も削除もせず、構造エラーを報告して終了コード1を返すこと。 ``apply`` と ``review`` は、 ``build`` を呼ばないこと。
+``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。構造エラーがあるときは、生成も削除もせず、構造エラーを報告して終了コード1を返すこと。 ``apply`` と ``review`` は、 ``build`` を呼ばないこと。生成物を作成・更新・削除したときは、生成物ごとに、そのパスと、作成・更新・削除のどれかを、結果に出力すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1043,7 +1043,7 @@ STATUS: Draft
 TAGS: command, build, ci
 TITLE: build --check
 STATEMENT: >>>
-``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。差分は、あるべき生成物が無い、内容が違う、対応するScenarioが無い生成物がある、のいずれかとする。構造エラーがあるときは、差分の検査をせず、構造エラーを報告して終了コード1を返すこと。
+``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。差分は、あるべき生成物が無い、内容が違う、対応するScenarioが無い生成物がある、のいずれかとする。見つけた差分は、生成物ごとに、そのパスと差分の種類を、結果に出力すること。構造エラーがあるときは、差分の検査をせず、構造エラーを報告して終了コード1を返すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
