@@ -1,5 +1,3 @@
-//! `build` の核。ファイルも Git も触らず、生成物の内容・差分・書き込みの計画を作る。
-
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -23,7 +21,6 @@ struct TestCase<'a> {
     results: &'a [String],
 }
 
-/// Scenario ごとの、あるべき生成物の内容。`case_uid` で引く。
 pub fn expected(ck: &Checked) -> BTreeMap<Uid, String> {
     let mut out = BTreeMap::new();
     for feature in &ck.features {
@@ -47,11 +44,8 @@ pub fn expected(ck: &Checked) -> BTreeMap<Uid, String> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Diff {
-    /// あるべき生成物が無い。
     Missing(Uid),
-    /// 生成物の内容が違う。
     Differs(Uid),
-    /// 対応する Scenario が無い生成物がある。
     Orphan(Uid),
 }
 
@@ -62,8 +56,7 @@ impl Diff {
         }
     }
 
-    /// `build` が、この差分を解消したときの報告の行。
-    pub fn applied(&self) -> String {
+    pub fn applied_line(&self) -> String {
         let verb = match self {
             Diff::Missing(_) => "created",
             Diff::Differs(_) => "updated",
@@ -72,8 +65,7 @@ impl Diff {
         format!("{verb} {}", RelPath::generated(self.uid()))
     }
 
-    /// `build --check` が、この差分を見つけたときの報告の行。
-    pub fn found(&self) -> String {
+    pub fn found_line(&self) -> String {
         let verb = match self {
             Diff::Missing(_) => "missing",
             Diff::Differs(_) => "differs",
@@ -83,7 +75,6 @@ impl Diff {
     }
 }
 
-/// `existing` は、ファイル名が `<ULID>.yml` に当たる既存の生成物だけを渡す。
 pub fn diff(expected: &BTreeMap<Uid, String>, existing: &BTreeMap<Uid, String>) -> Vec<Diff> {
     let wanted = expected
         .iter()

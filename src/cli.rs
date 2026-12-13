@@ -298,7 +298,7 @@ fn build(root: &std::path::Path, check: bool) -> Exit {
     let diffs = build::diff(&expected, &existing);
     if check {
         for d in &diffs {
-            println!("{}", d.found());
+            println!("{}", d.found_line());
         }
         return if diffs.is_empty() {
             Exit::Ok
@@ -310,12 +310,11 @@ fn build(root: &std::path::Path, check: bool) -> Exit {
         return fail(e);
     }
     for d in &diffs {
-        println!("{}", d.applied());
+        println!("{}", d.applied_line());
     }
     Exit::Ok
 }
 
-/// `generated/` のうち、ファイル名が `<ULID>.yml` に当たる通常のファイルだけを読む。
 fn read_generated(
     root: &std::path::Path,
 ) -> Result<std::collections::BTreeMap<Uid, String>, String> {
