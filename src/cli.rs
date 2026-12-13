@@ -577,12 +577,7 @@ fn feature_rows_under(
                 judge::Verification::Automated { .. } => "automated",
             };
             let prefix = format!("    scenario {} ({kind})", s.id);
-            rows.push(format_row(
-                &prefix,
-                &s.uid,
-                s.unreviewed || s.suspect,
-                &marks,
-            ));
+            rows.push(format_row(&prefix, &s.uid, true, &marks));
         }
     }
     rows
