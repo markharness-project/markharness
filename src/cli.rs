@@ -335,8 +335,7 @@ fn read_generated(
         else {
             continue;
         };
-        let is_file = entry.file_type().is_ok_and(|t| t.is_file());
-        if !is_file {
+        if !entry.file_type().is_ok_and(|t| t.is_file()) {
             continue;
         }
         let bytes = std::fs::read(entry.path())
