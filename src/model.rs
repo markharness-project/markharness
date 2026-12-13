@@ -272,10 +272,9 @@ impl TryFrom<String> for TargetPath {
             return bad("it has a `.` or `..` element");
         }
         let path = std::path::Path::new(&s);
-        if path.has_root()
-            || path
-                .components()
-                .any(|c| matches!(c, std::path::Component::Prefix(_)))
+        if path
+            .components()
+            .any(|c| matches!(c, std::path::Component::Prefix(_)))
         {
             return bad("it is absolute; give a path relative to the project root");
         }
