@@ -1,9 +1,11 @@
 mod apply;
+mod bind;
 mod check;
 mod cli;
 mod exec;
 mod expand;
 mod fingerprint;
+mod git;
 mod init;
 mod judge;
 mod model;

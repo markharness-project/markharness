@@ -8,6 +8,7 @@ pub fn validate(ws: &Workspace) -> Vec<StructureError> {
     errors.extend(duplicate_uids(ws));
     errors.extend(display_ids_used_twice(ws));
     errors.extend(scenario_shapes(ws));
+    errors.extend(binding_owners(ws));
     errors
 }
 
@@ -83,6 +84,30 @@ fn duplicate_uids(ws: &Workspace) -> Vec<StructureError> {
             })
         })
         .collect()
+}
+
+fn binding_owners(ws: &Workspace) -> Vec<StructureError> {
+    let mut errors = Vec::new();
+    for (path, binding) in &ws.bindings {
+        let expected = RelPath::binding(&binding.case_uid);
+        if *path != expected {
+            errors.push(StructureError {
+                path: path.clone(),
+                message: format!("`case_uid` does not match the file name; expected {expected}"),
+            });
+        }
+        if !ws
+            .scenarios
+            .iter()
+            .any(|(_, s)| s.scenario.uid == binding.case_uid)
+        {
+            errors.push(StructureError {
+                path: path.clone(),
+                message: format!("no scenario has the UID {}", binding.case_uid),
+            });
+        }
+    }
+    errors
 }
 
 fn scenario_shapes(ws: &Workspace) -> Vec<StructureError> {

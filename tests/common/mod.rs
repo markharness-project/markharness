@@ -60,6 +60,21 @@ impl Repo {
         Repo { dir }
     }
 
+    pub fn without_git() -> Self {
+        Repo {
+            dir: tempfile::tempdir().expect("tempdir"),
+        }
+    }
+
+    pub fn symlink(&self, link: &str, target: &str) -> bool {
+        let link = self.path().join(link);
+        #[cfg(unix)]
+        let made = std::os::unix::fs::symlink(target, link);
+        #[cfg(windows)]
+        let made = std::os::windows::fs::symlink_file(target, link);
+        made.is_ok()
+    }
+
     pub fn set_git_config(&self, key: &str, value: &str) {
         git(self.path(), &["config", key, value]);
     }

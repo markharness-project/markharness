@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::expand::{self, ExpandError, ExpandedSteps};
-use crate::model::{Body, DisplayId, Feature, Requirement, Scenario, Uid};
+use crate::model::{Binding, Body, DisplayId, Feature, Requirement, Scenario, Uid};
 use crate::strictdoc::{self, StrictdocError};
 use crate::validate;
 use crate::workspace::{RelPath, StructureError, Workspace};
@@ -31,6 +31,7 @@ pub struct CheckedScenario {
     pub path: RelPath,
     pub scenario: Scenario,
     pub steps: ExpandedSteps,
+    pub binding: Option<Binding>,
 }
 
 impl Checked {
@@ -119,11 +120,19 @@ fn assemble(
         let mut scenarios = Vec::new();
         for (scenario_path, scenario) in placed.remove(&path).unwrap_or_default() {
             match expand::steps(&scenario, &feature.procedures) {
-                Ok(steps) => scenarios.push(CheckedScenario {
-                    path: scenario_path,
-                    scenario,
-                    steps,
-                }),
+                Ok(steps) => {
+                    let binding = ws
+                        .bindings
+                        .iter()
+                        .find(|(_, b)| b.case_uid == scenario.uid)
+                        .map(|(_, b)| b.clone());
+                    scenarios.push(CheckedScenario {
+                        path: scenario_path,
+                        scenario,
+                        steps,
+                        binding,
+                    });
+                }
                 Err(problems) => errors.extend(problems.into_iter().map(|p| StructureError {
                     path: scenario_path.clone(),
                     message: describe(&p, &feature.id),

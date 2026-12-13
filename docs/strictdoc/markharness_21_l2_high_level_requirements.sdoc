@@ -1240,7 +1240,7 @@ STATUS: Draft
 TAGS: command, bind, binding
 TITLE: 検証手段の宣言
 STATEMENT: >>>
-``bind <case_uid>`` は、 ``--mode`` (必須)で検証手段を、 ``--target <path>#<keyword>`` で検証先を宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: manual`` で宣言すると、既存のtargetsは消えること。既存のBindingと同じ内容で宣言し直しても、書き込む内容は変わらないこと。 ``<path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。
+``bind <case_uid>`` は、 ``--mode`` (必須)で検証手段を、 ``--target <path>#<keyword>`` で検証先を宣言し、各targetの ``fingerprint`` を記録すること。 ``--target`` は繰り返し指定でき、指定すると既存のtargetsを全置換すること。 ``mode: manual`` で宣言すると、既存のtargetsは消えること。既存のBindingと同じ内容で宣言し直しても、書き込む内容は変わらないこと。 ``<path>#<keyword>`` は、最初の ``#`` で ``<path>`` と ``<keyword>`` に分けること。宣言したScenarioの表示IDとUIDを、作成・更新・ ``--refresh`` による更新のどれかとともに、結果に出力すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1269,6 +1269,7 @@ STATEMENT: >>>
 ``bind`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。
 
 - ``case_uid`` が、Scenarioに当たらない
+- ``--target`` の値が、 ``<path>#<keyword>`` の形でない( ``#`` が無い)
 - ``mode: automated`` で、 ``--target`` が無い
 - ``mode: manual`` で、 ``--target`` がある
 - ``--target`` の ``path`` または ``keyword`` が、書式([LINK: TKT-DM-BD-005])に反する
