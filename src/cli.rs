@@ -7,7 +7,7 @@ use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
 use crate::model::{Keyword, TargetPath, Uid};
 use crate::review::Request;
-use crate::{bind, exec, git, init, review, validate, workspace};
+use crate::{bind, build, exec, git, init, review, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -54,6 +54,12 @@ enum Command {
         /// Update the fingerprints of the existing targets
         #[arg(long, conflicts_with_all = ["mode", "targets"])]
         refresh: bool,
+    },
+    /// Generate one test case file per scenario, and remove those without a scenario
+    Build {
+        /// Write nothing, and exit with 1 if the generated files differ from what `build` would write
+        #[arg(long)]
+        check: bool,
     },
     /// List the judgment states of requirements, features, and scenarios
     Status {
@@ -120,6 +126,7 @@ pub fn run() -> Exit {
             targets,
             refresh,
         } => bind(&root, &case_uid, mode, targets, refresh),
+        Command::Build { check } => build(&root, check),
         Command::Status { fail_on } => status(&root, &fail_on),
     }
 }
@@ -276,6 +283,66 @@ fn bind(
         }
         Err(e) => fail(e),
     }
+}
+
+fn build(root: &std::path::Path, check: bool) -> Exit {
+    let checked = match load_checked(root) {
+        Ok(checked) => checked,
+        Err(exit) => return exit,
+    };
+    let expected = build::expected(&checked);
+    let existing = match read_generated(root) {
+        Ok(existing) => existing,
+        Err(e) => return fail(e),
+    };
+    let diffs = build::diff(&expected, &existing);
+    if check {
+        for d in &diffs {
+            println!("{}", d.found_line());
+        }
+        return if diffs.is_empty() {
+            Exit::Ok
+        } else {
+            Exit::Findings
+        };
+    }
+    if let Err(e) = exec::execute(&build::plan(root, &diffs, &expected)) {
+        return fail(e);
+    }
+    for d in &diffs {
+        println!("{}", d.applied_line());
+    }
+    Exit::Ok
+}
+
+fn read_generated(
+    root: &std::path::Path,
+) -> Result<std::collections::BTreeMap<Uid, String>, String> {
+    let dir = root.join(crate::init::MANAGED_DIR).join("generated");
+    let entries = match std::fs::read_dir(&dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Default::default()),
+        Err(e) => return Err(format!("cannot read directory {}: {e}", dir.display())),
+    };
+    let mut found = std::collections::BTreeMap::new();
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("cannot read directory {}: {e}", dir.display()))?;
+        let name = entry.file_name();
+        let Some(uid) = name
+            .to_str()
+            .and_then(|n| n.strip_suffix(".yml"))
+            .and_then(|stem| Uid::try_from(stem.to_string()).ok())
+        else {
+            continue;
+        };
+        if !entry.file_type().is_ok_and(|t| t.is_file()) {
+            continue;
+        }
+        let bytes = std::fs::read(entry.path())
+            .map_err(|e| format!("cannot read file {}: {e}", entry.path().display()))?;
+        found.insert(uid, String::from_utf8_lossy(&bytes).into_owned());
+    }
+    Ok(found)
 }
 
 fn observe_targets(
