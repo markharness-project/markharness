@@ -774,6 +774,10 @@ STATEMENT: >>>
 - 空の ``steps`` または ``results`` 、空の要素(Scenario)
 - スキーマ違反
 - UTF-8でない入力、またはファイルの先頭以外にあるBOM( ``spec/Formatting.md`` の「文字コードと BOM」)
+- ファイル名と食い違う ``case_uid`` (Binding)
+- ``apply`` の入力で、既存の要素に当たらないUIDへの更新と ``remove`` 、同じUIDを ``remove`` と宣言の両方に書くこと、 ``remove`` に同じUIDを2回書くこと
+
+``bind`` と ``review`` は、保存されたファイルに構造エラーがあれば、何も書き込まず、終了コード1を返すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -837,7 +841,7 @@ STATEMENT: >>>
 
 - 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
 - 1: 検証エラー、または ``--fail-on`` の状態がある
-- 2: 入力不正(存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、Gitで ``fingerprint`` を取れない、 ``bind`` の指定の誤り、ファイルの読み書きに失敗する、など)
+- 2: 入力不正(コマンドの引数に指定した、存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、Gitで ``fingerprint`` を取れない、 ``bind`` の指定の誤り、ファイルの読み書きに失敗する、など)
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1172,7 +1176,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 複数指定と一括確認
 STATEMENT: >>>
-``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。要素には、FeatureとScenarioの両方を含む。UIDの指定と、これらの指定を、併用できること。
+``review`` は複数のUIDを受け付けること。 ``--all-unreviewed`` で ``unreviewed`` の要素を、 ``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認できること。要素には、FeatureとScenarioの両方を含む。UIDの指定と、これらの指定を、併用できること。同じ要素を何度選んでも、1回だけ確認すること。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1187,6 +1191,7 @@ TITLE: 確認できないときの拒否
 STATEMENT: >>>
 ``review`` は、次のいずれかのとき、何も書き込まず、入力不正として終了コード2を返すこと。UIDを指定したときは、1件でも当てはまれば、どのUIDも確認しないこと。
 
+- UIDも、 ``--all-unreviewed`` と ``--all-suspect`` も指定しない
 - 指定したUIDが、FeatureにもScenarioにも当たらない
 - 指定したFeatureが満たす要求が、存在しない
 - 確認者名が空である。 ``--by`` が空である、または ``--by`` が無く、gitの ``user.name`` が未設定である(確認する要素が0件のときも同じ)。空白だけの名前も、空とみなす
