@@ -370,14 +370,17 @@ fn ac_110_every_target_gets_its_own_reason_whatever_the_review_state_of_the_scen
         )),
         "{row}"
     );
-    // 確認済みのとき。Feature の下に出る。
+    // 確認済みのとき。Feature の下に出て、bind に渡せる UID を添える。
     let by = ["review", "--all-unreviewed", "--by", "tester"];
     assert_eq!(repo.run(&by).code, 0);
     let run = stale_status(&repo, "false");
     assert_stale(&run, mark);
     assert!(
-        run.stdout.contains("  feature feat-a\n"),
-        "Feature の行が無い: {}",
+        run.stdout.contains(&format!(
+            "  feature feat-a\n    scenario scn-a (automated) [{}]: {mark}\n",
+            uids[0]
+        )),
+        "{}",
         run.stdout
     );
 }
