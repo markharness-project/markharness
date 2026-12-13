@@ -244,8 +244,6 @@ pub struct PlacedScenario {
     pub scenario: Scenario,
 }
 
-/// 検証先のパス。`spec/Formatting.md` の Binding に従う。`/` 区切りの、
-/// プロジェクトルートからの相対パスで、正規化しない。
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(try_from = "String")]
 pub struct TargetPath(String);
@@ -333,7 +331,6 @@ pub struct Target {
     pub fingerprint: String,
 }
 
-/// 1件以上で、同じ `path` と `keyword` の組を2回含まない検証先。
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "Vec<Target>")]
 pub struct Targets(Vec<Target>);

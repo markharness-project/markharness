@@ -264,7 +264,6 @@ pub fn apply(
         return Err(ApplyError::Structure(changes.errors));
     }
 
-    // Scenario を消すと、その Binding も消す。
     let mut bindings = ws.bindings.clone();
     bindings.retain(|(path, b)| {
         let owned = scenarios.iter().any(|(_, s)| s.scenario.uid == b.case_uid);

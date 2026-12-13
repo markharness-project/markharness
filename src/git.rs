@@ -1,5 +1,3 @@
-//! Binding の検証先を、Git の仕組みで読む。Git を実行するのは、ここだけ(確認者名を除く)。
-
 use std::collections::BTreeSet;
 use std::fmt;
 use std::io::Write;
@@ -28,7 +26,6 @@ impl fmt::Display for Why {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Observed {
     NotRegularFile(Why),
-    /// `git add` が格納する形のバイト列。
     Stored(Vec<u8>),
 }
 
@@ -41,8 +38,6 @@ impl fmt::Display for GitError {
     }
 }
 
-/// 検証先ごとに、通常のファイルでなければ理由を、通常のファイルなら格納する形のバイト列を返す。
-/// リポジトリには何も書かない。
 pub fn observe(root: &Path, paths: &[&TargetPath]) -> Result<Vec<Observed>, GitError> {
     ensure_work_tree(root)?;
     let mut observed: Vec<Option<Observed>> = Vec::new();
@@ -62,7 +57,7 @@ pub fn observe(root: &Path, paths: &[&TargetPath]) -> Result<Vec<Observed>, GitE
         .collect())
 }
 
-/// 検証先ごとに、Git の除外設定で除外されているかを返す。追跡中のファイルは除外されない。
+/// 追跡中のファイルは、除外設定に合っても除外されない。
 pub fn excluded(root: &Path, paths: &[&TargetPath]) -> Result<Vec<bool>, GitError> {
     ensure_work_tree(root)?;
     let input = nul_separated(paths);
@@ -115,7 +110,6 @@ fn file_kind(root: &Path, path: &TargetPath) -> Result<Option<Why>, GitError> {
 }
 
 /// `git add` と同じく、パスに応じたフィルタを通した内容を返す。
-/// オブジェクトは、リポジトリの外の一時ディレクトリに書き、リポジトリは変えない。
 fn store(root: &Path, paths: &[&TargetPath]) -> Result<Vec<Vec<u8>>, GitError> {
     if paths.is_empty() {
         return Ok(Vec::new());
@@ -136,9 +130,11 @@ fn store(root: &Path, paths: &[&TargetPath]) -> Result<Vec<Vec<u8>>, GitError> {
     if !hashed.status.success() {
         return Err(failed("git hash-object", &hashed));
     }
-    let oids: Vec<&[u8]> = hashed.stdout.split(|b| *b == b'\n').collect();
-    // 末尾の改行の後ろに残る空の要素を除く。
-    let oids = &oids[..oids.len() - 1];
+    let oids: Vec<&[u8]> = hashed
+        .stdout
+        .split(|b| *b == b'\n')
+        .filter(|oid| !oid.is_empty())
+        .collect();
     if oids.len() != paths.len() {
         return Err(GitError(
             "git hash-object returned an unexpected number of objects".to_string(),
@@ -203,11 +199,16 @@ fn run(command: &mut Command, input: &[u8]) -> Result<Output, GitError> {
         .map_err(|e| GitError(format!("cannot run `git`: {e}")))?;
     let mut stdin = child.stdin.take().expect("stdin is piped");
     std::thread::scope(|scope| {
-        // Git が先に終わると書き込みは失敗するが、終了状態で判断するので、ここでは見ない。
-        scope.spawn(move || stdin.write_all(input));
-        child
+        let writer = scope.spawn(move || stdin.write_all(input));
+        let output = child
             .wait_with_output()
-            .map_err(|e| GitError(format!("cannot run `git`: {e}")))
+            .map_err(|e| GitError(format!("cannot run `git`: {e}")))?;
+        match writer.join().expect("writing to stdin does not panic") {
+            Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => {
+                Err(GitError(format!("cannot write to `git`: {e}")))
+            }
+            _ => Ok(output),
+        }
     })
 }
 

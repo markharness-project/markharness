@@ -1,5 +1,3 @@
-//! `bind` の核。ファイルも Git も触らず、宣言から書き込みの計画を作る。
-
 use std::path::Path;
 
 use crate::check::Checked;
@@ -20,7 +18,6 @@ pub struct Bound {
     pub report: String,
 }
 
-/// 検証先を確かめる前の、宣言。確かめるべき検証先を `wanted` が返す。
 pub struct Declaration<'a> {
     scenario_id: String,
     case_uid: &'a Uid,
@@ -79,12 +76,10 @@ impl Declaration<'_> {
         &self.wanted
     }
 
-    /// 除外されたファイルを拒否するのは、新しく宣言するときだけである。
     pub fn rejects_excluded(&self) -> bool {
         self.kind == Kind::Automated
     }
 
-    /// `observed` は、`wanted` と同じ順に、検証先の観測結果を並べたもの。
     pub fn finish(self, root: &Path, observed: Vec<Observed>) -> Result<Bound, String> {
         let mode = match self.kind {
             Kind::Manual => Mode::Manual,
@@ -142,7 +137,6 @@ impl Declaration<'_> {
     }
 }
 
-/// 大文字と小文字を区別するバイト列の部分一致。
 fn contains(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }

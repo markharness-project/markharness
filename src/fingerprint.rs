@@ -7,7 +7,6 @@ pub fn of_text(text: &str) -> String {
     sha256_hex(normalized.as_bytes())
 }
 
-/// `git add` が格納する形のバイト列から取る。正規化しない。
 pub fn of_stored(bytes: &[u8]) -> String {
     sha256_hex(bytes)
 }
