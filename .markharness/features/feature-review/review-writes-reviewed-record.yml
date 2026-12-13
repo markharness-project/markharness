@@ -1,0 +1,9 @@
+uid: 01M9QNV9V171EP37S45SQYS6PC
+id: review-writes-reviewed-record
+title: review は、Feature の確認の記録だけを書く
+authored_by: ai
+steps:
+- Feature の UID を指定して review を実行する
+results:
+- その Feature の reviewed に、機能仕様の fingerprint、satisfies、各要求の fingerprint、authored_by、確認者を書く
+- ほかのファイルは変えない

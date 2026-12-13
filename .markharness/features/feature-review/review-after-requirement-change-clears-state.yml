@@ -1,0 +1,9 @@
+uid: 01M9QNV9V0F643VV1Y6NKDB8XW
+id: review-after-requirement-change-clears-state
+title: 要求の変更のあと、機能仕様を変えずに確認すると、判定なしになる
+authored_by: ai
+steps:
+- 要求の本文を変更する
+- 機能仕様を変えずに、Feature を review する
+results:
+- 判定なしになる

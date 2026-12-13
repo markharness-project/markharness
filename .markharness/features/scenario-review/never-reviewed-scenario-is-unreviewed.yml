@@ -1,0 +1,10 @@
+uid: 01M9QNV9V24D1X4BCCWV388H3Q
+id: never-reviewed-scenario-is-unreviewed
+title: 確認の記録が無い Scenario は、unreviewed になる
+authored_by: ai
+steps:
+- reviewed の無い Scenario を置く
+- status --fail-on unreviewed を実行する
+results:
+- Scenario が unreviewed になる
+- 終了コード1を返す

@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V51MHXR53X8RRDYA5A
+case_revision: 62fa10eaabc4bbaba6a7f5e3fd67814c181e44d921029d8aaa04601cbc491d28
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: different-kinds-may-share-display-id
+title: 種類が違えば、同じ表示IDを使える
+steps:
+- Feature と要求に、同じ表示IDを付ける
+results:
+- どちらも書ける

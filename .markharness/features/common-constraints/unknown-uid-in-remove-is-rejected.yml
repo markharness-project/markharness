@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4PKMZEBH00J6QC180
+id: unknown-uid-in-remove-is-rejected
+title: 既存の要素に当たらない UID の remove を拒否する
+authored_by: ai
+steps:
+- apply の入力で、既存の要素に当たらない UID を remove に書く
+results:
+- 構造エラーで拒否し、何も書き込まない

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V3M2AXDYK2A7C1SEVG
+id: bad-display-id-is-structure-error
+title: 書式に反する表示ID、ファイル名と食い違う表示IDは、構造エラーになる
+authored_by: ai
+steps:
+- Requirement または Feature の表示IDを、書式に反するものにする、またはファイル名(Feature ではディレクトリ名)と食い違うものにする
+- status を実行する
+results:
+- status が構造エラーを報告し、終了コード1を返す

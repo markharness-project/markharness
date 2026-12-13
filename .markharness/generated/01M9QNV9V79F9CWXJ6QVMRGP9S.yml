@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V79F9CWXJ6QVMRGP9S
+case_revision: 4d4a84b1e2e709a69bfe42dd6f2da505fdb8e4343e7c8a81a19f466660fb9a40
+feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+id: source-mid-creates-requirement
+title: source.mid を書くと、statement を持たない Requirement を作る
+steps:
+- apply の入力に source.mid を書く
+results:
+- MID を StrictDoc で確かめる
+- statement を保存せずに Requirement を作る

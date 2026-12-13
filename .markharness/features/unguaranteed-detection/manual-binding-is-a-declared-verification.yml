@@ -1,0 +1,8 @@
+uid: 01M9QNV9V67W9D7W5P044RB7F8
+id: manual-binding-is-a-declared-verification
+title: mode manual の Binding は、検証手段ありとして扱う
+authored_by: ai
+steps:
+- Scenario に mode manual を宣言する(targets なし)
+results:
+- 判定なしになる

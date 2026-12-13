@@ -1,0 +1,9 @@
+uid: 01M9QNV9V4KDG5GNX8145CTEV3
+id: review-stops-on-structure-error
+title: 構造エラーがあると、review は何も書かない
+authored_by: ai
+steps:
+- 保存したファイルに構造エラーを作る
+- review を実行する
+results:
+- 何も書き込まず、終了コード1を返す

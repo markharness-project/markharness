@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V7XT1RXKG44S33J825
+case_revision: ff042c52387f042815fc3629f68ad19e585e2220cbcf125292bfdf2bef0e4d19
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: init-creates-in-current-directory
+title: init は、実行したディレクトリの直下に作る
+steps:
+- サブディレクトリで init を実行する
+results:
+- 実行したディレクトリの直下に .markharness/ を作る
+- そのディレクトリの外には書かない

@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V5C1JTBVH5JFB5XKQH
+case_revision: f91cc95353ec478cdd3d00e0a065798d8a09676250eeabd6c84f5c8773eb9323
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: removed-requirement-leaves-feature-dangling
+title: 要求を削除して satisfies を残すと、Feature が dangling になる
+steps:
+- 要求を削除し、Feature の satisfies は残す
+results:
+- Feature が dangling になる

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3TEFQ9T474WD3W3DV
+id: files-from-bom-input-have-no-bom
+title: BOM つきの入力から書いたファイルに、BOM を付けない
+authored_by: ai
+steps:
+- BOM つきの入力に apply を実行する
+results:
+- 書き出したファイルに BOM が付かない

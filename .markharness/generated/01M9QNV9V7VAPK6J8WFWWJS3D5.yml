@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V7VAPK6J8WFWWJS3D5
+case_revision: 0cae04f512e5f3fa4b7d4025e85a740cc3bab3de3022a68959bbf01b439a0e9e
+feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+id: review-records-strictdoc-statement
+title: source を持つ要求の確認は、StrictDoc の本文を記録する
+steps:
+- source.mid で StrictDoc の要求を指す要求を満たす Feature を、review する
+results:
+- StrictDoc の STATEMENT の fingerprint を記録する

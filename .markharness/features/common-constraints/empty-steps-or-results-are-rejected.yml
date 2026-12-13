@@ -1,0 +1,9 @@
+uid: 01M9QNV9V34XA1ME6S4VASMKVJ
+id: empty-steps-or-results-are-rejected
+title: 空の steps・results・要素は、構造エラーになる
+authored_by: ai
+steps:
+- Scenario の steps または results を空にする、または空・空白だけの要素や、参照先の名前が空の use を含める
+results:
+- apply と build が構造エラーで拒否する
+- status が終了コード1を返す

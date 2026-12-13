@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3HX6AEGEGYY9302AB
+id: unknown-display-id-in-satisfies-is-rejected
+title: satisfies に当たらない表示IDを書くと、apply が拒否する
+authored_by: ai
+steps:
+- apply の入力で、satisfies に、どの要求にも当たらない表示IDを書く
+results:
+- apply が構造エラーで拒否し、何も書き込まない

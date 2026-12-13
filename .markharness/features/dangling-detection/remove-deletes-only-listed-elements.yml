@@ -1,0 +1,9 @@
+uid: 01M9QNV9V5DK20BN29Q3AN78VV
+id: remove-deletes-only-listed-elements
+title: remove に書いた要素を削除する
+authored_by: ai
+steps:
+- apply の remove に、Feature、要求、Scenario の UID を書く
+results:
+- 書いた要素のファイルを削除する
+- 空になった Feature のディレクトリも削除する

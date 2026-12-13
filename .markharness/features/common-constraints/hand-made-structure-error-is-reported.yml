@@ -1,0 +1,9 @@
+uid: 01M9QNV9V3W2AGB6N1K1P3PE3J
+id: hand-made-structure-error-is-reported
+title: 手で作った構造エラーを、status が報告する
+authored_by: ai
+steps:
+- 保存したファイルを手で編集し、構造エラーを作る
+- status を実行する
+results:
+- 構造エラーを報告し、終了コード1を返す

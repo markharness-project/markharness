@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V452TA86AVBXM50HPV
+case_revision: ae7cfa54cbb706befc7279586a0ef6f1087af32786777d70a463e008f4a49c0d
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: emptied-feature-directory-is-removed
+title: Feature の rename や削除で空になったディレクトリを消す
+steps:
+- Feature を rename または削除し、元の features/<id>/ を空にする
+results:
+- 空になったディレクトリも削除する
+- feature.yml 以外のファイルがあれば、残す

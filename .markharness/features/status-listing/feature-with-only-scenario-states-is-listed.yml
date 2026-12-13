@@ -1,0 +1,11 @@
+uid: 01M9QNV9V8YFT9QCGMXFJR6KDB
+id: feature-with-only-scenario-states-is-listed
+title: Scenario だけに判定状態があっても、Feature を出す
+authored_by: ai
+steps:
+- Feature に判定状態を付けず、配下の Scenario に判定状態を付ける
+- status を実行する
+results:
+- その Feature を、満たす要求の下に出す
+- 判定状態が付く Scenario だけを、その下に出す
+- 判定状態が付かない Feature と Scenario は、出さない

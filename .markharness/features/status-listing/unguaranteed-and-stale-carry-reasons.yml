@@ -1,0 +1,9 @@
+uid: 01M9QNV9V8VE9GMX1F5GPF7NNV
+id: unguaranteed-and-stale-carry-reasons
+title: unguaranteed と binding_stale に理由を添える
+authored_by: ai
+steps:
+- unguaranteed と binding_stale の Feature がある状態で status を実行する
+results:
+- unguaranteed には、Scenario が無い、または検証手段が未宣言の Scenario の UID を添える
+- binding_stale には、path が無い、keyword が見つからない、fingerprint が違う、のどれかを添える

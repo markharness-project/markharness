@@ -1,0 +1,9 @@
+uid: 01M9QNV9V5XNH3WWQ52CRV2XWP
+id: satisfies-display-id-is-stored-as-uid
+title: satisfies に書いた表示IDを、UID で保存する
+authored_by: ai
+steps:
+- apply の入力で、新しい Feature の satisfies に要求の表示IDを書く
+results:
+- Feature に UID を発行する
+- satisfies を要求の UID で保存する

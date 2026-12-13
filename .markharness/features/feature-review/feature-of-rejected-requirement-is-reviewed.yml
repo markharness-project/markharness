@@ -1,0 +1,9 @@
+uid: 01M9QNV9V1X8S8PEZ95GCVY177
+id: feature-of-rejected-requirement-is-reviewed
+title: rejected の要求を満たす Feature も確認でき、dangling のまま
+authored_by: ai
+steps:
+- rejected の要求を満たす Feature に review を実行する
+results:
+- 確認を記録する
+- その Feature は dangling のままである

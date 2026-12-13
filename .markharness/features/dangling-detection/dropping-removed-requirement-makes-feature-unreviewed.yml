@@ -1,0 +1,8 @@
+uid: 01M9QNV9V57HFH44DPZHQW79KH
+id: dropping-removed-requirement-makes-feature-unreviewed
+title: 削除した要求を存続する Feature から外すと、unreviewed になる
+authored_by: ai
+steps:
+- 要求を削除し、存続する Feature の satisfies からも外す
+results:
+- Feature が unreviewed になり、review まで残る

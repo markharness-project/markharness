@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5C1JTBVH5JFB5XKQH
+id: removed-requirement-leaves-feature-dangling
+title: 要求を削除して satisfies を残すと、Feature が dangling になる
+authored_by: ai
+steps:
+- 要求を削除し、Feature の satisfies は残す
+results:
+- Feature が dangling になる

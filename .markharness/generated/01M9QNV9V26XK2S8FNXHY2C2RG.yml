@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V26XK2S8FNXHY2C2RG
+case_revision: 5e98d4688babe526242eeb2a3175fae669283b04aa922cc8012d2d5dcf4d9517
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: autocrlf-work-tree-is-not-stale
+title: 作業ツリーだけが autocrlf で CRLF になっても、binding_stale にならない
+steps:
+- 作業ツリーだけを core.autocrlf で CRLF にする
+results:
+- 格納された内容でハッシュするため、判定なしになる

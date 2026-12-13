@@ -1,0 +1,8 @@
+uid: 01M9QNV9V66MZ4KCT5AWNH0Y3V
+id: target-is-split-at-first-hash
+title: --target は、最初の '#' でパスとキーワードに分ける
+authored_by: ai
+steps:
+- '--target のキーワードに # を含めて bind する'
+results:
+- '最初の # で、パスとキーワードに分けて宣言される'

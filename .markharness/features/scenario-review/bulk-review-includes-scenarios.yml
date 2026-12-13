@@ -1,0 +1,9 @@
+uid: 01M9QNV9V29QZ30BGWGTEFJDDR
+id: bulk-review-includes-scenarios
+title: 一括の確認は、Scenario も確認する
+authored_by: ai
+steps:
+- review --all-unreviewed または review --all-suspect を実行する
+results:
+- Scenario も確認する
+- 所属 Feature が unreviewed、suspect、dangling でも、Scenario を確認できる

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V8FFNHWRN6A5FSGGB1
+id: apply-writes-scenario-under-feature
+title: Scenario は、所属 Feature のディレクトリに書かれる
+authored_by: ai
+steps:
+- apply の入力で、Feature の scenarios に Scenario を書く
+results:
+- features/<feature-id>/<scenario-id>.yml に書く
+- status が構造エラーなしで読める

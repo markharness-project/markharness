@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3C028YHEV3DBFQ70Y
+id: bom-on-stored-files-leaves-no-state
+title: 保存した YAML の先頭に BOM を付けても、判定なしのまま
+authored_by: ai
+steps:
+- 保存した YAML の先頭に、BOM だけを付ける
+results:
+- 要求本文と機能仕様の fingerprint が変わらず、判定なしになる

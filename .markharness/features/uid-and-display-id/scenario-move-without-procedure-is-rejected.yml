@@ -1,0 +1,8 @@
+uid: 01M9QNV9V40PCMDH397KSKZPDD
+id: scenario-move-without-procedure-is-rejected
+title: 参照先の共通手順が無い Feature へは、Scenario を移せない
+authored_by: ai
+steps:
+- Scenario を別の Feature へ移す(移動先に参照先の共通手順が無い)
+results:
+- apply が失敗し、何も書き込まない

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V49SJKXC45K6GS8S52
+id: scenario-rename-leaves-no-state
+title: Scenario の表示IDだけを変えても、判定なしのまま
+authored_by: ai
+steps:
+- Scenario の表示IDだけを rename する
+results:
+- 判定なしになる

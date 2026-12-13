@@ -1,0 +1,9 @@
+uid: 01M9QNV9V2RAR0W3EEQ4A4KDMS
+id: line-ending-change-alone-leaves-no-state
+title: 要求本文と機能仕様の改行コードだけを変えても、判定なしのまま
+authored_by: ai
+steps:
+- 要求本文と機能仕様の改行コードだけを変更する(CRLF ↔ LF)
+results:
+- 判定なしになる
+- review は、CRLF と LF の本文に、同じ fingerprint を記録する

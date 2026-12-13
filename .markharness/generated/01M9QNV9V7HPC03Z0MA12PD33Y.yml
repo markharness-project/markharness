@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V7HPC03Z0MA12PD33Y
+case_revision: 908133ec7373f6be43560765c425a3903282bed7174434ea1ff48363d0ee460f
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: missing-stored-directory-is-read-failure
+title: 保存ファイルの置き場が無ければ、読み込みの失敗にする
+steps:
+- requirements/ を削除する
+- status を実行する
+results:
+- 終了コード2を返す
+- 標準エラーに、無いディレクトリを含める

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V74VWC8T77R2S0PYHW
+id: missing-apply-input-is-invalid-input
+title: apply の入力ファイルが無ければ、入力不正にする
+authored_by: ai
+steps:
+- 存在しないファイルを指定して apply を実行する
+results:
+- 終了コード2を返し、何も書き込まない

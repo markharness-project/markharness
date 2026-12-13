@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4B1A2QBPS5STWNM6G
+id: uid-removed-twice-is-rejected
+title: remove に同じ UID を2回書くと、拒否する
+authored_by: ai
+steps:
+- apply の入力で、remove に同じ UID を2回書く
+results:
+- 構造エラーで拒否し、何も書き込まない

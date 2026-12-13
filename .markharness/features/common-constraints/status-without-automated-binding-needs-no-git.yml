@@ -1,0 +1,9 @@
+uid: 01M9QNV9V3B4K72XTKE3EWACK2
+id: status-without-automated-binding-needs-no-git
+title: automated の Binding が無ければ、status は Git を使わない
+authored_by: ai
+steps:
+- Binding を置かない、または mode manual だけにする
+- Git を使えない状態で status を実行する
+results:
+- Git を使わず、判定状態を出す

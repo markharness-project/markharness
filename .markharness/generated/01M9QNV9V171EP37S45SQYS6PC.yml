@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V171EP37S45SQYS6PC
+case_revision: 5391211e96ec05b4154368e25fc2329cf13596e436354f34ebadb80656bfb998
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: review-writes-reviewed-record
+title: review は、Feature の確認の記録だけを書く
+steps:
+- Feature の UID を指定して review を実行する
+results:
+- その Feature の reviewed に、機能仕様の fingerprint、satisfies、各要求の fingerprint、authored_by、確認者を書く
+- ほかのファイルは変えない

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V0DN3TB6QFYH1R2F5B
+id: consecutive-spaces-in-requirement-make-feature-suspect
+title: 要求本文の連続空白を変えると、Feature が suspect になる
+authored_by: ai
+steps:
+- 要求本文の連続空白を変更する("A  B" → "A B")
+results:
+- 満たす Feature が suspect になる

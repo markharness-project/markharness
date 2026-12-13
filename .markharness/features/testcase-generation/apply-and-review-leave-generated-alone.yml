@@ -1,0 +1,8 @@
+uid: 01M9QNV9V7FKCH6CXPTVT4RF7E
+id: apply-and-review-leave-generated-alone
+title: apply と review は、generated を変えない
+authored_by: ai
+steps:
+- apply と review を実行する
+results:
+- generated/ を変えない

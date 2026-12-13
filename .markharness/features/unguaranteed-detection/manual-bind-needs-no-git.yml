@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6FYQ3NSVBBRM7F63C
+id: manual-bind-needs-no-git
+title: mode manual の bind は、Git が無くても動く
+authored_by: ai
+steps:
+- プロジェクトルートが Git の作業ツリーの外で、bind --mode manual を実行する
+results:
+- Binding を書く(mode manual)

@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V8D14QVTX7HSAWWK1A
+case_revision: 49a1af576d7bdf89e3aea3819cb782a98f59645f6cd039745c02c1a4d457df7e
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: rows-carry-kind-and-reviewable-uid
+title: status の行に、種類と、review に指定できる UID を添える
+steps:
+- 判定状態が付く Feature と Scenario がある状態で status を実行する
+results:
+- 行に種類(feature、scenario)を添える
+- unreviewed または suspect の行に、review に指定できる UID を添える
+- dangling だけの行には、UID を添えない

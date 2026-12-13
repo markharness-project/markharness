@@ -1,0 +1,10 @@
+uid: 01M9QNV9V7HPC03Z0MA12PD33Y
+id: missing-stored-directory-is-read-failure
+title: 保存ファイルの置き場が無ければ、読み込みの失敗にする
+authored_by: ai
+steps:
+- requirements/ を削除する
+- status を実行する
+results:
+- 終了コード2を返す
+- 標準エラーに、無いディレクトリを含める

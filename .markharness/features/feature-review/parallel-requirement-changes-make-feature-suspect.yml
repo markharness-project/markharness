@@ -1,0 +1,9 @@
+uid: 01M9QNV9V0E1VEKYENP8SNCH7D
+id: parallel-requirement-changes-make-feature-suspect
+title: 並行 PR が同じ要求を別々に変えると、Feature が suspect になる
+authored_by: ai
+steps:
+- 並行する PR が、同じ要求の本文を別々に変更する
+- 両方をマージする
+results:
+- 他方の本文で確認した Feature が suspect になる

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V5AJM7J9N8868BM9B5
+id: scenario-rename-keeps-uid-and-review
+title: Scenario の表示IDを変えても、UID と確認が残る
+authored_by: ai
+steps:
+- Scenario の id を変える
+results:
+- ファイルが新しいパスへ移り、結果に旧パスを出力する
+- UID と reviewed は変わらない

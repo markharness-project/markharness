@@ -1,0 +1,9 @@
+uid: 01M9QNV9V1Y6JHP8T69R6VP1BT
+id: stored-reviewed-record-is-readable
+title: 確認の記録を持つ保存済みの Feature を読める
+authored_by: ai
+steps:
+- reviewed を持つ Feature を置く
+- status を実行する
+results:
+- 構造エラーにならず、終了コード0を返す

@@ -1,0 +1,10 @@
+uid: 01M9QNV9V8D14QVTX7HSAWWK1A
+id: rows-carry-kind-and-reviewable-uid
+title: status の行に、種類と、review に指定できる UID を添える
+authored_by: ai
+steps:
+- 判定状態が付く Feature と Scenario がある状態で status を実行する
+results:
+- 行に種類(feature、scenario)を添える
+- unreviewed または suspect の行に、review に指定できる UID を添える
+- dangling だけの行には、UID を添えない

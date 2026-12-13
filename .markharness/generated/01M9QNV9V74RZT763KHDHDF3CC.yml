@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V74RZT763KHDHDF3CC
+case_revision: 33346bf00d3b2536100285fcabbea7b8302f2b82dd015e1a656bf006552f352e
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: init-fails-when-path-is-a-file
+title: .markharness がファイルなら、init が失敗する
+steps:
+- .markharness を、ディレクトリではなくファイルとして置く
+- init を実行する
+results:
+- 何も書かず、終了コード2を返す
+- 標準エラーに、失敗した対象(.markharness)を含める

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V65JZBVVA9GZXCTKHB
+id: strictdoc-not-runnable-exits-2
+title: StrictDoc を実行できないと、終了コード2を返す
+authored_by: ai
+steps:
+- source を持つ要求を置く
+- StrictDoc を実行できない状態にする
+results:
+- 終了コード2を返す

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V549RMZAT0821060AS
+case_revision: 097f10ce6afb07212f2a3a848123eeb9b4a32a78500ffc980d373d91fddbf790
+feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+id: apply-creates-requirement
+title: apply は、新しい要求に UID を発行して書く
+steps:
+- apply の入力に、uid の無い要求を書く
+results:
+- UID を発行し、結果に出力する
+- requirements/<id>.yml を書く

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V71ZZZQ8JH99BGWY3E
+id: apply-without-init-asks-for-init
+title: 管理ディレクトリが無いと、apply も init を促す
+authored_by: ai
+steps:
+- .markharness/ の無いディレクトリで apply を実行する
+results:
+- init の実行を促し、終了コード2を返す
+- 何も書き込まない

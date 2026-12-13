@@ -1,0 +1,9 @@
+uid: 01M9QNV9V0C17ZG3MY0G6YZSG8
+id: review-all-suspect-clears-suspect
+title: review --all-suspect で、suspect が消える
+authored_by: ai
+steps:
+- 要求だけを変更する
+- review --all-suspect を実行する
+results:
+- 満たす Feature の suspect が消える

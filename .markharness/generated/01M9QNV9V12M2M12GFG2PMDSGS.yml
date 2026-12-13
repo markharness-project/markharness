@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V12M2M12GFG2PMDSGS
+case_revision: a90027ff284a304f46bfd34f1c7948961070df14796d79cc78c804cf48dc97d9
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: by-is-recorded-as-reviewer
+title: --by の名前を、確認者として記録する
+steps:
+- review --by <name> を実行する(git の user.name が未設定、または別の値であっても)
+results:
+- reviewed.by に <name> を記録する

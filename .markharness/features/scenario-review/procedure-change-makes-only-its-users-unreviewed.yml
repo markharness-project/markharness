@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1GXK22W6KV76EMK4J
+id: procedure-change-makes-only-its-users-unreviewed
+title: 共通手順を変えると、参照する Scenario だけが unreviewed になる
+authored_by: ai
+steps:
+- 共通手順を変更する
+results:
+- 参照する Scenario だけが unreviewed になる

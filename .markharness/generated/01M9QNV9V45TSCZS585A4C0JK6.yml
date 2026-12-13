@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V45TSCZS585A4C0JK6
+case_revision: 02872e04d2db6e87e117e39fadd4e661c8a62dd73f02a815b8d5ad8456be525d
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-feature-uid-is-rejected
+title: 既存の Feature に当たらない UID の更新を拒否する
+steps:
+- apply の入力で、既存の要素に当たらない UID の Feature を更新する
+results:
+- 構造エラーで拒否し、何も書き込まない

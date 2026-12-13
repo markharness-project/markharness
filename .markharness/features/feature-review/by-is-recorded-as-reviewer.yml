@@ -1,0 +1,8 @@
+uid: 01M9QNV9V12M2M12GFG2PMDSGS
+id: by-is-recorded-as-reviewer
+title: --by の名前を、確認者として記録する
+authored_by: ai
+steps:
+- review --by <name> を実行する(git の user.name が未設定、または別の値であっても)
+results:
+- reviewed.by に <name> を記録する

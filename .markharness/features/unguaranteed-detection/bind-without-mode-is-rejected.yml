@@ -1,0 +1,8 @@
+uid: 01M9QNV9V6X97ATNCJ4N7K8V2B
+id: bind-without-mode-is-rejected
+title: --mode の無い bind を拒否する
+authored_by: ai
+steps:
+- bind の --mode を省く
+results:
+- 何も書かず、終了コード2を返す

@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V67W9D7W5P044RB7F8
+case_revision: e7933c75c88bc30ba2d7e4b304b44c0b8935916323d0e1706adfd8248e3553ee
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: manual-binding-is-a-declared-verification
+title: mode manual の Binding は、検証手段ありとして扱う
+steps:
+- Scenario に mode manual を宣言する(targets なし)
+results:
+- 判定なしになる

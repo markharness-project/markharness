@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V6ET92YR432DMPJPE4
+case_revision: fe0fae2e02f723b98886ee24f03a265af5606c0ec1731252550754070d6b8342
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: rebind-replaces-targets
+title: bind し直すと、検証先がすべて置き換わる
+steps:
+- --target を指定して bind し直す、または --mode manual で bind し直す
+results:
+- 既存の targets がすべて置き換わる(manual では消える)
+- 同じ内容で bind し直しても、ファイルの内容は変わらない

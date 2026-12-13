@@ -1,0 +1,9 @@
+uid: 01M9QNV9V1T1NJY41SCVP8H3TR
+id: review-all-unreviewed-picks-only-unreviewed
+title: review --all-unreviewed は、unreviewed の要素だけを確認する
+authored_by: ai
+steps:
+- unreviewed の Feature と suspect の Feature を置く
+- review --all-unreviewed を実行する
+results:
+- unreviewed の Feature だけを確認し、suspect の Feature は確認しない

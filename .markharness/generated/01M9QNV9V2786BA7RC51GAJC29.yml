@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V2786BA7RC51GAJC29
+case_revision: 6429796b4c05dfcda6d4e0614ff1c0761d52e363a7a2faa235e324912366b547
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: review-by-scenario-uid
+title: Scenario の UID を指定して確認する
+steps:
+- Scenario の UID を指定して review を実行する
+results:
+- Scenario の確認を記録する

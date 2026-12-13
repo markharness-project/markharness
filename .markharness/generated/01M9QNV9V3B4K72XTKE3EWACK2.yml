@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V3B4K72XTKE3EWACK2
+case_revision: 6f903fb610b72e509357255343c0fdda4bb327d34804f9e92119e01ba577b7a5
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: status-without-automated-binding-needs-no-git
+title: automated の Binding が無ければ、status は Git を使わない
+steps:
+- Binding を置かない、または mode manual だけにする
+- Git を使えない状態で status を実行する
+results:
+- Git を使わず、判定状態を出す

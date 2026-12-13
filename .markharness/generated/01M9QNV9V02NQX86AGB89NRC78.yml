@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V02NQX86AGB89NRC78
+case_revision: 66777798f27279f5eaeb190cf50ffa7668c1805878330497a265fc7183ae1708
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: ai-weakened-feature-review-leaves-diff
+title: AI が機能仕様を弱めて自分で確認すると、reviewed の差分が残る
+steps:
+- AI が機能仕様を弱め、自分で review する
+results:
+- 判定状態は消える
+- reviewed の差分が、責任者の承認の対象になる

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V7QEWCRVC7NN2X3FWB
+id: fail-on-takes-unguaranteed-and-binding-stale
+title: --fail-on に unguaranteed と binding_stale を指定できる
+authored_by: ai
+steps:
+- --fail-on に unguaranteed または binding_stale を指定して status を実行する
+results:
+- 指定できる状態名である
+- その状態があれば終了コード1を、無ければ0を返す

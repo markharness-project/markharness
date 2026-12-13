@@ -1,0 +1,9 @@
+uid: 01M9QNV9V63WNMVD49XM1N3KPX
+id: empty-keyword-or-repeated-pair-is-rejected
+title: 空の keyword や、重複する検証先を拒否する
+authored_by: ai
+steps:
+- 空の keyword を指定する、または同じ path と keyword の組を2回指定する
+results:
+- bind が何も書かず、終了コード2を返す
+- 保存済みのファイルなら、build が構造エラーで拒否する

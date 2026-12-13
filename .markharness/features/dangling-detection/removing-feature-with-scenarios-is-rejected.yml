@@ -1,0 +1,8 @@
+uid: 01M9QNV9V5XE6VXSTNRZ49ZKGB
+id: removing-feature-with-scenarios-is-rejected
+title: 配下に Scenario が残る Feature は削除できない
+authored_by: ai
+steps:
+- 配下に Scenario が残る Feature を remove する
+results:
+- apply が構造エラーで拒否し、何も書き込まない

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V36MSG4BZMTTAGNKFG
+case_revision: 4dd01bd8068dc568dc2c04ac3fd71c3a976e20b9d9f358cde85dcc8db5835d9d
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: non-matching-file-names-are-ignored
+title: 書式仕様に合わない名前のファイルは、読まない
+steps:
+- 管理ディレクトリの中に、書式仕様に定めた名前に合わないファイル(.keep を含む)を置く
+- status を実行する
+results:
+- そのファイルを読まず、構造エラーにしない

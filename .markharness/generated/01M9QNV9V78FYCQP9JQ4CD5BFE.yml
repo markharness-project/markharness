@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V78FYCQP9JQ4CD5BFE
+case_revision: 2e76f2e2921acce3316393ecda8e26e1a4ecfaf3cb0f34e0e323a386f94b33e6
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: status-without-init-asks-for-init
+title: 管理ディレクトリが無いと、status が init を促す
+steps:
+- 実行したディレクトリに .markharness/ を置かない(親ディレクトリにだけある場合を含む)、または設定ファイルの schema_version を未知の値にする
+- status を実行する
+results:
+- init の実行を促し、終了コード2を返す

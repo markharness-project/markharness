@@ -1,0 +1,8 @@
+uid: 01M9QNV9V7BHVQZ0YATEWMX9D2
+id: switching-statement-and-source-is-rejected
+title: 既存の Requirement の statement と source は、切り替えられない
+authored_by: ai
+steps:
+- apply の入力で、statement を持つ既存の Requirement に source を書く(または、source を持つ既存の Requirement に statement を書く)
+results:
+- apply が構造エラーで拒否し、何も書き込まない

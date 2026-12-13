@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V7QEWCRVC7NN2X3FWB
+case_revision: 56caf9797c46b0b55c660e227fdd78b633f976cfb7ff92a5e002d0f99239add7
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: fail-on-takes-unguaranteed-and-binding-stale
+title: --fail-on に unguaranteed と binding_stale を指定できる
+steps:
+- --fail-on に unguaranteed または binding_stale を指定して status を実行する
+results:
+- 指定できる状態名である
+- その状態があれば終了コード1を、無ければ0を返す

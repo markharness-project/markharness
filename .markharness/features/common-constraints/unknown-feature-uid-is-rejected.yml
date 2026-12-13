@@ -1,0 +1,8 @@
+uid: 01M9QNV9V45TSCZS585A4C0JK6
+id: unknown-feature-uid-is-rejected
+title: 既存の Feature に当たらない UID の更新を拒否する
+authored_by: ai
+steps:
+- apply の入力で、既存の要素に当たらない UID の Feature を更新する
+results:
+- 構造エラーで拒否し、何も書き込まない

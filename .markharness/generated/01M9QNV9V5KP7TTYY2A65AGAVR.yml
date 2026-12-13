@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V5KP7TTYY2A65AGAVR
+case_revision: 2d4b0586d892b8c450ddb29525622084c1238db51c879f8776b0f78e7dd7fa8c
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: feature-without-scenario-is-unguaranteed
+title: Scenario の無い Feature は、unguaranteed になる
+steps:
+- 要求を満たす Feature に、Scenario を置かない
+- status --fail-on unguaranteed を実行する
+results:
+- Feature が unguaranteed になる
+- CI が停止する(終了コード1)

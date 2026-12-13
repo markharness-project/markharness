@@ -1,0 +1,8 @@
+uid: 01M9QNV9V69N4HHJDZ1ASA8YCF
+id: several-targets-are-recorded
+title: 複数の --target を、すべて記録する
+authored_by: ai
+steps:
+- --target を2回指定して bind --mode automated を実行する
+results:
+- 両方の検証先を記録する

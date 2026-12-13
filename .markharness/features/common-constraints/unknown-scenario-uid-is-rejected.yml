@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4CZSTRDWSEERKTG3B
+id: unknown-scenario-uid-is-rejected
+title: 既存の Scenario に当たらない UID の更新を拒否する
+authored_by: ai
+steps:
+- apply の入力で、既存の要素に当たらない UID の Scenario を更新する
+results:
+- 構造エラーで拒否し、何も書き込まない

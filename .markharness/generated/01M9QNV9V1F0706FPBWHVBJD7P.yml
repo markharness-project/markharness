@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V1F0706FPBWHVBJD7P
+case_revision: 1b49600b85c4ded1f0fa5d81abaffbc2637c67fd47674ebcc31f1dac5b470224
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: scenario-move-makes-it-unreviewed
+title: Scenario を同じ機能仕様の別 Feature へ移すと、unreviewed になる
+steps:
+- Scenario を別の Feature へ移す(機能仕様も展開結果も同じ)
+results:
+- 所属 Feature の UID が変わるため、unreviewed になる

@@ -1,0 +1,8 @@
+uid: 01M9QNV9V3T56TH6ZH0M7DHX9F
+id: unknown-uid-in-satisfies-is-rejected
+title: satisfies に当たらない UID を書くと、apply が拒否する
+authored_by: ai
+steps:
+- apply の入力で、satisfies に、どの要求にも当たらない UID を書く
+results:
+- apply が構造エラーで拒否し、何も書き込まない

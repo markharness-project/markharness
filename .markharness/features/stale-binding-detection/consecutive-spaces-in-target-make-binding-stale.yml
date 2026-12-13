@@ -1,0 +1,8 @@
+uid: 01M9QNV9V2KC46519BPX1Z7MT6
+id: consecutive-spaces-in-target-make-binding-stale
+title: 検証先ファイルの連続空白を変えると、binding_stale になる
+authored_by: ai
+steps:
+- 検証先ファイルの連続空白を変更する("A  B" → "A B")
+results:
+- テストデータや期待値の文字列を含め、binding_stale になる

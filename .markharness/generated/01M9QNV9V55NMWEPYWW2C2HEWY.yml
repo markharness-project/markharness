@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V55NMWEPYWW2C2HEWY
+case_revision: c7ed8c730c071f2f7b8eb702b910cdc4527f9bbd073f582c56084d747fce561d
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: scenario-rename-keeps-binding
+title: Scenario の表示IDを変えても、Binding が残る
+steps:
+- Binding を持つ Scenario の id を変える
+results:
+- Binding のファイルは変わらない

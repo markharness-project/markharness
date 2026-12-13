@@ -1,0 +1,9 @@
+uid: 01M9QNV9V27SBTCCC0FNWDXXQ9
+id: stored-empty-satisfies-is-structure-error
+title: 保存した Feature の satisfies が空なら、status が構造エラーを報告する
+authored_by: ai
+steps:
+- 保存した Feature の satisfies を空にする
+- status を実行する
+results:
+- status が構造エラーを報告し、終了コード1を返す

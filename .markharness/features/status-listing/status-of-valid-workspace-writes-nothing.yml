@@ -1,0 +1,9 @@
+uid: 01M9QNV9V8D3G618JSZ9G7NZAP
+id: status-of-valid-workspace-writes-nothing
+title: 正しいワークスペースの status は、何も書かない
+authored_by: ai
+steps:
+- 正しいワークスペースで status を実行する
+results:
+- 終了コード0を返す
+- ファイルを書かない

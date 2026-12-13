@@ -1,0 +1,8 @@
+uid: 01M9QNV9V527PB2XVE4HRKWXB9
+id: removing-requirement-with-all-features-leaves-no-state
+title: 要求と関連 Feature をすべて削除すると、判定なしになる
+authored_by: ai
+steps:
+- 要求と、関連する Feature をすべて削除する
+results:
+- 判定なしになる

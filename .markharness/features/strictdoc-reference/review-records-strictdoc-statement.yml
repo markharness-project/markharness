@@ -1,0 +1,8 @@
+uid: 01M9QNV9V7VAPK6J8WFWWJS3D5
+id: review-records-strictdoc-statement
+title: source を持つ要求の確認は、StrictDoc の本文を記録する
+authored_by: ai
+steps:
+- source.mid で StrictDoc の要求を指す要求を満たす Feature を、review する
+results:
+- StrictDoc の STATEMENT の fingerprint を記録する

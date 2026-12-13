@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6ARZ610XYG1HJRZM7
+case_revision: a855b7f6cb679c4172eaa81dc1138f934eb86ead9d0c1dc5a3e22b8855009f1a
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: target-without-hash-is-rejected
+title: '# の無い --target を拒否する'
+steps:
+- '--target の値に # を書かずに bind する'
+results:
+- 何も書かず、終了コード2を返す

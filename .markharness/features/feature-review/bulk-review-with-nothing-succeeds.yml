@@ -1,0 +1,8 @@
+uid: 01M9QNV9V1G5GS3W90TSASSVD1
+id: bulk-review-with-nothing-succeeds
+title: 確認する要素が無い一括の確認は、成功する
+authored_by: ai
+steps:
+- 確認する要素が0件の状態で、review --all-unreviewed を実行する
+results:
+- 何も書き込まず、終了コード0を返す

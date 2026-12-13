@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V8BHTT3CQ49VVGAV9J
+case_revision: 77a4a4c438cbc9930f45b0acf8d32ac422020394a074191f47756f977d512965
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: features-are-listed-under-requirements
+title: status は、判定状態の付く機能を、満たす要求の下に出す
+steps:
+- status を実行する
+results:
+- 要求を単位にする
+- 判定状態が付く機能を、満たす要求の下に出す
+- suspect と dangling に理由を添える

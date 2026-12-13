@@ -1,0 +1,8 @@
+uid: 01M9QNV9V10AHMDSGAEYT27KNS
+id: review-without-reviewer-name-is-rejected
+title: 確認者名を取れないと、review を拒否する
+authored_by: ai
+steps:
+- --by を指定せず、git の user.name が未設定で review を実行する(一括の対象が0件のときを含む)
+results:
+- 何も書き込まず、終了コード2を返す

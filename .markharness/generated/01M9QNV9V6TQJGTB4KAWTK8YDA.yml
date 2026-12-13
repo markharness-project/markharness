@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6TQJGTB4KAWTK8YDA
+case_revision: 154d6fe5425c16dfc64899770788b1f41243e06f0f692b3912af4b4a108c89e0
+feature_uid: 01M9ASS3P9SSZT8YDG929454FA
+id: feature-authored-by-rewrite-makes-it-unreviewed
+title: Feature の authored_by を ai から human に書き換えると、unreviewed になる
+steps:
+- 確認済みの Feature の authored_by を、ai から human に書き換える
+results:
+- unreviewed になる

@@ -1,0 +1,9 @@
+uid: 01M9QNV9V1XAY0DAKKYHP5PMSV
+id: bulk-review-skips-unreviewable-feature
+title: 一括の確認は、確認できない Feature を飛ばす
+authored_by: ai
+steps:
+- --all-unreviewed が選んだ要素に、満たす要求が存在しない Feature を含める
+results:
+- その Feature を飛ばし、ほかを確認して、終了コード1を返す
+- 標準エラーに、飛ばした Feature の UID を含める

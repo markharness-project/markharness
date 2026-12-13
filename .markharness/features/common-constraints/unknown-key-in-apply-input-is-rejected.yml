@@ -1,0 +1,8 @@
+uid: 01M9QNV9V4W8NJEX683ZE2K0YY
+id: unknown-key-in-apply-input-is-rejected
+title: apply の入力の未知のキーは、構造エラーになる
+authored_by: ai
+steps:
+- apply の入力に、未知のキーを書く
+results:
+- 構造エラーで拒否し、何も書き込まない

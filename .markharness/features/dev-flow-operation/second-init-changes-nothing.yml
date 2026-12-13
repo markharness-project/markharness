@@ -1,0 +1,9 @@
+uid: 01M9QNV9V7R9CDP7QSKEPFP9GT
+id: second-init-changes-nothing
+title: init を2回実行しても、結果が同じ
+authored_by: ai
+steps:
+- init を2回実行する
+results:
+- 2回目は何も変えず、結果が同じである
+- すでにあるファイルとディレクトリは変わらず、足りないものだけが作られる

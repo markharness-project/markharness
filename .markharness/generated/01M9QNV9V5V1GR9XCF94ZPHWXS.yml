@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V5V1GR9XCF94ZPHWXS
+case_revision: f3a71934d9f1873d75558171fbdfda8d60c185f85998ad24f2cb4788b9f671cc
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: removing-feature-with-its-scenarios
+title: 配下の Scenario と一緒なら、Feature を削除できる
+steps:
+- 配下の Scenario を同じ入力で remove し、Feature も remove する
+results:
+- 両方を削除できる
