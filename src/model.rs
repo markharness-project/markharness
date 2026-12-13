@@ -311,7 +311,6 @@ impl TryFrom<String> for Keyword {
 }
 
 impl Keyword {
-    /// 大文字と小文字を区別するバイト列の部分一致。`stored` は、格納する形のバイト列。
     pub fn found_in(&self, stored: &[u8]) -> bool {
         stored.windows(self.0.len()).any(|w| w == self.0.as_bytes())
     }

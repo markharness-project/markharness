@@ -15,10 +15,8 @@ pub enum State {
     BindingStale,
 }
 
-/// 検証先の観測結果。検証先のパスで引く。
 pub type Observations = BTreeMap<TargetPath, Observed>;
 
-/// 観測が必要な検証先。`mode: automated` の Binding の `targets` である。
 pub fn automated_targets(ck: &Checked) -> BTreeSet<&TargetPath> {
     ck.features
         .iter()
@@ -48,14 +46,12 @@ pub struct FeatureJudgment {
     pub unreviewed: bool,
     pub suspect_requirements: Vec<Uid>,
     pub dangling_requirements: Vec<Uid>,
-    /// 他の状態とは独立に判定する。
     pub unguaranteed: Option<Unguaranteed>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Unguaranteed {
     NoScenario,
-    /// 検証手段(Binding)が未宣言の Scenario の UID。
     Undeclared(Vec<Uid>),
 }
 
@@ -85,10 +81,7 @@ pub struct ScenarioJudgment {
 pub enum Verification {
     Undeclared,
     Manual,
-    /// `stale` は、検証先ごとの、`binding_stale` の理由。
-    Automated {
-        stale: Vec<StaleTarget>,
-    },
+    Automated { stale: Vec<StaleTarget> },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -125,7 +118,6 @@ impl Verification {
 }
 
 impl ScenarioJudgment {
-    /// 一覧に出す状態が、1つでもあるか。
     pub fn has_state(&self) -> bool {
         self.unreviewed || self.suspect || self.has(State::BindingStale)
     }
@@ -170,8 +162,7 @@ impl Report {
     }
 }
 
-/// 検証先を観測できていなければ、その検証先は判定しない。
-pub fn judge(ck: &Checked, observations: &Observations) -> Report {
+pub fn judge(ck: &Checked, observations: Option<&Observations>) -> Report {
     let satisfied: BTreeSet<&Uid> = ck
         .features
         .iter()
@@ -209,7 +200,7 @@ pub fn judge(ck: &Checked, observations: &Observations) -> Report {
 fn judge_scenario(
     cf: &CheckedFeature,
     cs: &CheckedScenario,
-    observations: &Observations,
+    observations: Option<&Observations>,
 ) -> ScenarioJudgment {
     let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
@@ -234,17 +225,18 @@ fn judge_scenario(
             None => Verification::Undeclared,
             Some(Mode::Manual) => Verification::Manual,
             Some(Mode::Automated(targets)) => Verification::Automated {
-                stale: targets
-                    .as_slice()
-                    .iter()
-                    .filter_map(|t| stale_target(t, observations.get(&t.path)?))
-                    .collect(),
+                stale: observations.map_or_else(Vec::new, |observed| {
+                    targets
+                        .as_slice()
+                        .iter()
+                        .filter_map(|t| stale_target(t, &observed[&t.path]))
+                        .collect()
+                }),
             },
         },
     }
 }
 
-/// 理由は、1つの検証先に1つだけ。通常のファイルでない、キーワードが無い、fingerprint が違う、の順に当たるもの。
 fn stale_target(target: &Target, observed: &Observed) -> Option<StaleTarget> {
     let reason = match observed {
         Observed::NotRegularFile(_) => StaleReason::NotRegularFile,
@@ -381,11 +373,10 @@ mod tests {
 
     fn judged(ws: Workspace) -> Report {
         let checked = check(std::path::Path::new("."), ws).expect("the workspace is valid");
-        judge(&checked, &Observations::new())
+        judge(&checked, None)
     }
 
-    /// 確認に関わる状態だけを返す。Scenario の無い Feature は `unguaranteed` になるので、除く。
-    fn states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
+    fn review_states(requirements: Vec<Requirement>, feature: Feature) -> BTreeSet<State> {
         let mut present = judged(ws(requirements, vec![feature])).present();
         present.remove(&State::Unguaranteed);
         present
@@ -420,20 +411,20 @@ mod tests {
 
     #[test]
     fn a_feature_without_a_review_is_unreviewed_and_not_suspect() {
-        let s = states(vec![req("accepted", "")], feat(U1));
+        let s = review_states(vec![req("accepted", "")], feat(U1));
         assert_eq!(s, BTreeSet::from([State::Unreviewed]));
     }
 
     #[test]
     fn a_feature_matching_its_review_has_no_state() {
         let f = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "s")]));
-        assert!(states(vec![req("accepted", "")], f).is_empty());
+        assert!(review_states(vec![req("accepted", "")], f).is_empty());
     }
 
     #[test]
     fn a_changed_statement_makes_the_feature_suspect_only() {
         let f = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "old")]));
-        let s = states(vec![req("accepted", "")], f);
+        let s = review_states(vec![req("accepted", "")], f);
         assert_eq!(s, BTreeSet::from([State::Suspect]));
     }
 
@@ -442,10 +433,13 @@ mod tests {
         let reviewed_crlf = reviewed("human", "d", &[(U1, "a\r\nb")]);
         let same = feat_reviewed(U1, "human", "d", &reviewed_crlf);
         let r = req_with(U1, "req-a", "accepted", r#""a\nb""#, "");
-        assert!(states(vec![r], same).is_empty());
+        assert!(review_states(vec![r], same).is_empty());
         let spaced = feat_reviewed(U1, "human", "d", &reviewed("human", "d", &[(U1, "A  B")]));
         let r = req_with(U1, "req-a", "accepted", "A B", "");
-        assert_eq!(states(vec![r], spaced), BTreeSet::from([State::Suspect]));
+        assert_eq!(
+            review_states(vec![r], spaced),
+            BTreeSet::from([State::Suspect])
+        );
     }
 
     #[test]
@@ -462,7 +456,7 @@ mod tests {
             feat_reviewed(U3, "human", "d", &review),
         ];
         for f in cases {
-            let s = states(two.clone(), f);
+            let s = review_states(two.clone(), f);
             assert!(s.contains(&State::Unreviewed), "{s:?}");
         }
     }
@@ -470,7 +464,7 @@ mod tests {
     #[test]
     fn a_suspect_feature_stays_suspect_when_it_is_also_unreviewed() {
         let f = feat_reviewed(U1, "ai", "d", &reviewed("human", "d", &[(U1, "old")]));
-        let s = states(vec![req("accepted", "")], f);
+        let s = review_states(vec![req("accepted", "")], f);
         assert_eq!(s, BTreeSet::from([State::Unreviewed, State::Suspect]));
     }
 
@@ -485,7 +479,7 @@ mod tests {
             "unknowns: [x]
 ",
         );
-        assert!(states(vec![r], f).is_empty());
+        assert!(review_states(vec![r], f).is_empty());
     }
 
     const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
@@ -675,7 +669,6 @@ mod tests {
             stale_reason(gone, "kw", b"kw"),
             Some(StaleReason::NotRegularFile)
         );
-        // キーワードが無ければ、fingerprint も違うが、キーワードの理由だけが出る。
         let other = Observed::Stored(b"other".to_vec());
         assert_eq!(
             stale_reason(other, "kw", b"kw"),
