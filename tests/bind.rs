@@ -160,14 +160,14 @@ fn several_targets_are_all_recorded() {
 }
 
 #[test]
-fn ac_026_automated_without_a_target_is_rejected_without_writing() {
+fn automated_without_a_target_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     let run = repo.run(&["bind", &uid, "--mode", "automated"]);
     assert_rejected(&run, "--target");
 }
 
 #[test]
-fn ac_026_a_stored_automated_binding_without_targets_is_a_structure_error() {
+fn a_stored_automated_binding_without_targets_is_a_structure_error() {
     let (repo, uid) = workspace();
     for body in ["mode: automated\n", "mode: automated\ntargets: []\n"] {
         assert_stored_binding_is_a_structure_error(
@@ -180,7 +180,7 @@ fn ac_026_a_stored_automated_binding_without_targets_is_a_structure_error() {
 }
 
 #[test]
-fn ac_036_a_binding_without_a_scenario_is_a_structure_error() {
+fn a_binding_without_a_scenario_is_a_structure_error() {
     let (repo, _) = workspace();
     let other = "01J8AAAAAAAAAAAAAAAAAAAAAA";
     assert_stored_binding_is_a_structure_error(
@@ -204,7 +204,7 @@ fn a_binding_whose_case_uid_differs_from_its_file_name_is_a_structure_error() {
 }
 
 #[test]
-fn ac_042_manual_with_a_target_is_rejected_without_writing() {
+fn manual_with_a_target_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let run = repo.run(&[
@@ -219,7 +219,7 @@ fn ac_042_manual_with_a_target_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_042_a_stored_manual_binding_with_targets_is_a_structure_error() {
+fn a_stored_manual_binding_with_targets_is_a_structure_error() {
     let (repo, uid) = workspace();
     for targets in [
         "targets: []\n",
@@ -235,7 +235,7 @@ fn ac_042_a_stored_manual_binding_with_targets_is_a_structure_error() {
 }
 
 #[test]
-fn ac_043_the_target_is_split_at_the_first_hash() {
+fn the_target_is_split_at_the_first_hash() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", "a#b\n");
     let run = bind(&repo, &automated(&uid, "t.txt#a#b"));
@@ -253,7 +253,7 @@ fn a_target_without_a_hash_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_092_a_project_root_outside_a_git_work_tree_is_rejected_without_writing() {
+fn a_project_root_outside_a_git_work_tree_is_rejected_without_writing() {
     let repo = Repo::without_git();
     assert_eq!(repo.run(&["init"]).code, 0);
     let uid = apply(&repo, SCENARIOS);
@@ -262,7 +262,7 @@ fn ac_092_a_project_root_outside_a_git_work_tree_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_092_a_missing_git_is_rejected_without_writing() {
+fn a_missing_git_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let empty = tempfile::tempdir().unwrap();
@@ -285,7 +285,7 @@ fn a_manual_binding_needs_no_git() {
 }
 
 #[test]
-fn ac_095_an_untracked_file_can_be_bound_and_the_binding_survives_a_commit() {
+fn an_untracked_file_can_be_bound_and_the_binding_survives_a_commit() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let args = automated(&uid, "t.txt#keyword");
@@ -299,7 +299,7 @@ fn ac_095_an_untracked_file_can_be_bound_and_the_binding_survives_a_commit() {
 }
 
 #[test]
-fn ac_095_the_fingerprint_follows_the_stored_form_not_the_work_tree_bytes() {
+fn the_fingerprint_follows_the_stored_form_not_the_work_tree_bytes() {
     let (repo, uid) = workspace();
     write(&repo, ".gitattributes", "t.txt text\n");
     write(&repo, "t.txt", "a\r\nkw\r\n");
@@ -313,7 +313,7 @@ fn ac_095_the_fingerprint_follows_the_stored_form_not_the_work_tree_bytes() {
 }
 
 #[test]
-fn ac_096_an_ignored_file_is_rejected_without_writing() {
+fn an_ignored_file_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, ".gitignore", "t.txt\n");
     write(&repo, "t.txt", HELLO);
@@ -321,7 +321,7 @@ fn ac_096_an_ignored_file_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_097_wrong_targets_and_scenarios_are_rejected_without_writing() {
+fn wrong_targets_and_scenarios_are_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     fs::create_dir_all(repo.path().join("dir")).unwrap();
@@ -347,7 +347,7 @@ fn ac_097_wrong_targets_and_scenarios_are_rejected_without_writing() {
 }
 
 #[test]
-fn ac_097_the_uid_of_a_feature_is_not_a_scenario() {
+fn the_uid_of_a_feature_is_not_a_scenario() {
     let (repo, _) = workspace();
     write(&repo, "t.txt", HELLO);
     let uid = feature_uid(&repo);
@@ -367,7 +367,7 @@ const BAD_PATHS: [&str; 6] = [
 ];
 
 #[test]
-fn ac_098_malformed_paths_are_rejected_by_bind_without_writing() {
+fn malformed_paths_are_rejected_by_bind_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     for path in BAD_PATHS {
@@ -379,7 +379,7 @@ fn ac_098_malformed_paths_are_rejected_by_bind_without_writing() {
 }
 
 #[test]
-fn ac_098_malformed_paths_in_a_stored_binding_are_structure_errors() {
+fn malformed_paths_in_a_stored_binding_are_structure_errors() {
     let (repo, uid) = workspace();
     for path in BAD_PATHS {
         let content = format!(
@@ -391,7 +391,7 @@ fn ac_098_malformed_paths_in_a_stored_binding_are_structure_errors() {
 }
 
 #[test]
-fn ac_099_an_empty_keyword_and_a_repeated_pair_are_rejected_by_bind_without_writing() {
+fn an_empty_keyword_and_a_repeated_pair_are_rejected_by_bind_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     assert_rejected(&bind(&repo, &automated(&uid, "t.txt#")), "empty");
@@ -401,7 +401,7 @@ fn ac_099_an_empty_keyword_and_a_repeated_pair_are_rejected_by_bind_without_writ
 }
 
 #[test]
-fn ac_099_an_empty_keyword_and_a_repeated_pair_in_a_stored_binding_are_structure_errors() {
+fn an_empty_keyword_and_a_repeated_pair_in_a_stored_binding_are_structure_errors() {
     let (repo, uid) = workspace();
     let empty = format!(
         "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: ''\n  fingerprint: f\n"
@@ -415,7 +415,7 @@ fn ac_099_an_empty_keyword_and_a_repeated_pair_in_a_stored_binding_are_structure
 }
 
 #[test]
-fn ac_100_new_targets_replace_the_old_ones_and_manual_removes_them() {
+fn new_targets_replace_the_old_ones_and_manual_removes_them() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     write(&repo, "u.txt", "other keyword\n");
@@ -434,7 +434,7 @@ fn stored_manual(uid: &str) -> String {
 }
 
 #[test]
-fn ac_100_declaring_the_same_content_again_changes_nothing() {
+fn declaring_the_same_content_again_changes_nothing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let args = automated(&uid, "t.txt#keyword");
@@ -448,7 +448,7 @@ fn ac_100_declaring_the_same_content_again_changes_nothing() {
 }
 
 #[test]
-fn ac_101_a_missing_mode_is_rejected_without_writing() {
+fn a_missing_mode_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let run = repo.run(&["bind", &uid, "--target", "t.txt#keyword"]);
@@ -457,7 +457,7 @@ fn ac_101_a_missing_mode_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_104_keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes() {
+fn keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", "Hello\n");
     assert_rejected(&bind(&repo, &automated(&uid, "t.txt#hello")), "not found");
@@ -522,20 +522,20 @@ fn refresh(uid: &str) -> Vec<String> {
 }
 
 #[test]
-fn ac_102_refresh_without_a_binding_is_rejected_without_writing() {
+fn refresh_without_a_binding_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     assert_rejected(&bind(&repo, &refresh(&uid)), "no binding");
 }
 
 #[test]
-fn ac_102_refresh_of_a_manual_binding_is_rejected_without_writing() {
+fn refresh_of_a_manual_binding_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     assert_eq!(repo.run(&["bind", &uid, "--mode", "manual"]).code, 0);
     assert_rejected(&bind(&repo, &refresh(&uid)), "manual");
 }
 
 #[test]
-fn ac_102_refresh_with_mode_or_target_is_rejected_without_writing() {
+fn refresh_with_mode_or_target_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     assert_eq!(bind(&repo, &automated(&uid, "t.txt#keyword")).code, 0);
@@ -549,7 +549,7 @@ fn ac_102_refresh_with_mode_or_target_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_103_one_missing_keyword_or_path_updates_no_target() {
+fn one_missing_keyword_or_path_updates_no_target() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     write(&repo, "u.txt", "other keyword\n");

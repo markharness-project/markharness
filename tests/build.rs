@@ -167,7 +167,7 @@ fn a_description_change_of_the_feature_does_not_change_the_test_case() {
 }
 
 #[test]
-fn ac_105_files_that_are_not_ulid_named_are_neither_changed_nor_reported() {
+fn files_that_are_not_ulid_named_are_neither_changed_nor_reported() {
     let (repo, uid) = workspace_with_scenario();
     assert_eq!(repo.run(&["build"]).code, 0);
     let strays = [
@@ -198,7 +198,7 @@ fn ac_105_files_that_are_not_ulid_named_are_neither_changed_nor_reported() {
 }
 
 #[test]
-fn ac_106_check_reports_a_missing_generated_file_and_writes_nothing() {
+fn check_reports_a_missing_generated_file_and_writes_nothing() {
     let (repo, uid) = workspace_with_scenario();
 
     let run = repo.run(&["build", "--check"]);
@@ -209,7 +209,7 @@ fn ac_106_check_reports_a_missing_generated_file_and_writes_nothing() {
 }
 
 #[test]
-fn ac_106_check_reports_a_generated_file_whose_content_differs() {
+fn check_reports_a_generated_file_whose_content_differs() {
     let (repo, uid) = workspace_with_scenario();
     assert_eq!(repo.run(&["build"]).code, 0);
     write(&repo, &generated(&uid), "edited by hand\n");
@@ -222,7 +222,7 @@ fn ac_106_check_reports_a_generated_file_whose_content_differs() {
 }
 
 #[test]
-fn ac_106_check_reports_a_generated_file_without_a_scenario() {
+fn check_reports_a_generated_file_without_a_scenario() {
     let (repo, _) = workspace_with_scenario();
     assert_eq!(repo.run(&["build"]).code, 0);
     write(&repo, &generated(OTHER_UID), "orphan\n");
@@ -273,7 +273,7 @@ fn assert_build_rejects_without_touching_generated(repo: &Repo, needle: &str) {
 }
 
 #[test]
-fn ac_107_a_structure_error_stops_generation_deletion_and_the_diff_check() {
+fn a_structure_error_stops_generation_deletion_and_the_diff_check() {
     let (repo, _) = workspace_with_scenario();
     write(
         &repo,
@@ -284,7 +284,7 @@ fn ac_107_a_structure_error_stops_generation_deletion_and_the_diff_check() {
 }
 
 #[test]
-fn ac_026_a_stored_automated_binding_without_targets_is_rejected_by_build() {
+fn a_stored_automated_binding_without_targets_is_rejected_by_build() {
     for body in ["mode: automated\n", "mode: automated\ntargets: []\n"] {
         let (repo, uid) = workspace_with_scenario();
         write(
@@ -297,7 +297,7 @@ fn ac_026_a_stored_automated_binding_without_targets_is_rejected_by_build() {
 }
 
 #[test]
-fn ac_042_a_stored_manual_binding_with_targets_is_rejected_by_build() {
+fn a_stored_manual_binding_with_targets_is_rejected_by_build() {
     let (repo, uid) = workspace_with_scenario();
     write(
         &repo,
@@ -310,7 +310,7 @@ fn ac_042_a_stored_manual_binding_with_targets_is_rejected_by_build() {
 }
 
 #[test]
-fn ac_064_a_feature_with_empty_satisfies_is_rejected_by_build() {
+fn a_feature_with_empty_satisfies_is_rejected_by_build() {
     let (repo, _) = workspace_with_scenario();
     let path = ".markharness/features/feat-a/feature.yml";
     let mut lines: Vec<String> = read(&repo, path).lines().map(String::from).collect();
@@ -322,7 +322,7 @@ fn ac_064_a_feature_with_empty_satisfies_is_rejected_by_build() {
 }
 
 #[test]
-fn ac_108_apply_and_review_leave_generated_alone() {
+fn apply_and_review_leave_generated_alone() {
     let (repo, uid) = workspace_with_scenario();
     assert_eq!(repo.run(&["build"]).code, 0);
     write(&repo, &generated(OTHER_UID), "orphan\n");
@@ -351,7 +351,7 @@ fn ac_108_apply_and_review_leave_generated_alone() {
 }
 
 #[test]
-fn ac_035_removing_a_scenario_removes_its_binding_and_then_its_test_case() {
+fn removing_a_scenario_removes_its_binding_and_then_its_test_case() {
     let (repo, uid) = workspace_with_scenario();
     assert_eq!(repo.run(&["bind", &uid, "--mode", "manual"]).code, 0);
     assert_eq!(repo.run(&["build"]).code, 0);
@@ -377,7 +377,7 @@ fn ac_035_removing_a_scenario_removes_its_binding_and_then_its_test_case() {
 }
 
 #[test]
-fn ac_051_and_ac_086_renaming_a_feature_keeps_the_review_the_binding_and_the_test_case() {
+fn renaming_a_feature_keeps_the_review_the_binding_and_the_test_case() {
     let (repo, uid) = workspace_with_scenario();
     assert_eq!(repo.run(&["bind", &uid, "--mode", "manual"]).code, 0);
     assert_eq!(

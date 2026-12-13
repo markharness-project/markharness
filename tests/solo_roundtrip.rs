@@ -56,7 +56,7 @@ fn reviewed_repo() -> Repo {
 }
 
 #[test]
-fn ac_063_ci_stops_on_a_review_gap_and_passes_when_there_is_none() {
+fn ci_stops_on_a_review_gap_and_passes_when_there_is_none() {
     let repo = Repo::new();
     repo.set_git_config("user.name", "alice");
     assert_eq!(repo.run(&["init"]).code, 0);
@@ -82,7 +82,7 @@ fn ac_063_ci_stops_on_a_review_gap_and_passes_when_there_is_none() {
 }
 
 #[test]
-fn ac_030_the_review_remains_across_release_tags() {
+fn the_review_remains_across_release_tags() {
     let repo = reviewed_repo();
     repo.commit_all_and_tag("first", "v1.0.0");
     assert_ci_passes(&repo);

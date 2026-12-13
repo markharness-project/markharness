@@ -113,7 +113,7 @@ fn changing_the_display_id_moves_the_file_and_reports_the_old_path() {
 }
 
 #[test]
-fn ac_041_reviewed_in_the_input_is_rejected_without_writing() {
+fn reviewed_in_the_input_is_rejected_without_writing() {
     let repo = initialized();
     let input = "requirements:
   - id: req-a
@@ -128,7 +128,7 @@ fn ac_041_reviewed_in_the_input_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_044_a_bom_in_the_input_gives_the_same_result_as_no_bom() {
+fn a_bom_in_the_input_gives_the_same_result_as_no_bom() {
     let plain = initialized();
     let with_bom = initialized();
     let mut bytes = vec![0xEF, 0xBB, 0xBF];
@@ -150,7 +150,7 @@ fn ac_044_a_bom_in_the_input_gives_the_same_result_as_no_bom() {
 }
 
 #[test]
-fn ac_048_files_written_from_a_bom_input_have_no_bom() {
+fn files_written_from_a_bom_input_have_no_bom() {
     let repo = initialized();
     let mut bytes = vec![0xEF, 0xBB, 0xBF];
     bytes.extend_from_slice(NEW_REQUIREMENT.as_bytes());
@@ -220,7 +220,7 @@ fn source_input(mid: &str) -> String {
 }
 
 #[test]
-fn ac_059_source_mid_creates_a_requirement_without_a_statement() {
+fn source_mid_creates_a_requirement_without_a_statement() {
     let repo = with_strictdoc();
     let run = apply(&repo, source_input(MID_A));
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -241,14 +241,14 @@ source:
 }
 
 #[test]
-fn ac_059_a_mid_missing_from_strictdoc_is_rejected_without_writing() {
+fn a_mid_missing_from_strictdoc_is_rejected_without_writing() {
     let repo = with_strictdoc();
     let run = apply(&repo, source_input("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
     assert_rejected_without_writing(&run, 1, "not found");
 }
 
 #[test]
-fn ac_059_statement_and_source_together_are_rejected() {
+fn statement_and_source_together_are_rejected() {
     let repo = with_strictdoc();
     let input = format!(
         "{}    statement: s
@@ -259,7 +259,7 @@ fn ac_059_statement_and_source_together_are_rejected() {
 }
 
 #[test]
-fn ac_075_switching_statement_to_source_is_rejected_without_writing() {
+fn switching_statement_to_source_is_rejected_without_writing() {
     let repo = with_strictdoc();
     let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
     let input = format!(
@@ -273,7 +273,7 @@ fn ac_075_switching_statement_to_source_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_075_switching_source_to_statement_is_rejected_without_writing() {
+fn switching_source_to_statement_is_rejected_without_writing() {
     let repo = with_strictdoc();
     let uid = issued_uid(&apply(&repo, source_input(MID_A)));
     let input = format!(
@@ -286,7 +286,7 @@ fn ac_075_switching_source_to_statement_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_075_updating_the_mid_of_a_source_requirement_is_allowed() {
+fn updating_the_mid_of_a_source_requirement_is_allowed() {
     let repo = with_strictdoc();
     let uid = issued_uid(&apply(&repo, source_input(MID_A)));
     let input = format!(
@@ -301,7 +301,7 @@ fn ac_075_updating_the_mid_of_a_source_requirement_is_allowed() {
 }
 
 #[test]
-fn ac_057_apply_without_strictdoc_exits_with_2_and_writes_nothing() {
+fn apply_without_strictdoc_exits_with_2_and_writes_nothing() {
     let repo = with_strictdoc();
     fs::write(repo.path().join("input.yml"), source_input(MID_A)).unwrap();
     let empty = tempfile::tempdir().unwrap();
@@ -419,14 +419,14 @@ fn satisfies_accepts_a_uid() {
 }
 
 #[test]
-fn ac_073_a_display_id_that_matches_no_requirement_is_rejected_without_writing() {
+fn a_display_id_that_matches_no_requirement_is_rejected_without_writing() {
     let (repo, _) = with_requirement();
     let input = NEW_FEATURE.replace("[req-a]", "[req-zzz]");
     assert_rejected_without_writing(&apply(&repo, input), 1, "req-zzz");
 }
 
 #[test]
-fn ac_052_an_empty_satisfies_is_rejected_without_writing() {
+fn an_empty_satisfies_is_rejected_without_writing() {
     let (repo, _) = with_requirement();
     let created = NEW_FEATURE.replace("[req-a]", "[]");
     assert_rejected_without_writing(&apply(&repo, created), 1, "satisfies");
@@ -444,7 +444,7 @@ fn a_new_feature_without_satisfies_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_041_reviewed_on_a_feature_is_rejected_without_writing() {
+fn reviewed_on_a_feature_is_rejected_without_writing() {
     let (repo, _) = with_requirement();
     let input = format!("{NEW_FEATURE}    reviewed:\n      by: alice\n");
     assert_rejected_without_writing(&apply(&repo, input), 1, "reviewed");
@@ -503,7 +503,7 @@ fn reviewed_feature(repo: &Repo, req: &str) -> (String, String) {
 }
 
 #[test]
-fn ac_012_renaming_a_feature_keeps_its_uid_and_reviewed() {
+fn renaming_a_feature_keeps_its_uid_and_reviewed() {
     let (repo, req) = with_requirement();
     let (uid, reviewed) = reviewed_feature(&repo, &req);
 
@@ -538,7 +538,7 @@ fn ac_012_renaming_a_feature_keeps_its_uid_and_reviewed() {
 }
 
 #[test]
-fn ac_074_renaming_a_feature_keeps_the_files_other_than_feature_yml() {
+fn renaming_a_feature_keeps_the_files_other_than_feature_yml() {
     let (repo, _) = with_requirement();
     let uid = issued_uid(&apply(&repo, NEW_FEATURE));
     fs::write(
@@ -578,7 +578,7 @@ fn remove_deletes_a_feature_and_a_requirement() {
 }
 
 #[test]
-fn ac_019_removing_only_the_requirement_leaves_the_feature_dangling() {
+fn removing_only_the_requirement_leaves_the_feature_dangling() {
     let (repo, req) = with_requirement();
     apply(&repo, NEW_FEATURE);
 
@@ -631,7 +631,7 @@ fn an_unknown_feature_uid_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_072_a_uid_in_satisfies_that_matches_no_requirement_is_rejected_without_writing() {
+fn a_uid_in_satisfies_that_matches_no_requirement_is_rejected_without_writing() {
     let (repo, _) = with_requirement();
     let input = NEW_FEATURE.replace("[req-a]", &format!("[{U1}]"));
     assert_rejected_without_writing(&apply(&repo, input), 1, "no requirement has the UID");
@@ -684,7 +684,7 @@ fn a_uid_removed_twice_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_075_remove_and_create_again_switches_the_body_kind() {
+fn remove_and_create_again_switches_the_body_kind() {
     let repo = with_strictdoc();
     let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
     let input = format!("{}remove: [{uid}]\n", source_input(MID_A));
@@ -820,7 +820,7 @@ fn renaming_a_scenario_moves_the_file_and_keeps_its_uid_and_reviewed() {
 }
 
 #[test]
-fn ac_015_moving_a_scenario_to_a_feature_without_the_procedure_is_rejected_without_writing() {
+fn moving_a_scenario_to_a_feature_without_the_procedure_is_rejected_without_writing() {
     let (repo, _, scn) = with_scenario();
     let other = apply(
         &repo,
@@ -856,7 +856,7 @@ fn a_scenario_can_move_to_a_feature_that_has_the_procedure() {
 }
 
 #[test]
-fn ac_056_a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing() {
+fn a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing() {
     let (repo, feat, _) = with_scenario();
     let input = NEW_SCENARIO_ONLY
         .replace("FEAT", &feat)
@@ -865,7 +865,7 @@ fn ac_056_a_scenario_display_id_that_breaks_the_format_is_rejected_without_writi
 }
 
 #[test]
-fn ac_056_a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error() {
+fn a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error() {
     let (repo, _, _) = with_scenario();
     let from = repo.path().join(".markharness/features/feat-a/scn-a.yml");
     fs::rename(
@@ -883,7 +883,7 @@ fn ac_056_a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_e
 }
 
 #[test]
-fn ac_086_renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed() {
+fn renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed() {
     let (repo, feat, scn) = with_scenario();
     let path = ".markharness/features/feat-a/scn-a.yml";
     let reviewed = "reviewed:\n  by: bob\n  case_revision: 3a1e\n  feature_uid: \
@@ -913,14 +913,14 @@ fn ac_086_renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed() {
 }
 
 #[test]
-fn ac_087_removing_a_feature_that_still_has_scenarios_is_rejected_without_writing() {
+fn removing_a_feature_that_still_has_scenarios_is_rejected_without_writing() {
     let (repo, feat, _) = with_scenario();
     let run = apply(&repo, format!("remove: [{feat}]\n"));
     assert_rejected_without_writing(&run, 1, "scn-a");
 }
 
 #[test]
-fn ac_088_removing_the_scenarios_in_the_same_input_lets_the_feature_go() {
+fn removing_the_scenarios_in_the_same_input_lets_the_feature_go() {
     let (repo, feat, scn) = with_scenario();
     let run = apply(&repo, format!("remove: [{feat}, {scn}]\n"));
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -929,7 +929,7 @@ fn ac_088_removing_the_scenarios_in_the_same_input_lets_the_feature_go() {
 }
 
 #[test]
-fn ac_089_moving_the_scenarios_away_lets_the_feature_go() {
+fn moving_the_scenarios_away_lets_the_feature_go() {
     let (repo, feat, scn) = with_scenario();
     let other = apply(
         &repo,
@@ -967,7 +967,7 @@ fn scenario_input(body: &str) -> String {
 }
 
 #[test]
-fn ac_091_empty_or_blank_steps_results_and_use_are_rejected_without_writing() {
+fn empty_or_blank_steps_results_and_use_are_rejected_without_writing() {
     let (repo, feat, _) = with_scenario();
     let cases = [
         ("        steps: []\n        results: [x]\n", "`steps`"),
@@ -1032,7 +1032,7 @@ fn a_scenario_whose_id_is_feature_is_rejected_without_overwriting_the_feature_fi
 }
 
 #[test]
-fn ac_113_reserved_display_ids_are_rejected_without_writing() {
+fn reserved_display_ids_are_rejected_without_writing() {
     let repo = initialized();
     for id in ["feature", "con", "nul", "com1", "lpt0", "com9"] {
         let input = NEW_REQUIREMENT.replace("req-a", id);
@@ -1041,7 +1041,7 @@ fn ac_113_reserved_display_ids_are_rejected_without_writing() {
 }
 
 #[test]
-fn ac_113_reserved_display_ids_are_rejected_for_features_and_scenarios() {
+fn reserved_display_ids_are_rejected_for_features_and_scenarios() {
     let (repo, feat, _) = with_scenario();
     let feature = "features:\n  - id: aux\n    title: t\n    authored_by: human\n    description: d\n    \
                    satisfies: [req-a]\n";
@@ -1053,7 +1053,7 @@ fn ac_113_reserved_display_ids_are_rejected_for_features_and_scenarios() {
 }
 
 #[test]
-fn ac_113_a_display_id_that_only_contains_a_reserved_word_is_accepted() {
+fn a_display_id_that_only_contains_a_reserved_word_is_accepted() {
     let repo = initialized();
     for id in ["feature-a", "con-1", "com10", "xcon", "com"] {
         let run = apply(&repo, NEW_REQUIREMENT.replace("req-a", id));
@@ -1062,7 +1062,7 @@ fn ac_113_a_display_id_that_only_contains_a_reserved_word_is_accepted() {
 }
 
 #[test]
-fn ac_113_a_stored_requirement_with_a_reserved_id_is_a_structure_error() {
+fn a_stored_requirement_with_a_reserved_id_is_a_structure_error() {
     let repo = initialized();
     let uid = issued_uid(&apply(&repo, NEW_REQUIREMENT));
     let text = read(&repo, ".markharness/requirements/req-a.yml").replace("id: req-a", "id: nul");
@@ -1074,7 +1074,7 @@ fn ac_113_a_stored_requirement_with_a_reserved_id_is_a_structure_error() {
 }
 
 #[test]
-fn ac_113_a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_not_a_panic() {
+fn a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_not_a_panic() {
     let (repo, _, _) = with_scenario();
     let from = repo.path().join(".markharness/features/feat-a");
     fs::rename(&from, repo.path().join(".markharness/features/con")).unwrap();
