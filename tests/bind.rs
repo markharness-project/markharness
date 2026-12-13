@@ -32,7 +32,6 @@ const BINARY: &[u8] = b"a\xff\xfekw\x00";
 const BINARY_SHA: &str = "8e387de5ab8adc97ea795e44a27983c637c32ff59393a11cfe32aa1bc2617a73";
 const MORE_SHA: &str = "f7799fbdbf03898007f82f13d29d99d0afc36e64c1ac45aa91e92e6c351c9635";
 
-/// リポジトリと、そこへ `apply` した Scenario の UID。
 fn workspace() -> (Repo, String) {
     let repo = Repo::new();
     assert_eq!(repo.run(&["init"]).code, 0);
@@ -104,7 +103,6 @@ fn assert_rejected(run: &Run, needle: &str) {
     assert_eq!(run.diff(), Diff::default());
 }
 
-/// 保存済みの Binding を置き、`status` と `apply` が構造エラーで拒否することを確かめる。
 fn assert_stored_binding_is_a_structure_error(repo: &Repo, uid: &str, content: &str, needle: &str) {
     write(repo, &binding_file(uid), content);
     write(repo, "empty.yml", "{}\n");
