@@ -1,9 +1,11 @@
 case_uid: 01M9QNV9V1CKD8Q9DTT2XRHMMZ
-case_revision: 9246fb1e44e5b8436f2ced5c09ebf726e1e61bb20fff3450700de7687ceb36f7
+case_revision: ba726fa64491163aa986ca4eb5446665e9b535e0dc907576e79e7499cc53d509
 feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
 id: scenario-move-to-other-description-makes-it-suspect
 title: Scenario を機能仕様の違う Feature へ移すと、unreviewed と suspect になる
 steps:
-- Scenario を別の Feature へ移す(機能仕様が異なる)
+- Scenario を別の Feature へ移す入力を用意する(機能仕様が異なる)
+- それを apply で登録する
+- status を実行する
 results:
 - unreviewed と suspect になる

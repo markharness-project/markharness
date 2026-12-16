@@ -3,6 +3,13 @@ id: removing-feature-with-scenarios-is-rejected
 title: 配下に Scenario が残る Feature は削除できない
 authored_by: ai
 steps:
-- 配下に Scenario が残る Feature を remove する
+- 配下に Scenario が残る Feature を remove する入力を用意する
+- use: apply
 results:
 - apply が構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 4eefbbd11b111f9a793ee9ca9c27bd05651db313da4d774fdba6c5f6e6d9815f
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

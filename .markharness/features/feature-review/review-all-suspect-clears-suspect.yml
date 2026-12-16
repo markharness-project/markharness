@@ -4,6 +4,13 @@ title: review --all-suspect で、suspect が消える
 authored_by: ai
 steps:
 - 要求だけを変更する
-- review --all-suspect を実行する
+- use: review-all-suspect
+- use: status
 results:
 - 満たす Feature の suspect が消える
+reviewed:
+  by: M.Yusuke
+  case_revision: 288d3ae2336c5dc6590b1ba20b2b64cc3816029c9acb54e5c417e70c136f02d7
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

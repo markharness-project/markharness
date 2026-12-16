@@ -3,6 +3,14 @@ id: scenario-move-makes-it-unreviewed
 title: Scenario を同じ機能仕様の別 Feature へ移すと、unreviewed になる
 authored_by: ai
 steps:
-- Scenario を別の Feature へ移す(機能仕様も展開結果も同じ)
+- Scenario を別の Feature へ移す入力を用意する(機能仕様も展開結果も同じ)
+- use: apply
+- use: status
 results:
 - 所属 Feature の UID が変わるため、unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 13c6b08a1533abd3c3230072ad256373258117578bbe0caf48ac9e518b964aa7
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

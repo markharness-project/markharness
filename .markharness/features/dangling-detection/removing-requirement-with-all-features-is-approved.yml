@@ -6,3 +6,9 @@ steps:
 - 要求と、関連する Feature をすべて削除する PR を作る
 results:
 - ツールは判定状態を出さないので、PR の差分を責任者が確かめて承認する
+reviewed:
+  by: M.Yusuke
+  case_revision: 62b0a35b7b882965910e8698043a20dd383830d60b994d73b144bfb681f53552
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

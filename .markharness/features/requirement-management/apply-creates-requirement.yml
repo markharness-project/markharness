@@ -3,7 +3,14 @@ id: apply-creates-requirement
 title: apply は、新しい要求に UID を発行して書く
 authored_by: ai
 steps:
-- apply の入力に、uid の無い要求を書く
+- uid の無い要求を用意する
+- use: apply
 results:
 - UID を発行し、結果に出力する
 - requirements/<id>.yml を書く
+reviewed:
+  by: M.Yusuke
+  case_revision: 8dd77ebe86d3c38494d7e805f37e2e223755fedba6474b95ec03a185d3e3fee3
+  feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+  feature_description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
+  authored_by: ai

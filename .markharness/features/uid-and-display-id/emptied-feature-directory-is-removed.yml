@@ -3,7 +3,14 @@ id: emptied-feature-directory-is-removed
 title: Feature の rename や削除で空になったディレクトリを消す
 authored_by: ai
 steps:
-- Feature を rename または削除し、元の features/<id>/ を空にする
+- Feature を rename または remove して、元の features/<id>/ を空にする入力を用意する
+- use: apply
 results:
 - 空になったディレクトリも削除する
 - feature.yml 以外のファイルがあれば、残す
+reviewed:
+  by: M.Yusuke
+  case_revision: 2d015a353e866b4cb4d89f12c298b13d4ce73d3d21c0605347d88358cba1c817
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

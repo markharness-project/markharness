@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V7QMPR0RFPYDDDCWHG
-case_revision: 27aec849acd8ffd22ce6a85632e802685ebc54ebd1b6c2db0960d5cf9739e1e2
+case_revision: db0b53c2d934ceaba70b7897f413c077cc36183751a0189753241417982b8735
 feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
 id: non-ulid-files-in-generated-are-left-alone
 title: generated の ULID 名でないファイルを、build は変えない
 steps:
 - generated/ に、.keep と、ULID に当たらない名前のファイルを置く
-- build と build --check を実行する
+- build を実行する
+- build --check を実行する
 results:
 - それらのファイルを、変えず、差分にもしない

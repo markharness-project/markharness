@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V7R9CDP7QSKEPFP9GT
-case_revision: 5bb526d05205000196cc181739ca204ad480382e3dbd2e580d0c5f2b18cf4fdc
+case_revision: 1762d2326e229809808284e965c4cdc0f1e14bfa453b9ce16cef113d91267d36
 feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
 id: second-init-changes-nothing
 title: init を2回実行しても、結果が同じ
 steps:
-- init を2回実行する
+- init を実行する
+- init を実行する
 results:
 - 2回目は何も変えず、結果が同じである
 - すでにあるファイルとディレクトリは変わらず、足りないものだけが作られる

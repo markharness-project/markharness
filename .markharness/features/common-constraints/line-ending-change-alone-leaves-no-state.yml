@@ -3,7 +3,16 @@ id: line-ending-change-alone-leaves-no-state
 title: 要求本文と機能仕様の改行コードだけを変えても、判定なしのまま
 authored_by: ai
 steps:
-- 要求本文と機能仕様の改行コードだけを変更する(CRLF ↔ LF)
+- 確認済みの要求本文と機能仕様の改行コードだけを変更する(CRLF ↔ LF)
+- use: status
+- 機能仕様の改行コードだけが違う(CRLF と LF)、2つのワークスペースを用意する
+- use: review
 results:
 - 判定なしになる
 - review は、CRLF と LF の本文に、同じ fingerprint を記録する
+reviewed:
+  by: M.Yusuke
+  case_revision: 7d8e49da9afdc714e00a80bd5c6e78dc1f082da00d6c1b0ce9b92037bb783840
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

@@ -3,7 +3,14 @@ id: unguaranteed-and-stale-carry-reasons
 title: unguaranteed と binding_stale に理由を添える
 authored_by: ai
 steps:
-- unguaranteed と binding_stale の Feature がある状態で status を実行する
+- unguaranteed と binding_stale の Feature を置く
+- use: status
 results:
 - unguaranteed には、Scenario が無い、または検証手段が未宣言の Scenario の UID を添える
 - binding_stale には、path が無い、keyword が見つからない、fingerprint が違う、のどれかを添える
+reviewed:
+  by: M.Yusuke
+  case_revision: 2ef09c46bc1e597d8af3cec79e12e830bccae51645d196f70d5510288366d650
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

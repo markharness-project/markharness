@@ -3,7 +3,15 @@ id: structure-error-stops-build
 title: 構造エラーがあると、build は生成も検査もしない
 authored_by: ai
 steps:
-- 構造エラーがある状態で、build と build --check を実行する
+- 構造エラーを作る
+- use: build
+- use: build-check
 results:
 - 生成も削除もせず、差分の検査もしない
 - 構造エラーを報告して終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: fd1a24f1ffc67353a0dea989d4c3a438209288287acaaee902bd2fe1c4b4b9ef
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

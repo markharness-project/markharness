@@ -3,6 +3,14 @@ id: satisfies-points-to-requirement-in-same-input
 title: satisfies は、同じ入力で宣言した要求を指せる
 authored_by: ai
 steps:
-- apply の入力で、要求と、それを表示IDで satisfies に書く Feature を、同時に宣言する
+- 要求と、それを表示IDで satisfies に書く Feature を、同じ入力に用意する
+- use: apply
 results:
-- どちらも書ける
+- 構造エラーにせず、要求と Feature の両方を保存して、終了コード0を返す
+- Feature の satisfies には、同じ入力で発行した要求の UID を書く
+reviewed:
+  by: M.Yusuke
+  case_revision: c04f9a44132a7beaa43467b266459a934bca6ce7040417a32bbfbc03a16f65bb
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

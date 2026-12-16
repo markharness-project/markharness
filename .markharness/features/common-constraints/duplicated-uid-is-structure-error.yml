@@ -4,6 +4,12 @@ title: 2つのファイルが同じ UID を持つと、構造エラーになる
 authored_by: ai
 steps:
 - Requirement と Feature の間を含め、2つのファイルに同じ UID を持たせる
-- status を実行する
+- use: status
 results:
 - status が構造エラーを報告し、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 109ed421a6e69efbd4f296c01881bee8331e8e4e8bcf01ffa1be0bbb64e0308c
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

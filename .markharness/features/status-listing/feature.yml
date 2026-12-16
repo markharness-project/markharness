@@ -10,6 +10,11 @@ satisfies:
 - 01M9ASS3P8G5G6P635ZSAER119
 - 01M9ASS3P8HDRZT8RV9RWGJXV1
 - 01M9ASS3P8XVS22YXQ9EYEC0F1
+procedures:
+  init:
+  - init を実行する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2

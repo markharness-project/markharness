@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V6GSA4Y104SP3KCN6T
-case_revision: cb419ed868fb2aca16ee95a9cf0b29253c269bb1f9cbb4a8293d0ace889830bb
+case_revision: b541e62f08859e59be75237def4a4fb2a2878b33127fde4d6a1006f7c77ee027
 feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
 id: automated-bind-outside-git-is-rejected
 title: Git の外では、automated の bind を拒否する
 steps:
-- プロジェクトルートが Git の作業ツリーの外で、bind --mode automated を実行する
+- プロジェクトルートを、Git の作業ツリーの外に置く
+- bind --mode automated --target <path>#<keyword> を実行する
 results:
 - 何も書かず、終了コード2を返す

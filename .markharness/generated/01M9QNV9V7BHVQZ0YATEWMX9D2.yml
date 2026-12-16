@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V7BHVQZ0YATEWMX9D2
-case_revision: 6d850c43b9381aab73382c6428e2eef277e8f41feb6caac69709062cb58791a3
+case_revision: 865c407fe2f54ae775573824056f6274eea2e271e72efd2c928387569aa3d43b
 feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
 id: switching-statement-and-source-is-rejected
-title: 既存の Requirement の statement と source は、切り替えられない
+title: 要求の本文の持ち方(statement と source)を、apply で切り替えることを拒否する
 steps:
-- apply の入力で、statement を持つ既存の Requirement に source を書く(または、source を持つ既存の Requirement に statement を書く)
+- 本文を statement で持つ既存の要求に、StrictDoc を指す source を書いた入力を用意する(または、source で持つ既存の要求に、statement を書いた入力を用意する)
+- それを apply で登録する
 results:
 - apply が構造エラーで拒否し、何も書き込まない

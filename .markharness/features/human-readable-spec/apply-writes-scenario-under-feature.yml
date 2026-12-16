@@ -3,7 +3,15 @@ id: apply-writes-scenario-under-feature
 title: Scenario は、所属 Feature のディレクトリに書かれる
 authored_by: ai
 steps:
-- apply の入力で、Feature の scenarios に Scenario を書く
+- Feature の scenarios に Scenario を書いた入力を用意する
+- use: apply
+- use: status
 results:
 - features/<feature-id>/<scenario-id>.yml に書く
 - status が構造エラーなしで読める
+reviewed:
+  by: M.Yusuke
+  case_revision: eb99efdc549ad796cfbc774b3f15ba4215c93b6df6a0ba478726c1394c7c2c71
+  feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+  feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
+  authored_by: ai

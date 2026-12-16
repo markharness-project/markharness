@@ -3,6 +3,13 @@ id: bom-after-start-is-rejected
 title: ファイルの先頭以外の BOM は、構造エラーになる
 authored_by: ai
 steps:
-- ファイルの先頭以外に BOM(U+FEFF)を置く
+- 保存したファイルの、先頭以外に BOM(U+FEFF)を置く
+- use: status
 results:
 - 構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: 80909619abee539fb3a07a4ff5aa87fd88f964189e1e6c1f9e55bdfc6ea6c622
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

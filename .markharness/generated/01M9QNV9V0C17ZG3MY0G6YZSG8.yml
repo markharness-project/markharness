@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V0C17ZG3MY0G6YZSG8
-case_revision: 4dd99d07e7c5a4e111548ae4913a33df0125a8e0a8b9989fe637d6cc5ec6ba8d
+case_revision: 288d3ae2336c5dc6590b1ba20b2b64cc3816029c9acb54e5c417e70c136f02d7
 feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
 id: review-all-suspect-clears-suspect
 title: review --all-suspect で、suspect が消える
 steps:
 - 要求だけを変更する
 - review --all-suspect を実行する
+- status を実行する
 results:
 - 満たす Feature の suspect が消える

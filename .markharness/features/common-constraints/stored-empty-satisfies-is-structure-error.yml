@@ -4,6 +4,12 @@ title: 保存した Feature の satisfies が空なら、status が構造エラ�
 authored_by: ai
 steps:
 - 保存した Feature の satisfies を空にする
-- status を実行する
+- use: status
 results:
 - status が構造エラーを報告し、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 1d671533be9746412e857180ac3e00d340e6063c53e19af3f70cc6d959dbe114
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

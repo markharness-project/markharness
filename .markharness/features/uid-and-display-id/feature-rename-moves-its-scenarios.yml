@@ -3,8 +3,15 @@ id: feature-rename-moves-its-scenarios
 title: Feature の id を変えると、配下の Scenario も移る
 authored_by: ai
 steps:
-- 配下に Scenario がある Feature の id を変える
+- 配下に Scenario がある Feature の id を変える入力を用意する
+- use: apply
 results:
 - 配下の Scenario も新しいディレクトリへ移る
 - 旧ディレクトリが空になれば削除される
 - Scenario の UID、Binding、reviewed は変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 67ba28dd1dc916e4914547d33b716e78096ca355f2e9c5414712a6b1a51fdca8
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

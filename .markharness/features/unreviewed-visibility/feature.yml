@@ -7,6 +7,9 @@ description: |
   人が確かめていないものが、一目で分かる。
 satisfies:
 - 01M9ASS3P7N5DPJ81DMN2RE667
+procedures:
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed

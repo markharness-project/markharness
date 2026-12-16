@@ -3,6 +3,12 @@ id: review-needs-uid-or-bulk-option
 title: UID も一括の指定も無い review を拒否する
 authored_by: ai
 steps:
-- UID も、--all-unreviewed と --all-suspect も付けずに review を実行する
+- use: review-bare
 results:
 - 何も書き込まず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: b2eaebbf1495caf2f874e6ad0591159bfd3813cc5dfaa5153dcbf8feaf68e80e
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

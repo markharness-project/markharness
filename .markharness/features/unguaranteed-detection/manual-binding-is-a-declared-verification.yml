@@ -3,6 +3,13 @@ id: manual-binding-is-a-declared-verification
 title: mode manual の Binding は、検証手段ありとして扱う
 authored_by: ai
 steps:
-- Scenario に mode manual を宣言する(targets なし)
+- use: bind-manual
+- use: status
 results:
 - 判定なしになる
+reviewed:
+  by: M.Yusuke
+  case_revision: 704ab0ceaa1c8ebb3b0550cd8b919092200c136767160ed95e84261062af817d
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

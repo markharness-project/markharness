@@ -1,10 +1,10 @@
 case_uid: 01M9QNV9V7S7KMRYNMZR42Z34X
-case_revision: 972c10f073cb697aac121888f39e78b858fff7968157470127a11241c3eba37b
+case_revision: bde912ca46b0a98276865de756fe60ca0cac21567b448cfefc92af82542e469e
 feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
 id: empty-satisfies-is-rejected-by-build
 title: satisfies が空の Feature があると、build が拒否する
 steps:
-- Feature の satisfies を空にする
+- 保存した Feature の satisfies を空にする
 - build を実行する
 results:
 - build が構造エラーで拒否する

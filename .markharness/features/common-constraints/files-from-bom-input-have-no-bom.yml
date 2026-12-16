@@ -3,6 +3,13 @@ id: files-from-bom-input-have-no-bom
 title: BOM つきの入力から書いたファイルに、BOM を付けない
 authored_by: ai
 steps:
-- BOM つきの入力に apply を実行する
+- 先頭に BOM を付けた入力を用意する
+- use: apply
 results:
 - 書き出したファイルに BOM が付かない
+reviewed:
+  by: M.Yusuke
+  case_revision: ea8b5d888a7bc3d6bc76179991194118bf894455ea879a76535b02d6fac9808d
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

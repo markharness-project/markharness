@@ -3,7 +3,14 @@ id: review-after-requirement-change-clears-state
 title: 要求の変更のあと、機能仕様を変えずに確認すると、判定なしになる
 authored_by: ai
 steps:
-- 要求の本文を変更する
-- 機能仕様を変えずに、Feature を review する
+- 要求の本文を変更する。機能仕様は変えない
+- use: review-feature
+- use: status
 results:
 - 判定なしになる
+reviewed:
+  by: M.Yusuke
+  case_revision: f3821c8c07185cf3ceaa5cb80ef38ac22bba7756162b99527d3bfec09a6b0bbd
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

@@ -10,6 +10,13 @@ satisfies:
 - 01M9ASS3P69ZKJ02F6B6Y7HT0P
 - 01M9ASS3P7WR6B6QPXKP0EX0FB
 - 01M9ASS3P7YE7YKFMS5QP8MPK9
+procedures:
+  apply:
+  - それを apply で登録する
+  status:
+  - status を実行する
+  status-fail-on-unsatisfied:
+  - status --fail-on unsatisfied を実行する
 reviewed:
   by: M.Yusuke
   description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8

@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V6PQV3ENMT28X1C737
-case_revision: 72ff8fa139cac3c189b1294e56fd7a57daa5e85ad357f3778262de96c14555d3
+case_revision: 58477249200f9b26fa8fb841b9e8c6f05b917d442719d846effef0525e664a7f
 feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
 id: wrong-bind-target-is-rejected
 title: 存在しない対象や、ファイルでない検証先への bind を拒否する
 steps:
-- 存在しない case_uid、存在しない path、ディレクトリ、シンボリックリンク、見つからない keyword のどれかを指定して bind する
+- 存在しない case_uid、存在しない path、ディレクトリ、シンボリックリンク、見つからない keyword のどれかを指定する
+- bind --mode automated --target <path>#<keyword> を実行する
 results:
 - どの場合も、何も書かず、終了コード2を返す

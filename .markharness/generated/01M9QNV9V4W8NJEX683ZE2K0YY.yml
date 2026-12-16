@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V4W8NJEX683ZE2K0YY
-case_revision: 79561c3b7e726eb9b3868568e4b6c520fb4cc67bbb31226f687409e179ce4322
+case_revision: d7817992e714550b1e4cca6774079a48a46894d661fc1a4516646e764e445c44
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: unknown-key-in-apply-input-is-rejected
 title: apply の入力の未知のキーは、構造エラーになる
 steps:
-- apply の入力に、未知のキーを書く
+- 未知のキーを書いた入力を用意する
+- それを apply で登録する
 results:
 - 構造エラーで拒否し、何も書き込まない

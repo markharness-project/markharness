@@ -1,8 +1,15 @@
 uid: 01M9QNV9V4PKMZEBH00J6QC180
 id: unknown-uid-in-remove-is-rejected
-title: 既存の要素に当たらない UID の remove を拒否する
+title: 保存されたどの要求・Feature・Scenario も持たない UID の remove を拒否する
 authored_by: ai
 steps:
-- apply の入力で、既存の要素に当たらない UID を remove に書く
+- 保存されたどの要求・Feature・Scenario も持っていない UID を、remove に書いた入力を用意する
+- use: apply
 results:
 - 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 78125479ba516f8c4e8b00d83fd7b2ca861bfd7c02fc3c7d81c9380970cc2694
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

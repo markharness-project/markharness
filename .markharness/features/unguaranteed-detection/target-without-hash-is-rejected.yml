@@ -3,6 +3,13 @@ id: target-without-hash-is-rejected
 title: '# の無い --target を拒否する'
 authored_by: ai
 steps:
-- '--target の値に # を書かずに bind する'
+- '# を含まない --target を用意する'
+- use: bind-automated
 results:
 - 何も書かず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 204f4e66756f19570d8bedcc026746652b59bc6a8f38da57867191fd90376433
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

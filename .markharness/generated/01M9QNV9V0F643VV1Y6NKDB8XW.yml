@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V0F643VV1Y6NKDB8XW
-case_revision: 1241d7a18b0e91f41fd05cdf5b1bdb214002982fd677a6f05eebc9eb0ab571f5
+case_revision: f3821c8c07185cf3ceaa5cb80ef38ac22bba7756162b99527d3bfec09a6b0bbd
 feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
 id: review-after-requirement-change-clears-state
 title: 要求の変更のあと、機能仕様を変えずに確認すると、判定なしになる
 steps:
-- 要求の本文を変更する
-- 機能仕様を変えずに、Feature を review する
+- 要求の本文を変更する。機能仕様は変えない
+- その Feature の UID を指定して review を実行する
+- status を実行する
 results:
 - 判定なしになる

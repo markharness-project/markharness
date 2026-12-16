@@ -3,7 +3,13 @@ id: empty-satisfies-is-rejected-by-build
 title: satisfies が空の Feature があると、build が拒否する
 authored_by: ai
 steps:
-- Feature の satisfies を空にする
-- build を実行する
+- 保存した Feature の satisfies を空にする
+- use: build
 results:
 - build が構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: bde912ca46b0a98276865de756fe60ca0cac21567b448cfefc92af82542e469e
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

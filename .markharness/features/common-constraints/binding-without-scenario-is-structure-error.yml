@@ -4,6 +4,16 @@ title: 対応する Scenario の無い Binding は、構造エラーになる
 authored_by: ai
 steps:
 - 対応する Scenario が無い Binding を置く
+- use: status
+- 正しい入力を用意する
+- use: apply
+- use: build
 results:
 - apply と build が構造エラーで拒否する
 - status が終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 26e48d5531630d2e0cfcbdb5380f503c37f027a86d39359196d69d4f0fd56a53
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

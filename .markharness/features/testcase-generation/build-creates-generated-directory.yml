@@ -3,7 +3,14 @@ id: build-creates-generated-directory
 title: generated が無ければ、build が作る
 authored_by: ai
 steps:
+- Scenario を置く
 - generated/ を削除する
-- Scenario がある状態で build を実行する
+- use: build
 results:
 - generated/ を作り、TestCase を書く
+reviewed:
+  by: M.Yusuke
+  case_revision: cef8b8fe69a1b87e5e685b28aa8e5da14d1ec7fdc0fbfac24455613b0ab59474
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

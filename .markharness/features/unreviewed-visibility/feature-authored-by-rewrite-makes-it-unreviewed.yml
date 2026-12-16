@@ -4,5 +4,12 @@ title: Feature の authored_by を ai から human に書き換えると、unrev
 authored_by: ai
 steps:
 - 確認済みの Feature の authored_by を、ai から human に書き換える
+- use: status
 results:
 - unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: c1d3d1114466838733b5728166f5587e72a9e39eedb20a1e9b54008faaf3698f
+  feature_uid: 01M9ASS3P9SSZT8YDG929454FA
+  feature_description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed
+  authored_by: ai

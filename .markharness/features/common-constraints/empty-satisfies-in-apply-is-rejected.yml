@@ -3,6 +3,13 @@ id: empty-satisfies-in-apply-is-rejected
 title: apply の入力で satisfies を空にすると、拒否する
 authored_by: ai
 steps:
-- apply の入力で、Feature の satisfies を空にする
+- satisfies が空の Feature を用意する
+- use: apply
 results:
 - apply が構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: fe5e5470c0b4a9701fb837baa477f7d2dd7316cc117a2fdb21c809cddb0df837
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

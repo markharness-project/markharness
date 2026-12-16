@@ -3,6 +3,13 @@ id: different-kinds-may-share-display-id
 title: 種類が違えば、同じ表示IDを使える
 authored_by: ai
 steps:
-- Feature と要求に、同じ表示IDを付ける
+- 保存済みの要求と同じ表示IDを付けた、新しい Feature を用意する
+- use: apply
 results:
-- どちらも書ける
+- 構造エラーにせず、Feature を保存して、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: d6f9ca80b47ffc41313ae3fbf1459cbd39883df04ddb3fd82345b3da588d930a
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

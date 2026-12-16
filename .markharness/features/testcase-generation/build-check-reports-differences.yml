@@ -4,6 +4,12 @@ title: build --check は、生成物の差分で止まる
 authored_by: ai
 steps:
 - あるべき生成物が無い、内容が違う、Scenario の無い生成物がある、のどれかにする
-- build --check を実行する
+- use: build-check
 results:
 - どの場合も、書き込まずに終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 41d4dd500025e1277fdae49df34181d42aec2a808f7c0ba11e608c8c1a94924d
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

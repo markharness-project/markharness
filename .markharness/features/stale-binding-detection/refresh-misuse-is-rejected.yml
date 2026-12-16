@@ -3,6 +3,13 @@ id: refresh-misuse-is-rejected
 title: 使えない場面の bind --refresh を拒否する
 authored_by: ai
 steps:
-- bind --refresh を、Binding が無い Scenario、mode manual の Binding、--mode または --target との併用、のどれかで実行する
+- Binding が無い Scenario を選ぶ、mode manual の Binding を持つ Scenario を選ぶ、--mode または --target を併用する、のどれかにする
+- use: bind-refresh
 results:
 - 何も書かず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: d03d96c5743333a890b76e1365e3a5471c96593460f50c69ee61503fcb9eff8a
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  authored_by: ai

@@ -1,9 +1,11 @@
 case_uid: 01M9QNV9V8PKS2VYF57CTP3R9T
-case_revision: 78e60590eba48ff4380a5c620fca1ffcbd4130fb4235becd957f939e57c51488
+case_revision: 4d504799c50a1471b7b8e1dd75188375de3f30eb94d89db097e2d30a1f501610
 feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
 id: build-check-passes-without-difference
 title: 差分が無ければ、build --check は成功する
 steps:
-- build のあと、何も変えずに build --check を実行する
+- build を実行する
+- 何も変えない
+- build --check を実行する
 results:
 - 終了コード0を返す

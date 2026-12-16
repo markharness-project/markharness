@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V5XNH3WWQ52CRV2XWP
-case_revision: 871c8cb71835a68ee5370a5e849b09ffc302d2b014b3c6d1c9f5aed3ca7269db
+case_revision: 3e613ef3d039daf8a3bbe0c5be60add048260791a51fea0a034504f8a77b1286
 feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
 id: satisfies-display-id-is-stored-as-uid
 title: satisfies に書いた表示IDを、UID で保存する
 steps:
-- apply の入力で、新しい Feature の satisfies に要求の表示IDを書く
+- satisfies に要求の表示IDを書いた、新しい Feature を用意する
+- それを apply で登録する
 results:
 - Feature に UID を発行する
 - satisfies を要求の UID で保存する

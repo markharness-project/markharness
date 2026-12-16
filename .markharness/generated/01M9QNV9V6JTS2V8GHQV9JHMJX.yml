@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V6JTS2V8GHQV9JHMJX
-case_revision: b879eab98f85ee18b095f9efae392303b1f559f6bc064e1210ebbe4b46b436aa
+case_revision: 8762c9f61e3b3b475d4762ca4d259467066613c3a22cfc4287663961202c403f
 feature_uid: 01M9ASS3P9SSZT8YDG929454FA
 id: scenario-authored-by-rewrite-makes-it-unreviewed
 title: Scenario の authored_by を ai から human に書き換えると、unreviewed になる
 steps:
 - 確認済みの Scenario の authored_by を、ai から human に書き換える
+- status を実行する
 results:
 - unreviewed になる

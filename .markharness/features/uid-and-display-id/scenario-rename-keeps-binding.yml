@@ -3,6 +3,13 @@ id: scenario-rename-keeps-binding
 title: Scenario の表示IDを変えても、Binding が残る
 authored_by: ai
 steps:
-- Binding を持つ Scenario の id を変える
+- Binding を持つ Scenario の id を変える入力を用意する
+- use: apply
 results:
 - Binding のファイルは変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: fb5333abc712433f3fd5a50fc317343cf1fb0ede4eff001b8f65f2e969baf130
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

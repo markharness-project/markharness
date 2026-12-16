@@ -3,6 +3,12 @@ id: empty-by-is-rejected
 title: 空の --by は拒否する
 authored_by: ai
 steps:
-- review --by "" または review --by " "(空白だけ)を実行する
+- use: review-empty-by
 results:
 - 何も書き込まず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: dbbb9fbc9956822e87f62627dfe0ca354ce58960d5591aca4353ae0417a0b885
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

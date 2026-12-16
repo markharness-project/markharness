@@ -3,7 +3,14 @@ id: status-of-valid-workspace-writes-nothing
 title: 正しいワークスペースの status は、何も書かない
 authored_by: ai
 steps:
-- 正しいワークスペースで status を実行する
+- 正しいワークスペースを用意する
+- use: status
 results:
 - 終了コード0を返す
 - ファイルを書かない
+reviewed:
+  by: M.Yusuke
+  case_revision: fe3ed9ab2a1ad2a071f7a8faae1654a5262e1b106fc827baaa216a4dbd06a355
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

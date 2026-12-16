@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V2BK5CKW28WQM2BSM5
-case_revision: 537497aefad88ab6f4bbc3ec43368ac63a192a70b4d6d7dccc9dd8583399f892
+case_revision: 323ec5b698d660f48e30486026bd3e03a78ee94d70bc4b16dd5743bf4d67daec
 feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
 id: refresh-with-missing-target-updates-nothing
 title: 検証先が1件でも見つからなければ、bind --refresh は何も更新しない
 steps:
-- bind --refresh で、既存の target の path または keyword が見つからない
+- 既存の target の path または keyword が、見つからないようにする
+- bind --refresh を実行する
 results:
 - 何も書かず、終了コード2を返す
 - 1件でも見つからなければ、どの target も更新しない

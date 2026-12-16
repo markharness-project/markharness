@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V80T7EDMBX9YX2BJZV
-case_revision: c55b1ab004f6fe90f276ddea08fe49e14d1b4564d62f27819d4f6f4ec7394e01
+case_revision: 27ffe1b4a92105f806501a6a4d51b0c09638ab06bb7bea4bae1f6242691396db
 feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
 id: feature-description-is-not-in-test-case
 title: 機能仕様を変えても、TestCase は変わらない
 steps:
+- build を実行する
 - Feature の機能仕様と title を変える
 - build --check を実行する
 results:

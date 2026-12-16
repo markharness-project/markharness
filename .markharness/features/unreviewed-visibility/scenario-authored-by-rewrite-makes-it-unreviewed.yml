@@ -4,5 +4,12 @@ title: Scenario の authored_by を ai から human に書き換えると、unre
 authored_by: ai
 steps:
 - 確認済みの Scenario の authored_by を、ai から human に書き換える
+- use: status
 results:
 - unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 8762c9f61e3b3b475d4762ca4d259467066613c3a22cfc4287663961202c403f
+  feature_uid: 01M9ASS3P9SSZT8YDG929454FA
+  feature_description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed
+  authored_by: ai

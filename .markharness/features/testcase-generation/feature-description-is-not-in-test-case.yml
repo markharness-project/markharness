@@ -3,7 +3,14 @@ id: feature-description-is-not-in-test-case
 title: 機能仕様を変えても、TestCase は変わらない
 authored_by: ai
 steps:
+- use: build
 - Feature の機能仕様と title を変える
-- build --check を実行する
+- use: build-check
 results:
 - 差分が無く、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 27ffe1b4a92105f806501a6a4d51b0c09638ab06bb7bea4bae1f6242691396db
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

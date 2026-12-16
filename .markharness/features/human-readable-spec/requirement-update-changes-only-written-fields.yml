@@ -3,6 +3,13 @@ id: requirement-update-changes-only-written-fields
 title: uid で要求を更新すると、書いたフィールドだけが変わる
 authored_by: ai
 steps:
-- apply の入力に、既存の要求の uid と、一部のフィールドだけを書く
+- 既存の要求の uid と、一部のフィールドだけを書いた入力を用意する
+- use: apply
 results:
 - 書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つ
+reviewed:
+  by: M.Yusuke
+  case_revision: ce0f048854200da4435cfb51cfee076e4405912fb6cbe6cc1399f7c36d648e1b
+  feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+  feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
+  authored_by: ai

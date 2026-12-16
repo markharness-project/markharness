@@ -1,9 +1,11 @@
 case_uid: 01M9QNV9V57HFH44DPZHQW79KH
-case_revision: e18736361d854f360239c0dfa9fde42f4bfafa9430fbcdc3d270ae792052fb97
+case_revision: 3399818e6f2be42ccb50c63702c8490a83eef34078ab08c39be2cdc63c69610c
 feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
 id: dropping-removed-requirement-makes-feature-unreviewed
 title: 削除した要求を存続する Feature から外すと、unreviewed になる
 steps:
-- 要求を削除し、存続する Feature の satisfies からも外す
+- 要求を remove し、存続する Feature の satisfies からも外す入力を用意する
+- それを apply で登録する
+- status を実行する
 results:
 - Feature が unreviewed になり、review まで残る

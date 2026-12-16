@@ -1,10 +1,11 @@
 case_uid: 01M9QNV9V4ZAVFE7VV63W118X7
-case_revision: ca5d2f8ba803678834a3c43083b8bf86dd54f4f25200d710542dfddf3f6e7e3f
+case_revision: 01166a8f5ca75175126480559333eafbd47faf4dbe85c2efb16467966d713e09
 feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
 id: requirement-rename-moves-file
 title: 要求の表示IDを変えると、ファイルが移る
 steps:
-- 要求の id を変える
+- 要求の id を変える入力を用意する
+- それを apply で登録する
 results:
 - 旧パスを削除して新パスに書き、結果に旧パスを出力する
 - UID は変わらない

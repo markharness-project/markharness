@@ -1,11 +1,13 @@
 case_uid: 01M9QNV9V6Y0QQKDN1396VF8C7
-case_revision: 288fd888bfec2b48e86ad09cae37be7ea83ba3f554c00e35ec2ece177d9b4567
+case_revision: 89b5995e2286335ee230fd3d375b602e858765868338c089dacd8eb9f39c2a3b
 feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
 id: untracked-file-can-be-bound
 title: Git の管理外のファイルにも bind できる
 steps:
-- Git の管理外(untracked だけで、除外されていない)ファイルに bind する
+- Git の管理外(untracked だけで、除外されていない)ファイルを、検証先にする
+- bind --mode automated --target <path>#<keyword> を実行する
 - そのファイルをコミットする
+- bind --mode automated --target <path>#<keyword> を実行する
 results:
-- 宣言できる
-- コミット後も binding_stale にならない
+- 1回目の bind は、Binding を書いて、終了コード0を返す
+- コミット後の bind は、Binding のファイルを変えずに、終了コード0を返す(fingerprint が変わらないので、binding_stale にならない)

@@ -1,8 +1,15 @@
 uid: 01M9QNV9V26G4B9HTEW4KEKSDC
 id: deleting-target-section-makes-binding-stale
-title: 検証先テストの該当箇所を削除すると、binding_stale になる
+title: 検証先ファイルから keyword を含む箇所を削除すると、binding_stale になる
 authored_by: ai
 steps:
-- 検証先テストの、キーワードを含む箇所(Gherkin のシナリオ、RSpec の it ブロックなど)を削除する
+- 検証先ファイルから、keyword を含む箇所を削除する
+- use: status
 results:
-- binding_stale になる
+- binding_stale になる(keyword が見つからない)
+reviewed:
+  by: M.Yusuke
+  case_revision: 6c8a046ce01b7367b96035ec9aeb35dad5c7d3996206d3da5c5b75145d7f2bcb
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  authored_by: ai
