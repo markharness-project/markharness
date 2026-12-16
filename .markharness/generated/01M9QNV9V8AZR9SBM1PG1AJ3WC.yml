@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V8AZR9SBM1PG1AJ3WC
+case_revision: d0ca8c2fe10dc10f0814b79e378cb53ac1929c428a05bc7fc8d696231606aa55
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: suspect-scenario-carries-reason
+title: suspect の Scenario に理由を添える
+steps:
+- Scenario を suspect の状態にする
+- status を実行する
+results:
+- 所属 Feature の機能仕様が確認時と違う、という理由を添える

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V4B1A2QBPS5STWNM6G
+case_revision: 68e0a70d35b963b8481cfb40f12a512ff74904e057dfb100d8a03601386908c4
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: uid-removed-twice-is-rejected
+title: remove に同じ UID を2回書くと、拒否する
+steps:
+- remove に同じ UID を2回書いた入力を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

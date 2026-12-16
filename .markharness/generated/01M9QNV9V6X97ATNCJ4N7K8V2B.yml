@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6X97ATNCJ4N7K8V2B
+case_revision: 7fad81f90cf2889868c66f6cf72f34fe3b70b9466bafda0e623f3d97ee80bce7
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: bind-without-mode-is-rejected
+title: --mode の無い bind を拒否する
+steps:
+- --mode を付けずに bind を実行する
+results:
+- 何も書かず、終了コード2を返す

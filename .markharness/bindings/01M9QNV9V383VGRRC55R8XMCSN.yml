@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V383VGRRC55R8XMCSN
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn an_automated_binding_outside_a_git_work_tree_stops_status_with_2(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

@@ -11,6 +11,13 @@ satisfies:
 - 01M9ASS3P7KHYGAJF1AY4JR707
 - 01M9ASS3P700A89J4P9WNBH019
 - 01M9ASS3P7ERTYEA26J5YNYZBQ
+procedures:
+  apply:
+  - それを apply で登録する
+  review-feature:
+  - その Feature の UID を指定して review を実行する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931

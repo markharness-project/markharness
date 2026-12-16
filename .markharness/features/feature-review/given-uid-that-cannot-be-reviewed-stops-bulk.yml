@@ -1,0 +1,15 @@
+uid: 01M9QNV9V1R583MVAWANPNAMTN
+id: given-uid-that-cannot-be-reviewed-stops-bulk
+title: 指定した UID を確認できなければ、一括の確認も止める
+authored_by: ai
+steps:
+- 確認できない UID を用意する
+- use: review-uid-and-all-suspect
+results:
+- 何も書き込まず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 2801862d4fcc54e3799a76e0757e5646b75469490acbc3c310eca69820e99e09
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V8D3G618JSZ9G7NZAP
+case_revision: fe3ed9ab2a1ad2a071f7a8faae1654a5262e1b106fc827baaa216a4dbd06a355
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: status-of-valid-workspace-writes-nothing
+title: 正しいワークスペースの status は、何も書かない
+steps:
+- 正しいワークスペースを用意する
+- status を実行する
+results:
+- 終了コード0を返す
+- ファイルを書かない

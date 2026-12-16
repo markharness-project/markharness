@@ -1,0 +1,17 @@
+uid: 01M9QNV9V271DZ2RKCE5QQ7Y3P
+id: reviewed-scenario-has-no-state
+title: 確認のあと変わっていない Scenario には、判定状態が付かない
+authored_by: ai
+steps:
+- use: review-scenario
+- 何も変えない
+- use: status-fail-on-unreviewed-suspect
+results:
+- Scenario の行を出さない
+- 終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: fa958d2973eac687f75e04d42049b9efa7206e7a96a474222f8f179b619be945
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

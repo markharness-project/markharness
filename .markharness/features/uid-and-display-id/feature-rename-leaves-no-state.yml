@@ -1,0 +1,16 @@
+uid: 01M9QNV9V4GDRH4N0ER4AK6JNT
+id: feature-rename-leaves-no-state
+title: Feature の表示IDだけを変えても、判定なしのまま
+authored_by: ai
+steps:
+- Feature の表示IDだけを rename する入力を用意する
+- use: apply
+- use: status
+results:
+- 判定なしになる
+reviewed:
+  by: M.Yusuke
+  case_revision: acb574863d5e5fe4ffc4d573f3ea295e82d4f3836ffa3ce83bb41d04f716241f
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

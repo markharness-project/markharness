@@ -13,6 +13,13 @@ satisfies:
 - 01M9N7FTKQ3EQG6RNZEFYS7S57
 - 01M9N7FTKQJJYAAHZJT8X45XHA
 - 01M9N7FTKQ0R99237EY34J2PEB
+procedures:
+  bind-automated:
+  - bind --mode automated --target <path>#<keyword> を実行する
+  bind-refresh:
+  - bind --refresh を実行する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V3W2AGB6N1K1P3PE3J
+case_revision: e1bdb3e419dc2f499b60bfc5f15d7e636191331afd1d3abd9966ad7d30197ea5
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: hand-made-structure-error-is-reported
+title: 手で作った構造エラーを、status が報告する
+steps:
+- 保存したファイルを手で編集し、構造エラーを作る
+- status を実行する
+results:
+- 構造エラーを報告し、終了コード1を返す

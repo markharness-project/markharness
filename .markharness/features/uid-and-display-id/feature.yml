@@ -9,6 +9,11 @@ description: |
 satisfies:
 - 01M9ASS3P8GMK3H8JQPDNG9SRR
 - 01M9ASS3P6HJQKQZ4ZDEXJY2EH
+procedures:
+  apply:
+  - それを apply で登録する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10

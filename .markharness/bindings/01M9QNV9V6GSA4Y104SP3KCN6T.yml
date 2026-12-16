@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V6GSA4Y104SP3KCN6T
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn a_project_root_outside_a_git_work_tree_is_rejected_without_writing(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
+- path: tests/bind.rs
+  keyword: fn a_missing_git_is_rejected_without_writing(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

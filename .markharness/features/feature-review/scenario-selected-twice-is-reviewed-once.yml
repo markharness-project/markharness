@@ -1,0 +1,14 @@
+uid: 01M9QNV9V1SHN0YPKDBETCVDSZ
+id: scenario-selected-twice-is-reviewed-once
+title: 同じ Scenario を何度選んでも、1回だけ確認する
+authored_by: ai
+steps:
+- use: review-scenario-twice-with-bulk
+results:
+- その Scenario を1回だけ確認する
+reviewed:
+  by: M.Yusuke
+  case_revision: bfe081261865a3c7c24833737c8fd11180a7d03e1df15f6ea2939d4befbe54bb
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

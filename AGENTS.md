@@ -7,7 +7,7 @@ markharness は、AI 開発における要求・機能・テストの紐づけ�
 - `docs/strictdoc/`: StrictDoc の文書(User Guide、Feature Map、Developer Guide、L1〜L3 の要件、Design Document)
 - `spec/Formatting.md`: 入力ファイルの書式仕様
 - `docs/adr/`: 判断の理由(ADR)
-- `tests/acceptance.md`: 受け入れテスト仕様(MVP のあいだだけの資料)
+- `.markharness/`: このリポジトリ自身の要求・機能・Scenario(受け入れ条件)・Binding
 - `GLOSSARY.md`: 用語集
 
 ## ルール

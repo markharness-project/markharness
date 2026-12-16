@@ -1,0 +1,15 @@
+uid: 01M9QNV9V85QJSCMXVREXRKR02
+id: scenario-update-changes-only-written-fields
+title: uid で Scenario を更新すると、書いたフィールドだけが変わる
+authored_by: ai
+steps:
+- 既存の Scenario の uid と、一部のフィールドだけを書いた入力を用意する
+- use: apply
+results:
+- 書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つ
+reviewed:
+  by: M.Yusuke
+  case_revision: d38ace67bae1acf674925d2c92bb03a846b006f76c0bc19cb0b6fb7c0738dc21
+  feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+  feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
+  authored_by: ai

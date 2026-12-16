@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V7DFJ6VAYGJK1PBB8V
+case_revision: fd1a24f1ffc67353a0dea989d4c3a438209288287acaaee902bd2fe1c4b4b9ef
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: structure-error-stops-build
+title: 構造エラーがあると、build は生成も検査もしない
+steps:
+- 構造エラーを作る
+- build を実行する
+- build --check を実行する
+results:
+- 生成も削除もせず、差分の検査もしない
+- 構造エラーを報告して終了コード1を返す

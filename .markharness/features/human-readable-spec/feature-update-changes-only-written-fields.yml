@@ -1,0 +1,15 @@
+uid: 01M9QNV9V83MBQ9712HMS6J0DT
+id: feature-update-changes-only-written-fields
+title: uid で Feature を更新すると、書いたフィールドだけが変わる
+authored_by: ai
+steps:
+- 既存の Feature の uid と、一部のフィールドだけを書いた入力を用意する
+- use: apply
+results:
+- 書いたフィールドだけを更新し、書かなかったフィールドは既存の値を保つ
+reviewed:
+  by: M.Yusuke
+  case_revision: 8f5ba0642c2304d3648700dfabb00f23405727af6458a7ad9869e1445350c85f
+  feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+  feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
+  authored_by: ai

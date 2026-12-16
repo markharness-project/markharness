@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V6JTS2V8GHQV9JHMJX
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn rewriting_authored_by_of_a_scenario_makes_it_unreviewed(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

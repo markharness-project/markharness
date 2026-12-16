@@ -93,7 +93,7 @@ fn review_writes_the_reviewed_record_and_nothing_else() {
 }
 
 #[test]
-fn ac_002_review_after_a_requirement_change_records_the_new_requirement() {
+fn review_after_a_requirement_change_records_the_new_requirement() {
     let repo = workspace("human", "機能仕様");
     assert_eq!(repo.run(&["review", U2]).code, 0);
     write(
@@ -117,7 +117,7 @@ fn ac_002_review_after_a_requirement_change_records_the_new_requirement() {
 }
 
 #[test]
-fn ac_053_an_ai_review_of_a_weakened_feature_leaves_a_reviewed_diff() {
+fn an_ai_review_of_a_weakened_feature_leaves_a_reviewed_diff() {
     let repo = workspace("ai", "機能仕様");
     assert_eq!(repo.run(&["review", U2]).code, 0);
     let first = read(&repo, FEATURE_FILE);
@@ -164,7 +164,7 @@ fn review_records_the_crlf_and_lf_forms_of_a_text_the_same_way() {
 }
 
 #[test]
-fn ac_076_a_uid_that_is_not_a_feature_is_rejected_without_writing() {
+fn a_uid_that_is_not_a_feature_is_rejected_without_writing() {
     let repo = workspace("human", "機能仕様");
     let missing = "01J8CCCCCCCCCCCCCCCCCCCCCC";
     assert_rejected_without_writing(&repo.run(&["review", missing]), missing);
@@ -231,7 +231,7 @@ fn review_of_a_source_requirement_records_the_strictdoc_statement() {
 }
 
 #[test]
-fn ac_078_review_without_by_and_without_a_git_user_name_is_rejected_without_writing() {
+fn review_without_by_and_without_a_git_user_name_is_rejected_without_writing() {
     let repo = without_git_user_name();
     let run = repo.run_without_global_git_config(&["review", U2]);
     assert_rejected_without_writing(&run, "user.name");
@@ -246,7 +246,7 @@ fn without_git_user_name() -> Repo {
 }
 
 #[test]
-fn ac_078_a_blank_git_user_name_is_rejected_without_writing() {
+fn a_blank_git_user_name_is_rejected_without_writing() {
     let repo = without_git_user_name();
     repo.set_git_config("user.name", "   ");
     let run = repo.run_without_global_git_config(&["review", U2]);
@@ -254,7 +254,7 @@ fn ac_078_a_blank_git_user_name_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_082_by_is_recorded_as_the_reviewer_when_git_user_name_is_unset() {
+fn by_is_recorded_as_the_reviewer_when_git_user_name_is_unset() {
     let repo = without_git_user_name();
     let run = repo.run_without_global_git_config(&["review", U2, "--by", "bob"]);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -266,7 +266,7 @@ fn ac_082_by_is_recorded_as_the_reviewer_when_git_user_name_is_unset() {
 }
 
 #[test]
-fn ac_082_by_wins_over_a_different_git_user_name() {
+fn by_wins_over_a_different_git_user_name() {
     let repo = workspace("human", "機能仕様");
     let run = repo.run(&["review", U2, "--by", "bob"]);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -278,7 +278,7 @@ fn ac_082_by_wins_over_a_different_git_user_name() {
 }
 
 #[test]
-fn ac_083_an_empty_by_is_rejected_without_writing() {
+fn an_empty_by_is_rejected_without_writing() {
     let repo = workspace("human", "機能仕様");
     for blank in ["", " "] {
         let run = repo.run(&["review", U2, "--by", blank]);
@@ -289,7 +289,7 @@ fn ac_083_an_empty_by_is_rejected_without_writing() {
 }
 
 #[test]
-fn ac_084_a_feature_satisfying_a_rejected_requirement_is_reviewed_and_stays_dangling() {
+fn a_feature_satisfying_a_rejected_requirement_is_reviewed_and_stays_dangling() {
     let repo = workspace("human", "機能仕様");
     write(
         &repo,
@@ -342,7 +342,7 @@ fn a_feature_never_reviewed_is_unreviewed() {
 }
 
 #[test]
-fn ac_001_a_changed_requirement_makes_the_feature_suspect() {
+fn a_changed_requirement_makes_the_feature_suspect() {
     let repo = reviewed_workspace();
     write(&repo, REQ_FILE, &requirement("新しい本文"));
     let run = assert_stops_with(&repo, "suspect");
@@ -350,7 +350,7 @@ fn ac_001_a_changed_requirement_makes_the_feature_suspect() {
 }
 
 #[test]
-fn ac_066_a_suspect_feature_is_listed_under_the_requirement_with_a_reason() {
+fn a_suspect_feature_is_listed_under_the_requirement_with_a_reason() {
     let repo = reviewed_workspace();
     write(&repo, REQ_FILE, &requirement("新しい本文"));
     let run = repo.run(&["status"]);
@@ -367,7 +367,7 @@ fn ac_066_a_suspect_feature_is_listed_under_the_requirement_with_a_reason() {
 }
 
 #[test]
-fn ac_004_a_change_of_consecutive_spaces_in_the_requirement_makes_the_feature_suspect() {
+fn a_change_of_consecutive_spaces_in_the_requirement_makes_the_feature_suspect() {
     let repo = workspace("human", "機能仕様");
     write(&repo, REQ_FILE, &requirement("A  B"));
     assert_eq!(repo.run(&["review", U2]).code, 0);
@@ -377,7 +377,7 @@ fn ac_004_a_change_of_consecutive_spaces_in_the_requirement_makes_the_feature_su
 }
 
 #[test]
-fn ac_006_line_ending_changes_alone_leave_no_state() {
+fn line_ending_changes_alone_leave_no_state() {
     let repo = reviewed_workspace();
     for rel in [REQ_FILE, FEATURE_FILE] {
         let text = read(&repo, rel).replace('\n', "\r\n");
@@ -387,7 +387,7 @@ fn ac_006_line_ending_changes_alone_leave_no_state() {
 }
 
 #[test]
-fn ac_009_a_feature_reviewed_against_another_statement_is_suspect() {
+fn a_feature_reviewed_against_another_statement_is_suspect() {
     let repo = workspace("human", "機能仕様");
     let mut text = feature("human", "機能仕様");
     text.push_str(&format!(
@@ -398,7 +398,7 @@ fn ac_009_a_feature_reviewed_against_another_statement_is_suspect() {
 }
 
 #[test]
-fn ac_012_renaming_only_the_display_id_of_a_feature_leaves_no_state() {
+fn renaming_only_the_display_id_of_a_feature_leaves_no_state() {
     let repo = reviewed_workspace();
     let text = read(&repo, FEATURE_FILE).replace("id: feat-a", "id: feat-b");
     fs::remove_dir_all(repo.path().join(".markharness/features/feat-a")).unwrap();
@@ -407,7 +407,7 @@ fn ac_012_renaming_only_the_display_id_of_a_feature_leaves_no_state() {
 }
 
 #[test]
-fn ac_017_dropping_one_of_two_satisfies_makes_the_feature_unreviewed_until_review() {
+fn dropping_one_of_two_satisfies_makes_the_feature_unreviewed_until_review() {
     let repo = workspace("human", "機能仕様");
     write(
         &repo,
@@ -435,7 +435,7 @@ fn ac_017_dropping_one_of_two_satisfies_makes_the_feature_unreviewed_until_revie
 }
 
 #[test]
-fn ac_020_dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed() {
+fn dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed() {
     let repo = workspace("human", "機能仕様");
     write(
         &repo,
@@ -464,7 +464,7 @@ fn ac_020_dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unrevi
 }
 
 #[test]
-fn ac_034_rewriting_authored_by_from_ai_to_human_makes_the_feature_unreviewed() {
+fn rewriting_authored_by_from_ai_to_human_makes_the_feature_unreviewed() {
     let repo = workspace("ai", "機能仕様");
     assert_eq!(repo.run(&["review", U2]).code, 0);
     all_clear(&repo);
@@ -477,7 +477,7 @@ fn ac_034_rewriting_authored_by_from_ai_to_human_makes_the_feature_unreviewed() 
 }
 
 #[test]
-fn ac_045_a_bom_on_the_stored_files_leaves_no_state() {
+fn a_bom_on_the_stored_files_leaves_no_state() {
     let repo = reviewed_workspace();
     for rel in [REQ_FILE, FEATURE_FILE] {
         let mut bytes = vec![0xEF, 0xBB, 0xBF];
@@ -498,7 +498,7 @@ fn second_feature(repo: &Repo) {
 }
 
 #[test]
-fn ac_038_review_all_suspect_clears_suspect_and_only_suspect() {
+fn review_all_suspect_clears_suspect_and_only_suspect() {
     let repo = reviewed_workspace();
     second_feature(&repo);
     write(&repo, REQ_FILE, &requirement("新しい本文"));
@@ -549,7 +549,7 @@ fn the_bulk_options_and_explicit_uids_combine_without_reviewing_twice() {
 }
 
 #[test]
-fn ac_081_a_bulk_review_with_nothing_to_review_writes_nothing_and_succeeds() {
+fn a_bulk_review_with_nothing_to_review_writes_nothing_and_succeeds() {
     let repo = reviewed_workspace();
     let run = repo.run(&["review", "--all-unreviewed", "--all-suspect"]);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -575,7 +575,7 @@ satisfies: [{U3}]
 }
 
 #[test]
-fn ac_079_a_bulk_review_skips_what_it_cannot_review_and_exits_one() {
+fn a_bulk_review_skips_what_it_cannot_review_and_exits_one() {
     let repo = workspace("human", "機能仕様");
     with_unreviewable_feature(&repo);
     let run = repo.run(&["review", "--all-unreviewed"]);
@@ -600,7 +600,7 @@ fn ac_079_a_bulk_review_skips_what_it_cannot_review_and_exits_one() {
 }
 
 #[test]
-fn ac_080_a_given_uid_that_cannot_be_reviewed_stops_the_whole_command() {
+fn a_given_uid_that_cannot_be_reviewed_stops_the_whole_command() {
     let repo = workspace("human", "機能仕様");
     with_unreviewable_feature(&repo);
     write(&repo, REQ_FILE, &requirement("新しい本文"));
@@ -651,7 +651,7 @@ fn scenario_line(repo: &Repo) -> Option<String> {
 }
 
 #[test]
-fn ac_085_review_by_the_uid_of_a_scenario_records_the_review() {
+fn review_by_the_uid_of_a_scenario_records_the_review() {
     let repo = workspace_with_scenario();
     assert_eq!(
         scenario_line(&repo).as_deref(),
@@ -683,7 +683,7 @@ fn ac_085_review_by_the_uid_of_a_scenario_records_the_review() {
 }
 
 #[test]
-fn ac_111_all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature() {
+fn all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature() {
     let repo = workspace_with_scenario();
     let run = repo.run(&["review", "--all-unreviewed"]);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -696,7 +696,7 @@ fn ac_111_all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature() {
 }
 
 #[test]
-fn ac_111_all_suspect_also_reviews_scenarios_of_a_suspect_feature() {
+fn all_suspect_also_reviews_scenarios_of_a_suspect_feature() {
     let repo = workspace_with_scenario();
     assert_eq!(repo.run(&["review", U2, U5]).code, 0);
     // 要求の変更で Feature が suspect に、Feature の説明の変更で Scenario が suspect になる。
@@ -716,7 +716,7 @@ fn ac_111_all_suspect_also_reviews_scenarios_of_a_suspect_feature() {
 }
 
 #[test]
-fn ac_111_a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped() {
+fn a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped() {
     let repo = workspace_with_scenario();
     fs::remove_file(repo.path().join(REQ_FILE)).unwrap();
     let run = repo.run(&["review", "--all-unreviewed"]);

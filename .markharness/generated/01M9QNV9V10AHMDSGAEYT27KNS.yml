@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V10AHMDSGAEYT27KNS
+case_revision: 4de2d9a50c5835e02ce96f5cd8683573ab1bb54e66a853e8129bfd7228b19984
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: review-without-reviewer-name-is-rejected
+title: 確認者名を取れないと、review を拒否する
+steps:
+- git の user.name を未設定にする(一括の対象が0件のときを含む)
+- --by を付けずに review を実行する
+results:
+- 何も書き込まず、終了コード2を返す

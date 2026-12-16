@@ -1,0 +1,16 @@
+uid: 01M9QNV9V1XAY0DAKKYHP5PMSV
+id: bulk-review-skips-unreviewable-feature
+title: 一括の確認は、確認できない Feature を飛ばす
+authored_by: ai
+steps:
+- 満たす要求が存在しない Feature と、ほかの unreviewed の要素を置く
+- use: review-all-unreviewed
+results:
+- その Feature を飛ばし、ほかを確認して、終了コード1を返す
+- 標準エラーに、飛ばした Feature の UID を含める
+reviewed:
+  by: M.Yusuke
+  case_revision: ddea7d880bc81c93e5c983d512bd0db8541675e6d75e14db81b050281d355ee7
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

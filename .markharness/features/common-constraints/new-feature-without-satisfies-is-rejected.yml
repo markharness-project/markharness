@@ -1,0 +1,15 @@
+uid: 01M9QNV9V4SS49S3135TR42D60
+id: new-feature-without-satisfies-is-rejected
+title: satisfies の無い新しい Feature を拒否する
+authored_by: ai
+steps:
+- satisfies の無い、新しい Feature を用意する
+- use: apply
+results:
+- 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 8978cc82f09584da0eaa462a5bed096f7dfebc79e14f19334deef9ffe1ba0f9c
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

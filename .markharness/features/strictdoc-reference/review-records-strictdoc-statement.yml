@@ -1,0 +1,15 @@
+uid: 01M9QNV9V7VAPK6J8WFWWJS3D5
+id: review-records-strictdoc-statement
+title: source を持つ要求の確認は、StrictDoc の本文を記録する
+authored_by: ai
+steps:
+- source.mid で StrictDoc の要求を指す要求と、それを満たす Feature を置く
+- use: review-feature
+results:
+- StrictDoc の STATEMENT の fingerprint を記録する
+reviewed:
+  by: M.Yusuke
+  case_revision: 1730d68ea410c33e8f5b72615626dd1428f06812996a7af9531ff438b02387c6
+  feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+  feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
+  authored_by: ai

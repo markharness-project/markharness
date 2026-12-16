@@ -1,0 +1,15 @@
+uid: 01M9QNV9V66MZ4KCT5AWNH0Y3V
+id: target-is-split-at-first-hash
+title: --target は、最初の '#' でパスとキーワードに分ける
+authored_by: ai
+steps:
+- キーワードに
+- use: bind-automated
+results:
+- '最初の # で、パスとキーワードに分けて宣言される'
+reviewed:
+  by: M.Yusuke
+  case_revision: 7d372d3d33a112a8b76e56eb7d26ef7ddba59d834e02b6854c41a4ac6d8e0f89
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

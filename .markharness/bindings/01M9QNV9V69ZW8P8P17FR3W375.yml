@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V69ZW8P8P17FR3W375
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn a_declared_automated_binding_records_the_stored_fingerprint_and_writes_only_its_file(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

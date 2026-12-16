@@ -11,6 +11,15 @@ satisfies:
 - 01M9ASS3P7CMPB7B2X4Z3RZQHK
 - 01M9ASS3P721XRR5YQAPVS7Y11
 - 01M9ASS3P8N531W7PXCGWNX1G4
+procedures:
+  apply:
+  - それを apply で登録する
+  build:
+  - build を実行する
+  build-check:
+  - build --check を実行する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7

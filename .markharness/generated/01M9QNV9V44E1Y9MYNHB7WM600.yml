@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V44E1Y9MYNHB7WM600
+case_revision: 75ee9e1d3bb3e8b48a07554f5eebe1d3042ec9d74c8dbd00a2ae0044865685cc
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unresolved-use-in-new-scenario-is-rejected
+title: 新しい Scenario の未解決の use を拒否する
+steps:
+- 所属 Feature に無い共通手順を use で参照する、新しい Scenario を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

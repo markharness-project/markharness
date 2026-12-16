@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V4RVQVMKKQ83T20WKZ
+mode: automated
+targets:
+- path: tests/build.rs
+  keyword: fn renaming_a_feature_keeps_the_review_the_binding_and_the_test_case(
+  fingerprint: 89091a67fb30edc6ba3368d31f42fda028bbb1f533fe53564a092be5f40ae1b7

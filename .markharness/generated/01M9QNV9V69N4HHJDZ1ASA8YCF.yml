@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V69N4HHJDZ1ASA8YCF
+case_revision: 3c0eedf3b8b77f42c731a1d03806846f0f0997cd964a174ef00cf840b49db4d2
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: several-targets-are-recorded
+title: 複数の --target を、すべて記録する
+steps:
+- --target を2つ用意する
+- bind --mode automated --target <path>#<keyword> を実行する
+results:
+- 両方の検証先を記録する

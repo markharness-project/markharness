@@ -1,0 +1,16 @@
+uid: 01M9QNV9V7R9CDP7QSKEPFP9GT
+id: second-init-changes-nothing
+title: init を2回実行しても、結果が同じ
+authored_by: ai
+steps:
+- use: init
+- use: init
+results:
+- 2回目は何も変えず、結果が同じである
+- すでにあるファイルとディレクトリは変わらず、足りないものだけが作られる
+reviewed:
+  by: M.Yusuke
+  case_revision: 1762d2326e229809808284e965c4cdc0f1e14bfa453b9ce16cef113d91267d36
+  feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+  feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
+  authored_by: ai

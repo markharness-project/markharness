@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V66MZ4KCT5AWNH0Y3V
+case_revision: 7d372d3d33a112a8b76e56eb7d26ef7ddba59d834e02b6854c41a4ac6d8e0f89
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: target-is-split-at-first-hash
+title: --target は、最初の '#' でパスとキーワードに分ける
+steps:
+- キーワードに
+- bind --mode automated --target <path>#<keyword> を実行する
+results:
+- '最初の # で、パスとキーワードに分けて宣言される'

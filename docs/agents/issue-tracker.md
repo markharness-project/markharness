@@ -33,8 +33,8 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 
 - "Issue", without a qualifier, means a GitHub issue. A GitHub issue can be the `origin` of a requirement; a `.scratch/` file cannot.
 - `.scratch/` is a working area, not a record. It is ignored by git. Delete `.scratch/<feature-slug>/` when the feature is done.
-- The primary source is the requirements documents (`MH-L1`, `MH-L2`, `MH-L3`) and `tests/acceptance.md`. Do not restate them in a spec or ticket. A spec points to requirement UIDs. A ticket writes its acceptance criteria as AC numbers from `tests/acceptance.md`.
-- If a ticket needs a condition that has no AC, add the AC to `tests/acceptance.md` first, then reference it.
+- The primary source is the requirements documents (`MH-L1`, `MH-L2`, `MH-L3`) and the Scenarios under `.markharness/`. Do not restate them in a spec or ticket. A spec points to requirement UIDs. A ticket writes its acceptance criteria as Scenario display IDs.
+- If a ticket needs a condition that has no Scenario, write the Scenario with `apply` first (the user reviews it), then reference it.
 - If implementation finds a gap in the requirements, fix the requirements documents first. Do not patch the gap in a ticket.
 - Pushing and opening pull requests follow the Developer Guide (`MH-DG`): only within the scope the user states.
 

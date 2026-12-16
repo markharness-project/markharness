@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V1G5GS3W90TSASSVD1
+case_revision: caff01ebd26c54302e5649e98adcb2b607825d8fc702aaa518632e1b0b37a271
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: bulk-review-with-nothing-succeeds
+title: 確認する要素が無い一括の確認は、成功する
+steps:
+- 確認する要素が0件の状態にする
+- review --all-unreviewed を実行する
+results:
+- 何も書き込まず、終了コード0を返す

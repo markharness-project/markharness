@@ -12,6 +12,15 @@ satisfies:
 - 01M9ASS3P6X09YJJHR4FYYPM66
 - 01M9ASS3P65J4G2Y412XCM90WN
 - 01M9NF4A85FPN9Z2TKFK0P6HHE
+procedures:
+  apply:
+  - それを apply で登録する
+  build:
+  - build を実行する
+  build-check:
+  - build --check を実行する
+  review-all-unreviewed:
+  - review --all-unreviewed を実行する
 reviewed:
   by: M.Yusuke
   description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d

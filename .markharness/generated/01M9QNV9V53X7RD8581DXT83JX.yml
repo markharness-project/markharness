@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V53X7RD8581DXT83JX
+case_revision: 0f369b27785e79494a05832504a85cb151a0ce6563ab754e3b2b6d3d691eaa05
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: scenario-moves-to-feature-with-procedure
+title: 参照先の共通手順がある Feature へは、Scenario を移せる
+steps:
+- Scenario を、参照先の共通手順を持つ別の Feature の scenarios に書いた入力を用意する
+- それを apply で登録する
+results:
+- Scenario が移動先のディレクトリへ移る

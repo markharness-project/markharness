@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V3M2AXDYK2A7C1SEVG
+case_revision: 4cda182a98d99ca172de08038ef4b1b5ea1cf2663016f3b4e444daa707bc7c25
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: bad-display-id-is-structure-error
+title: 書式に反する表示ID、ファイル名と食い違う表示IDは、構造エラーになる
+steps:
+- 保存した Requirement または Feature の表示IDを、書式に反するものにする、またはファイル名(Feature ではディレクトリ名)と食い違うものにする
+- status を実行する
+results:
+- status が構造エラーを報告し、終了コード1を返す

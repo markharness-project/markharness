@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V527PB2XVE4HRKWXB9
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn deleting_requirement_and_all_its_features_leaves_no_judgment(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

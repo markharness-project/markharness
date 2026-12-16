@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V2XVKD0491932AJ5DZ
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

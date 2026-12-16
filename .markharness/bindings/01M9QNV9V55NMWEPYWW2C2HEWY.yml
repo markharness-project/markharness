@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V55NMWEPYWW2C2HEWY
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn renaming_a_scenario_through_apply_keeps_its_binding(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

@@ -66,7 +66,7 @@ fn feature_row(run: &Run) -> &str {
 }
 
 #[test]
-fn ac_023_a_feature_without_a_scenario_is_unguaranteed_and_stops_fail_on() {
+fn a_feature_without_a_scenario_is_unguaranteed_and_stops_fail_on() {
     let (repo, _) = workspace(&[]);
     let run = repo.run(&["status", "--fail-on", "unguaranteed"]);
     assert_eq!(run.code, 1, "stdout: {}", run.stdout);
@@ -79,7 +79,7 @@ fn ac_023_a_feature_without_a_scenario_is_unguaranteed_and_stops_fail_on() {
 }
 
 #[test]
-fn ac_024_a_scenario_without_a_binding_makes_its_feature_unguaranteed() {
+fn a_scenario_without_a_binding_makes_its_feature_unguaranteed() {
     let (repo, uids) = workspace(&["scn-a"]);
     let run = repo.run(&["status", "--fail-on", "unguaranteed"]);
     assert_eq!(run.code, 1, "stdout: {}", run.stdout);
@@ -95,7 +95,7 @@ fn ac_024_a_scenario_without_a_binding_makes_its_feature_unguaranteed() {
 }
 
 #[test]
-fn ac_025_a_manual_binding_without_targets_is_a_declared_verification() {
+fn a_manual_binding_without_targets_is_a_declared_verification() {
     let (repo, uids) = workspace(&["scn-a"]);
     manual(&repo, &uids[0]);
     let run = repo.run(&["status", "--fail-on", "unguaranteed"]);
@@ -110,7 +110,7 @@ fn ac_025_a_manual_binding_without_targets_is_a_declared_verification() {
 }
 
 #[test]
-fn ac_090_unguaranteed_lists_only_the_scenarios_without_a_binding() {
+fn unguaranteed_lists_only_the_scenarios_without_a_binding() {
     let (repo, uids) = workspace(&["scn-a", "scn-b", "scn-c"]);
     manual(&repo, &uids[1]);
     let run = repo.run(&["status"]);
@@ -125,7 +125,7 @@ fn ac_090_unguaranteed_lists_only_the_scenarios_without_a_binding() {
 }
 
 #[test]
-fn ac_094_status_without_an_automated_binding_does_not_use_git() {
+fn status_without_an_automated_binding_does_not_use_git() {
     let empty = tempfile::tempdir().unwrap();
     for with_manual in [false, true] {
         let repo = Repo::without_git();
@@ -145,7 +145,7 @@ fn ac_094_status_without_an_automated_binding_does_not_use_git() {
 }
 
 #[test]
-fn ac_109_unguaranteed_is_judged_apart_from_the_other_states_of_the_feature() {
+fn unguaranteed_is_judged_apart_from_the_other_states_of_the_feature() {
     let (repo, _) = workspace(&[]);
     let by = ["review", "--all-unreviewed", "--by", "tester"];
     assert_eq!(repo.run(&by).code, 0);
@@ -243,7 +243,7 @@ fn an_unchanged_target_is_not_stale_and_its_scenario_is_not_listed() {
 }
 
 #[test]
-fn ac_005_changing_the_whitespace_runs_of_a_target_makes_the_binding_stale() {
+fn changing_the_whitespace_runs_of_a_target_makes_the_binding_stale() {
     let (repo, _) = bound("a  kw\n");
     write(&repo, "t.txt", "a kw\n");
     let run = stale_status(&repo, "false");
@@ -252,7 +252,7 @@ fn ac_005_changing_the_whitespace_runs_of_a_target_makes_the_binding_stale() {
 }
 
 #[test]
-fn ac_007_changing_only_the_line_endings_of_the_stored_content_makes_the_binding_stale() {
+fn changing_only_the_line_endings_of_the_stored_content_makes_the_binding_stale() {
     let (repo, _) = bound("a\nkw\n");
     write(&repo, "t.txt", "a\r\nkw\r\n");
     let run = stale_status(&repo, "false");
@@ -260,7 +260,7 @@ fn ac_007_changing_only_the_line_endings_of_the_stored_content_makes_the_binding
 }
 
 #[test]
-fn ac_008_a_work_tree_made_crlf_only_by_autocrlf_is_not_stale() {
+fn a_work_tree_made_crlf_only_by_autocrlf_is_not_stale() {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "t.txt", "a\nkw\n");
     bind_with(&repo, &uids[0], &["t.txt#kw"], "true");
@@ -275,7 +275,7 @@ fn ac_008_a_work_tree_made_crlf_only_by_autocrlf_is_not_stale() {
 }
 
 #[test]
-fn ac_029_deleting_the_keyword_from_a_target_makes_the_binding_stale() {
+fn deleting_the_keyword_from_a_target_makes_the_binding_stale() {
     let (repo, _) = bound("a kw\n");
     write(&repo, "t.txt", "a\n");
     let run = stale_status(&repo, "false");
@@ -283,7 +283,7 @@ fn ac_029_deleting_the_keyword_from_a_target_makes_the_binding_stale() {
 }
 
 #[test]
-fn ac_039_binding_a_file_before_committing_it_stays_clean_whatever_autocrlf_is() {
+fn binding_a_file_before_committing_it_stays_clean_whatever_autocrlf_is() {
     for autocrlf in ["true", "false", "input"] {
         let (repo, uids) = workspace(&["scn-a"]);
         repo.set_git_config("core.autocrlf", autocrlf);
@@ -297,7 +297,7 @@ fn ac_039_binding_a_file_before_committing_it_stays_clean_whatever_autocrlf_is()
 }
 
 #[test]
-fn ac_049_adding_only_a_bom_to_a_target_makes_the_binding_stale() {
+fn adding_only_a_bom_to_a_target_makes_the_binding_stale() {
     let (repo, _) = bound("a kw\n");
     write(&repo, "t.txt", "\u{feff}a kw\n");
     let run = stale_status(&repo, "false");
@@ -305,18 +305,18 @@ fn ac_049_adding_only_a_bom_to_a_target_makes_the_binding_stale() {
 }
 
 #[test]
-fn ac_090_a_target_that_is_gone_or_a_directory_is_not_a_regular_file() {
+fn a_target_that_is_gone_or_a_directory_is_not_a_regular_file() {
     let (repo, _) = bound("a kw\n");
     fs::remove_file(repo.path().join("t.txt")).unwrap();
     let mark = "binding_stale (t.txt#kw: not a regular file)";
     assert_stale(&stale_status(&repo, "false"), mark);
-    // AC-112: あとからディレクトリになる。
+    // あとからディレクトリになる。
     fs::create_dir(repo.path().join("t.txt")).unwrap();
     assert_stale(&stale_status(&repo, "false"), mark);
 }
 
 #[test]
-fn ac_112_a_target_that_becomes_a_symbolic_link_is_not_a_regular_file() {
+fn a_target_that_becomes_a_symbolic_link_is_not_a_regular_file() {
     let (repo, _) = bound("a kw\n");
     write(&repo, "other.txt", "a kw\n");
     fs::remove_file(repo.path().join("t.txt")).unwrap();
@@ -331,7 +331,7 @@ fn ac_112_a_target_that_becomes_a_symbolic_link_is_not_a_regular_file() {
 }
 
 #[test]
-fn ac_110_every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
+fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "ok.txt", "kw\n");
     write(&repo, "moved.txt", "kw\n");
@@ -375,7 +375,7 @@ fn ac_110_every_target_gets_its_own_reason_whatever_the_review_state_of_the_scen
 }
 
 #[test]
-fn ac_093_an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
+fn an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
     let empty = tempfile::tempdir().unwrap();
     let repo = Repo::without_git();
     let uids = workspace_in(&repo, &["scn-a"]);
@@ -398,7 +398,7 @@ fn ac_093_an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
 }
 
 #[test]
-fn ac_061_fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states() {
+fn fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states() {
     let all = "dangling,unsatisfied,unreviewed,suspect,unguaranteed,binding_stale";
     let (repo, uids) = workspace(&["scn-a", "scn-b"]);
     write(&repo, "t.txt", "a kw\n");

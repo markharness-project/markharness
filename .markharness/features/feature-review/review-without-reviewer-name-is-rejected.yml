@@ -1,0 +1,15 @@
+uid: 01M9QNV9V10AHMDSGAEYT27KNS
+id: review-without-reviewer-name-is-rejected
+title: 確認者名を取れないと、review を拒否する
+authored_by: ai
+steps:
+- git の user.name を未設定にする(一括の対象が0件のときを含む)
+- use: review-without-by
+results:
+- 何も書き込まず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 4de2d9a50c5835e02ce96f5cd8683573ab1bb54e66a853e8129bfd7228b19984
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

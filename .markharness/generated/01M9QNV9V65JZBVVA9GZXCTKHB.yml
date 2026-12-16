@@ -1,0 +1,13 @@
+case_uid: 01M9QNV9V65JZBVVA9GZXCTKHB
+case_revision: 356634124c4da64437b7c632b12f73b9672bccf7b2c218cd95b5e6f4ccca4e18
+feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+id: strictdoc-not-runnable-exits-2
+title: StrictDoc を実行できないと、終了コード2を返す
+steps:
+- StrictDoc を実行できない状態にする
+- source を持つ要求を置く
+- status を実行する
+- source.mid を書いた要求を用意する
+- それを apply で登録する
+results:
+- 終了コード2を返す

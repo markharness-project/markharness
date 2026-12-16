@@ -14,6 +14,23 @@ satisfies:
 - 01M9ASS3P8TM9CPD25TTB9F46J
 - 01M9N7FTKQ3EQG6RNZEFYS7S57
 - 01M9N7FTKQQCJQWBN2Y6XBPWRZ
+procedures:
+  bind-automated:
+  - bind --mode automated --target <path>#<keyword> を実行する
+  bind-automated-no-target:
+  - --target を付けずに bind --mode automated を実行する
+  bind-manual:
+  - bind --mode manual を実行する
+  bind-manual-with-target:
+  - --target を付けて bind --mode manual を実行する
+  bind-no-mode:
+  - --mode を付けずに bind を実行する
+  build:
+  - build を実行する
+  status:
+  - status を実行する
+  status-fail-on-unguaranteed:
+  - status --fail-on unguaranteed を実行する
 reviewed:
   by: M.Yusuke
   description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca

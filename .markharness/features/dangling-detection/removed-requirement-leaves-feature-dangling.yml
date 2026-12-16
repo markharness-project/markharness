@@ -1,0 +1,16 @@
+uid: 01M9QNV9V5C1JTBVH5JFB5XKQH
+id: removed-requirement-leaves-feature-dangling
+title: 要求を削除して satisfies を残すと、Feature が dangling になる
+authored_by: ai
+steps:
+- 要求を remove し、Feature の satisfies は残す入力を用意する
+- use: apply
+- use: status
+results:
+- Feature が dangling になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 989834050433303ae57e5fcaa520ffaeb7885223cf81e4848bee352013d575e2
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V0S04D9VNXYHDGWE6B
+case_revision: f410cfc41e1b324ae436deab14d4a05b0a8528cc31429e19e23c13730f2ad7c2
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: dropping-one-satisfies-makes-feature-unreviewed
+title: satisfies から1件を外すと、Feature が unreviewed になる
+steps:
+- Feature の satisfies から1件を解除する入力を用意する(残りは1件以上)
+- それを apply で登録する
+- status を実行する
+results:
+- Feature が unreviewed になり、review まで残る

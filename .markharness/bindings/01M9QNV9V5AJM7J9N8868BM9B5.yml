@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V5AJM7J9N8868BM9B5
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn renaming_a_scenario_moves_the_file_and_keeps_its_uid_and_reviewed(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

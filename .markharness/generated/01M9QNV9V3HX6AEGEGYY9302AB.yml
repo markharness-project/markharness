@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V3HX6AEGEGYY9302AB
+case_revision: 561804a7e2d25d8e4f8e4bb9ef0c859bbc5e95a2a31196ac25b9b90742507daf
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-display-id-in-satisfies-is-rejected
+title: satisfies に当たらない表示IDを書くと、apply が拒否する
+steps:
+- satisfies に、どの要求にも当たらない表示IDを書いた Feature を用意する
+- それを apply で登録する
+results:
+- apply が構造エラーで拒否し、何も書き込まない

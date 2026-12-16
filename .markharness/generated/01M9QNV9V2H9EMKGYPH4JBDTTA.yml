@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V2H9EMKGYPH4JBDTTA
+case_revision: 6c927613abca0ab708c824c2f03260c29db560a294546f75c678237da90ae19e
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: bom-on-target-makes-binding-stale
+title: 検証先ファイルに BOM を付けると、binding_stale になる
+steps:
+- 検証先ファイルの先頭に、BOM だけを付ける
+- status を実行する
+results:
+- Binding の fingerprint が変わり、binding_stale になる

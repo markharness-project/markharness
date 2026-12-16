@@ -1,0 +1,16 @@
+uid: 01M9QNV9V8PKS2VYF57CTP3R9T
+id: build-check-passes-without-difference
+title: 差分が無ければ、build --check は成功する
+authored_by: ai
+steps:
+- use: build
+- 何も変えない
+- use: build-check
+results:
+- 終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 4d504799c50a1471b7b8e1dd75188375de3f30eb94d89db097e2d30a1f501610
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V271DZ2RKCE5QQ7Y3P
+case_revision: fa958d2973eac687f75e04d42049b9efa7206e7a96a474222f8f179b619be945
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: reviewed-scenario-has-no-state
+title: 確認のあと変わっていない Scenario には、判定状態が付かない
+steps:
+- その Scenario の UID を指定して review を実行する
+- 何も変えない
+- status --fail-on unreviewed,suspect を実行する
+results:
+- Scenario の行を出さない
+- 終了コード0を返す

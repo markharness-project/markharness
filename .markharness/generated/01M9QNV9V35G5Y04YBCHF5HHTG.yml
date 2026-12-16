@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V35G5Y04YBCHF5HHTG
+case_revision: c8b2a645c85993ba8e4d98818be2fc2c3997ef8231675f15d248ddb76be7c43a
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: requirement-display-id-twice-is-rejected
+title: 要求の表示IDが入力の中で重なると、拒否する
+steps:
+- 同じ表示IDを付けた、新しい要求2件を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

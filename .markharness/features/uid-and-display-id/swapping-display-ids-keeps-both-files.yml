@@ -1,0 +1,15 @@
+uid: 01M9QNV9V40B1KPZPAX37ZK1VE
+id: swapping-display-ids-keeps-both-files
+title: 2つの要求の表示IDを入れ替えても、両方のファイルが残る
+authored_by: ai
+steps:
+- 2つの要求の id を入れ替える入力を用意する
+- use: apply
+results:
+- 両方のファイルが、入れ替えた id のパスに、それぞれの UID で残る
+reviewed:
+  by: M.Yusuke
+  case_revision: cd1a26a3d53d1e6fa2fffa2c0158af370ce702f63f9b740f5121bae098701d84
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

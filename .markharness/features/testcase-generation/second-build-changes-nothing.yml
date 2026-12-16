@@ -1,0 +1,15 @@
+uid: 01M9QNV9V7RFP22NJNXS6BC4XB
+id: second-build-changes-nothing
+title: 2回目の build は、何も変えない
+authored_by: ai
+steps:
+- use: build
+- use: build
+results:
+- 2回目の build は、生成物を変えない
+reviewed:
+  by: M.Yusuke
+  case_revision: 4e968aa06cdc84c5edaff27144e54311b5d01bf1cfb47dca80f2fbf9e741e629
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

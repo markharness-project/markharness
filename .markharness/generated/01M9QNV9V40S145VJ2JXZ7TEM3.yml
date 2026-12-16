@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V40S145VJ2JXZ7TEM3
+case_revision: 470565d44ded9b177fb071f3024ac5b2c4d81184855529dbeaf7e84c09600ea1
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: uid-removed-and-declared-is-rejected
+title: 同じ UID を remove と宣言の両方に書くと、拒否する
+steps:
+- 同じ UID を、remove と宣言の両方に書いた入力を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない
