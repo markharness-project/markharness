@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V326VN9SS4MY5AY7QY
-case_revision: 513778b622fff6955ae87aac10b7f9d0f750c510ab4db3f5d04dc4f4b8e73a0a
+case_revision: 3965d91b32968c5c94822d9e4b4a1b7e48ea698c5460e6d209323d2aa0a3396e
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: reviewed-in-apply-input-is-rejected
 title: apply の入力に reviewed を書くと、拒否する
 steps:
-- apply の入力に reviewed を書く
+- reviewed を書いた入力を用意する
+- それを apply で登録する
 results:
 - 構造エラーで拒否し、何も書き込まない

@@ -1,10 +1,12 @@
 case_uid: 01M9QNV9V7QEWCRVC7NN2X3FWB
-case_revision: 56caf9797c46b0b55c660e227fdd78b633f976cfb7ff92a5e002d0f99239add7
+case_revision: 9ec16a024e9baaea28ae112361295b2e5a68ec475bca3fcf96c36ec701be6a65
 feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
 id: fail-on-takes-unguaranteed-and-binding-stale
 title: --fail-on に unguaranteed と binding_stale を指定できる
 steps:
+- unguaranteed と binding_stale のどちらも無い状態にする
+- --fail-on に unguaranteed または binding_stale を指定して status を実行する
+- 検証先を変えて binding_stale にする、または Binding を削除して unguaranteed にする
 - --fail-on に unguaranteed または binding_stale を指定して status を実行する
 results:
-- 指定できる状態名である
-- その状態があれば終了コード1を、無ければ0を返す
+- 未知の状態名として拒否せず(終了コード2にならず)、その状態があれば終了コード1を、無ければ0を返す

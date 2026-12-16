@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V5EV2EK3WE90ESJ24G
-case_revision: 848a4791361633166e83c0b46ea4cae321e8916d0c9668a9e10659e7f4c9bd65
+case_revision: 990b3a1ac71634cb4fa27be2388e8ceefe01c5b808ea0abba58dad4546651ee6
 feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
 id: satisfies-accepts-uid
 title: satisfies に要求の UID を書ける
 steps:
-- apply の入力で、satisfies に要求の UID を書く
+- satisfies に要求の UID を書いた Feature を用意する
+- それを apply で登録する
 results:
 - 受け付けて保存する

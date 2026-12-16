@@ -3,6 +3,14 @@ id: scenario-rename-leaves-no-state
 title: Scenario の表示IDだけを変えても、判定なしのまま
 authored_by: ai
 steps:
-- Scenario の表示IDだけを rename する
+- Scenario の表示IDだけを rename する入力を用意する
+- use: apply
+- use: status
 results:
 - 判定なしになる
+reviewed:
+  by: M.Yusuke
+  case_revision: 19a4f431c054c18eabd9f70249731ff796c7eda316960319f6e3fec3c5b0b049
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

@@ -4,6 +4,14 @@ title: Binding の case_uid がファイル名と食い違うと、構造エラ�
 authored_by: ai
 steps:
 - bindings/<case_uid>.yml の中の case_uid を、ファイル名と違う値にする
-- status と apply を実行する
+- use: status
+- 正しい入力を用意する
+- use: apply
 results:
 - 構造エラーを報告し、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: e958784bac35975b73a49d33ffc4a9249052851c3f718bdefcf85d7a35f8c538
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

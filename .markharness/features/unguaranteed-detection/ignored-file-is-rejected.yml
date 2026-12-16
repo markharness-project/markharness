@@ -3,6 +3,13 @@ id: ignored-file-is-rejected
 title: 除外されたファイルへの bind を拒否する
 authored_by: ai
 steps:
-- .gitignore で除外されたファイルに bind する
+- .gitignore で除外されたファイルを、検証先にする
+- use: bind-automated
 results:
 - 何も書かず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 8af967c10bf7fb09140a2ca892d7fb6c4ec9f0b76930a1b1e2f93d092154d35e
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

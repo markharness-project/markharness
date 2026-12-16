@@ -4,6 +4,12 @@ title: 管理ディレクトリが無いと、status が init を促す
 authored_by: ai
 steps:
 - 実行したディレクトリに .markharness/ を置かない(親ディレクトリにだけある場合を含む)、または設定ファイルの schema_version を未知の値にする
-- status を実行する
+- use: status
 results:
 - init の実行を促し、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 2e76f2e2921acce3316393ecda8e26e1a4ecfaf3cb0f34e0e323a386f94b33e6
+  feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+  feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
+  authored_by: ai

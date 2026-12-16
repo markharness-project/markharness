@@ -3,7 +3,14 @@ id: scenario-rename-keeps-uid-and-review
 title: Scenario の表示IDを変えても、UID と確認が残る
 authored_by: ai
 steps:
-- Scenario の id を変える
+- Scenario の id を変える入力を用意する
+- use: apply
 results:
 - ファイルが新しいパスへ移り、結果に旧パスを出力する
 - UID と reviewed は変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 1fef1710b8b8c14c962cee379ae7682883ae48d73009578bbe17eee4079d239e
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

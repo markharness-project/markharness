@@ -3,6 +3,13 @@ id: review-of-feature-without-requirement-is-rejected
 title: 満たす要求が存在しない Feature の review を拒否する
 authored_by: ai
 steps:
-- 満たす要求が存在しない Feature に review を実行する
+- 満たす要求が存在しない Feature を置く
+- use: review-feature
 results:
 - 何も書き込まず、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: d1ad9eed3f6c1a04430b50b7b15fb2a4990c8d46d70e384d686d61494e6e180d
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

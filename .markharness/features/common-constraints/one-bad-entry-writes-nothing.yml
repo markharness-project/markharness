@@ -3,6 +3,13 @@ id: one-bad-entry-writes-nothing
 title: 1件の要素に誤りがあれば、どの要素も書かない
 authored_by: ai
 steps:
-- apply の入力で、新しい要求の1件の必須フィールド(origin)を省く。ほかの要素は正しく書く
+- 新しい要求を用意し、そのうち1件の必須フィールド(origin)を省く。ほかの要素は正しく書く
+- use: apply
 results:
 - 構造エラーで拒否し、どの要素も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 2abd5230e54a6f6c09974cb5eef410f95706c7fb9e63e66499f638450fae8449
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

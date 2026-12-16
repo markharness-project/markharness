@@ -1,10 +1,13 @@
 case_uid: 01M9QNV9V2RAR0W3EEQ4A4KDMS
-case_revision: 0c1646aaf64ad5a918491f86d28c68c08b955fd0f14df6d9e223e6ee79feb4cc
+case_revision: 7d8e49da9afdc714e00a80bd5c6e78dc1f082da00d6c1b0ce9b92037bb783840
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: line-ending-change-alone-leaves-no-state
 title: 要求本文と機能仕様の改行コードだけを変えても、判定なしのまま
 steps:
-- 要求本文と機能仕様の改行コードだけを変更する(CRLF ↔ LF)
+- 確認済みの要求本文と機能仕様の改行コードだけを変更する(CRLF ↔ LF)
+- status を実行する
+- 機能仕様の改行コードだけが違う(CRLF と LF)、2つのワークスペースを用意する
+- review を実行する
 results:
 - 判定なしになる
 - review は、CRLF と LF の本文に、同じ fingerprint を記録する

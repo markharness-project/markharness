@@ -3,6 +3,13 @@ id: bulk-review-with-nothing-succeeds
 title: 確認する要素が無い一括の確認は、成功する
 authored_by: ai
 steps:
-- 確認する要素が0件の状態で、review --all-unreviewed を実行する
+- 確認する要素が0件の状態にする
+- use: review-all-unreviewed
 results:
 - 何も書き込まず、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: caff01ebd26c54302e5649e98adcb2b607825d8fc702aaa518632e1b0b37a271
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

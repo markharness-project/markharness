@@ -3,6 +3,13 @@ id: uid-removed-and-declared-is-rejected
 title: 同じ UID を remove と宣言の両方に書くと、拒否する
 authored_by: ai
 steps:
-- apply の入力で、同じ UID を remove と宣言の両方に書く
+- 同じ UID を、remove と宣言の両方に書いた入力を用意する
+- use: apply
 results:
 - 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 470565d44ded9b177fb071f3024ac5b2c4d81184855529dbeaf7e84c09600ea1
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

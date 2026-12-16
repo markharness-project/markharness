@@ -1,10 +1,13 @@
 case_uid: 01M9QNV9V510F9RBPDAWRBXNQR
-case_revision: a3a2fb9ab787060702fd8b06310ad553173ab8fae7f775c06b1977446ace3441
+case_revision: 368dda8639eff99b922ceadab64e88a12fafa6464ddfdc336c017675c6034352
 feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
 id: removing-scenario-removes-binding-and-test-case
 title: Scenario を削除すると、Binding と TestCase も消える
 steps:
-- apply の remove で Scenario を削除する
+- Scenario を remove する入力を用意する
+- それを apply で登録する
+- build --check を実行する
+- build を実行する
 results:
 - Scenario のファイルが消える
 - その Binding も削除される

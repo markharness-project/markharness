@@ -3,7 +3,17 @@ id: empty-steps-or-results-are-rejected
 title: 空の steps・results・要素は、構造エラーになる
 authored_by: ai
 steps:
-- Scenario の steps または results を空にする、または空・空白だけの要素や、参照先の名前が空の use を含める
+- steps または results が空の Scenario、空・空白だけの要素を含む Scenario、または参照先の名前が空の use を含む Scenario を用意する
+- use: apply
+- 保存した Scenario を、同じように変える
+- use: build
+- use: status
 results:
 - apply と build が構造エラーで拒否する
 - status が終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 824bb9c147addbaf81db159ae90286168ed0ab13942a45c6f259b9042700bd95
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

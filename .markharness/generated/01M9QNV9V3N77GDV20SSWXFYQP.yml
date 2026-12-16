@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V3N77GDV20SSWXFYQP
-case_revision: 56689d7f776a4d626562aa3d4752cc2e0a24da8b9f6c786ede95419b92d15b63
+case_revision: 80909619abee539fb3a07a4ff5aa87fd88f964189e1e6c1f9e55bdfc6ea6c622
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: bom-after-start-is-rejected
 title: ファイルの先頭以外の BOM は、構造エラーになる
 steps:
-- ファイルの先頭以外に BOM(U+FEFF)を置く
+- 保存したファイルの、先頭以外に BOM(U+FEFF)を置く
+- status を実行する
 results:
 - 構造エラーで拒否する

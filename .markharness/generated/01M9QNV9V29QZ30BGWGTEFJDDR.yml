@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V29QZ30BGWGTEFJDDR
-case_revision: 76395fae90b1c29972910789a6d5541b4f9117ef4347f8097464fa29bd9a9d63
+case_revision: 0333f7184aa30184d90fd428ad3245a1e6145b1b8f185441f4f932745e820ae1
 feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
 id: bulk-review-includes-scenarios
 title: 一括の確認は、Scenario も確認する
 steps:
+- 所属 Feature が unreviewed、suspect、dangling の Scenario を置く
 - review --all-unreviewed または review --all-suspect を実行する
 results:
 - Scenario も確認する

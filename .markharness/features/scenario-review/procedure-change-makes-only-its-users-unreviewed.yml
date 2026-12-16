@@ -4,5 +4,12 @@ title: 共通手順を変えると、参照する Scenario だけが unreviewed 
 authored_by: ai
 steps:
 - 共通手順を変更する
+- use: status
 results:
 - 参照する Scenario だけが unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: c01144a2d7b99cac0151ca0a63e46bc59f7d5e7389b0d9d3e7b7b94dfcc6ba8f
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

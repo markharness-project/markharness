@@ -4,5 +4,12 @@ title: 要求の本文を変えると、満たす Feature が suspect になる
 authored_by: ai
 steps:
 - 要求の本文を変更する
+- use: status
 results:
 - 満たす Feature が suspect になる
+reviewed:
+  by: M.Yusuke
+  case_revision: a540c85f486b8fed6329d37d18e908e64e0ec5f21714b99fa14c2a8eb54236e2
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

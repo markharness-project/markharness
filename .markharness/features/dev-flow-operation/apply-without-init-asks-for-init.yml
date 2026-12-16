@@ -3,7 +3,14 @@ id: apply-without-init-asks-for-init
 title: 管理ディレクトリが無いと、apply も init を促す
 authored_by: ai
 steps:
-- .markharness/ の無いディレクトリで apply を実行する
+- .markharness/ の無いディレクトリで、入力を用意する
+- use: apply
 results:
 - init の実行を促し、終了コード2を返す
 - 何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: ac6917e4b4f1b81aa65f248a79e3b8b8397bac9487f11b9a7a455e746b9b1ce7
+  feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+  feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
+  authored_by: ai

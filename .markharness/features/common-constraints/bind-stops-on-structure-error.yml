@@ -4,6 +4,12 @@ title: 構造エラーがあると、bind は何も書かない
 authored_by: ai
 steps:
 - 保存したファイルに構造エラーを作る
-- bind を実行する
+- use: bind
 results:
 - 何も書き込まず、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 72aa3a32531930a83b7affa730445167bf73be1402a8264143421bec7486029c
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

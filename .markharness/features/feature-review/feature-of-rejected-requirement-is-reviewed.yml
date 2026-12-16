@@ -3,7 +3,15 @@ id: feature-of-rejected-requirement-is-reviewed
 title: rejected の要求を満たす Feature も確認でき、dangling のまま
 authored_by: ai
 steps:
-- rejected の要求を満たす Feature に review を実行する
+- rejected の要求を満たす Feature を置く
+- use: review-feature
+- use: status
 results:
 - 確認を記録する
 - その Feature は dangling のままである
+reviewed:
+  by: M.Yusuke
+  case_revision: d42b32bff96e5c7db11ea42286cba1ab66f8d94b2ae2b7b99c405b280285db02
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

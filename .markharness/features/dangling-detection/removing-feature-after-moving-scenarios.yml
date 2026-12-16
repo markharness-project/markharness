@@ -3,6 +3,13 @@ id: removing-feature-after-moving-scenarios
 title: 配下の Scenario を移せば、Feature を削除できる
 authored_by: ai
 steps:
-- 配下の Scenario を同じ入力で別の Feature へ移し、元の Feature を remove する
+- 配下の Scenario を別の Feature へ移し、元の Feature を remove する入力を用意する
+- use: apply
 results:
-- 反映後に Scenario が残らないので、削除できる
+- 構造エラーにせず、Scenario を移動先の Feature のディレクトリへ移して、元の Feature を削除し、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 385ec41ebfd7c75850ffa8cdac0c830c7dbbf4e8afaf06b1655b3c5179bbcc17
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

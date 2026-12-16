@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V3BANDEY6M3SAVXGCK
-case_revision: fc2d6a8b14b89d2ee0d0d064657cf8dbcc30915dbdf722259433cb7a19f7a1e8
+case_revision: fe5e5470c0b4a9701fb837baa477f7d2dd7316cc117a2fdb21c809cddb0df837
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: empty-satisfies-in-apply-is-rejected
 title: apply の入力で satisfies を空にすると、拒否する
 steps:
-- apply の入力で、Feature の satisfies を空にする
+- satisfies が空の Feature を用意する
+- それを apply で登録する
 results:
 - apply が構造エラーで拒否する

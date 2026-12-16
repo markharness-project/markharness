@@ -5,5 +5,12 @@ authored_by: ai
 steps:
 - 要求の本文を変更する
 - 機能仕様を直す(Feature の review の前後を問わない)
+- use: status
 results:
 - 配下の Scenario が suspect になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 7f6094f4324be9bb078a7628e2805665295ad8fd95932b7745a324a6248211db
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

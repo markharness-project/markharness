@@ -3,8 +3,15 @@ id: rows-carry-kind-and-reviewable-uid
 title: status の行に、種類と、review に指定できる UID を添える
 authored_by: ai
 steps:
-- 判定状態が付く Feature と Scenario がある状態で status を実行する
+- 判定状態が付く Feature と Scenario を置く
+- use: status
 results:
 - 行に種類(feature、scenario)を添える
 - unreviewed または suspect の行に、review に指定できる UID を添える
 - dangling だけの行には、UID を添えない
+reviewed:
+  by: M.Yusuke
+  case_revision: dcfa3a5cbf2491399d7e57dca43e8ac0d06981c6ae7c826fc50038533a834a1a
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

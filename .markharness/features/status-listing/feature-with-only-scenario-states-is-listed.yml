@@ -4,8 +4,14 @@ title: Scenario だけに判定状態があっても、Feature を出す
 authored_by: ai
 steps:
 - Feature に判定状態を付けず、配下の Scenario に判定状態を付ける
-- status を実行する
+- use: status
 results:
 - その Feature を、満たす要求の下に出す
 - 判定状態が付く Scenario だけを、その下に出す
 - 判定状態が付かない Feature と Scenario は、出さない
+reviewed:
+  by: M.Yusuke
+  case_revision: 0b7a7e7ff7eacc150a21398be6c834f4b0e411d703243392995697f3370636c8
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

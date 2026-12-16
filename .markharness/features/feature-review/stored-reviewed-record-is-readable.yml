@@ -4,6 +4,12 @@ title: 確認の記録を持つ保存済みの Feature を読める
 authored_by: ai
 steps:
 - reviewed を持つ Feature を置く
-- status を実行する
+- use: status
 results:
 - 構造エラーにならず、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: f1e75bb262003572139ef57fdf0b66775fab77197a96fa6277bad7367bb0b158
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

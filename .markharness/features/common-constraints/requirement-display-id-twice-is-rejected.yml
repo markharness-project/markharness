@@ -3,6 +3,13 @@ id: requirement-display-id-twice-is-rejected
 title: 要求の表示IDが入力の中で重なると、拒否する
 authored_by: ai
 steps:
-- apply の入力で、新しい要求2件に、同じ表示IDを付ける
+- 同じ表示IDを付けた、新しい要求2件を用意する
+- use: apply
 results:
 - 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: c8b2a645c85993ba8e4d98818be2fc2c3997ef8231675f15d248ddb76be7c43a
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

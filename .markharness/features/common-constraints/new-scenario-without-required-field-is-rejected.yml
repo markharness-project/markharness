@@ -3,6 +3,13 @@ id: new-scenario-without-required-field-is-rejected
 title: 必須フィールドの無い新しい Scenario を拒否する
 authored_by: ai
 steps:
-- apply の入力で、新しい Scenario の results を省く
+- 必須フィールドの無い新しい Scenario を用意する
+- use: apply
 results:
 - 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 30b09218f5227e48e097d168a7856513f36d0c0d1c4c1c2670c72942a2903f6e
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

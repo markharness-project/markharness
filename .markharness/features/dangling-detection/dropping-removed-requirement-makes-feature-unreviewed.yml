@@ -3,6 +3,14 @@ id: dropping-removed-requirement-makes-feature-unreviewed
 title: 削除した要求を存続する Feature から外すと、unreviewed になる
 authored_by: ai
 steps:
-- 要求を削除し、存続する Feature の satisfies からも外す
+- 要求を remove し、存続する Feature の satisfies からも外す入力を用意する
+- use: apply
+- use: status
 results:
 - Feature が unreviewed になり、review まで残る
+reviewed:
+  by: M.Yusuke
+  case_revision: 3399818e6f2be42ccb50c63702c8490a83eef34078ab08c39be2cdc63c69610c
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

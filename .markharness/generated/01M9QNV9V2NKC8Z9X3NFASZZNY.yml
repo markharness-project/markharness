@@ -1,10 +1,12 @@
 case_uid: 01M9QNV9V2NKC8Z9X3NFASZZNY
-case_revision: dd2b94eb3f069016ac844d1205f37eda044b71a7a2420edb94bf599268453711
+case_revision: 643b2110a2ff7691522ed83110080a4f04a1821b4076da006a5729f63640ed12
 feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
 id: unchanged-target-is-not-stale
 title: 変わっていない検証先は、binding_stale にならない
 steps:
-- bind したあと、検証先を変えずに status を実行する
+- bind --mode automated --target <path>#<keyword> を実行する
+- 検証先を変えない
+- status を実行する
 results:
 - binding_stale にならない
 - 判定状態の付かない Scenario は出さない

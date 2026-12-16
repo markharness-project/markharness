@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V4SS49S3135TR42D60
-case_revision: d1f18dac800ba0114deccbaa1949f7fa9bed82aa11e9ca4ef0c260a91c6e92cb
+case_revision: 8978cc82f09584da0eaa462a5bed096f7dfebc79e14f19334deef9ffe1ba0f9c
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: new-feature-without-satisfies-is-rejected
 title: satisfies の無い新しい Feature を拒否する
 steps:
-- apply の入力で、新しい Feature の satisfies を省く
+- satisfies の無い、新しい Feature を用意する
+- それを apply で登録する
 results:
 - 構造エラーで拒否し、何も書き込まない

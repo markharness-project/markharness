@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V05GRHWESD8Z5HC2CB
-case_revision: d86b395571a51afc5f8e28b92a44d90e6144c1aaf00c058b21e9b26b5728c8a9
+case_revision: a540c85f486b8fed6329d37d18e908e64e0ec5f21714b99fa14c2a8eb54236e2
 feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
 id: requirement-change-makes-feature-suspect
 title: 要求の本文を変えると、満たす Feature が suspect になる
 steps:
 - 要求の本文を変更する
+- status を実行する
 results:
 - 満たす Feature が suspect になる

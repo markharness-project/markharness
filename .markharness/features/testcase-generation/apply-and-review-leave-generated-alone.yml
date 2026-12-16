@@ -3,6 +3,14 @@ id: apply-and-review-leave-generated-alone
 title: apply と review は、generated を変えない
 authored_by: ai
 steps:
-- apply と review を実行する
+- Scenario を書いた入力を用意する
+- use: apply
+- use: review-all-unreviewed
 results:
 - generated/ を変えない
+reviewed:
+  by: M.Yusuke
+  case_revision: b8ba30f7a75c1b3f934ba696957b6a9c60d36e03686cbfdb54206dbbc5e3570e
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

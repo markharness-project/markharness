@@ -3,7 +3,16 @@ id: empty-keyword-or-repeated-pair-is-rejected
 title: 空の keyword や、重複する検証先を拒否する
 authored_by: ai
 steps:
-- 空の keyword を指定する、または同じ path と keyword の組を2回指定する
+- --target に、空の keyword を指定する、または同じ path と keyword の組を2回指定する
+- use: bind-automated
+- 保存した Binding を、同じようにする
+- use: build
 results:
 - bind が何も書かず、終了コード2を返す
 - 保存済みのファイルなら、build が構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: cbd87c6aa3932cc4423740d49130807df9ffc07308861e505c2cb80127ae7785
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

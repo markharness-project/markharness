@@ -3,6 +3,13 @@ id: bom-on-stored-files-leaves-no-state
 title: 保存した YAML の先頭に BOM を付けても、判定なしのまま
 authored_by: ai
 steps:
-- 保存した YAML の先頭に、BOM だけを付ける
+- 確認済みの要求と Feature のファイルの先頭に、BOM だけを付ける
+- use: status
 results:
 - 要求本文と機能仕様の fingerprint が変わらず、判定なしになる
+reviewed:
+  by: M.Yusuke
+  case_revision: a3690cdd3e271e42998f29706eb753f72a5458cd857898762cc7960a44d68c64
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

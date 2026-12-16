@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V4RVQVMKKQ83T20WKZ
-case_revision: 4e783afa5e872cabbe9ee0bdad79b7c456cf8d330d02602ea163272ecc61bf7c
+case_revision: 8e25f0af948a24f68be7304e8d15d19125296802f77b503b68cfeb8c955c7454
 feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
 id: feature-rename-keeps-scenario-review-and-binding
 title: Feature の表示IDを変えても、配下の Scenario の確認と Binding が残る
 steps:
-- Feature の表示IDだけを rename する
+- Feature の表示IDだけを rename する入力を用意する
+- それを apply で登録する
 results:
 - 配下の Scenario の確認と Binding も維持される

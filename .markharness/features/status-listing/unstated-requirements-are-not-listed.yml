@@ -4,8 +4,14 @@ title: 判定状態の付かない要求は出さず、末尾に数を出す
 authored_by: ai
 steps:
 - 判定状態の付かない要求と、判定状態の付く要求を置く
-- status を実行する
+- use: status
 results:
 - 判定状態の付かない要求を出さない
 - unsatisfied または accepted_with_unknowns が付く要求と、下に出す機能がある要求は出す
 - 末尾に、要求の総数と、出した要求の数を添える
+reviewed:
+  by: M.Yusuke
+  case_revision: 9ab8b242ab89412bb0a78dc6a3be743198c4ef4142a9521b696583708c19669a
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

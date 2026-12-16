@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V5XE6VXSTNRZ49ZKGB
-case_revision: 190337b13610d9311b5b6c90fb5fb1c7c67d07e5811197f37c71908e66894756
+case_revision: 4eefbbd11b111f9a793ee9ca9c27bd05651db313da4d774fdba6c5f6e6d9815f
 feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
 id: removing-feature-with-scenarios-is-rejected
 title: 配下に Scenario が残る Feature は削除できない
 steps:
-- 配下に Scenario が残る Feature を remove する
+- 配下に Scenario が残る Feature を remove する入力を用意する
+- それを apply で登録する
 results:
 - apply が構造エラーで拒否し、何も書き込まない

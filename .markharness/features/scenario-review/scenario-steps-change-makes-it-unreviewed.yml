@@ -4,5 +4,12 @@ title: Scenario の手順・期待結果を変えると、unreviewed になる
 authored_by: ai
 steps:
 - Scenario の手順または期待結果を変更する
+- use: status
 results:
 - その Scenario が unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 3902f13f24fd1055a7517cc68015f002eec308110d026a8c03046f0f9d028056
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

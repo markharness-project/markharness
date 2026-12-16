@@ -1,9 +1,10 @@
 case_uid: 01M9QNV9V1R583MVAWANPNAMTN
-case_revision: 0d4250114da4a1df6e3226a25c02a04c81a2dd5d20811c305e67512c58c7efe4
+case_revision: 2801862d4fcc54e3799a76e0757e5646b75469490acbc3c310eca69820e99e09
 feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
 id: given-uid-that-cannot-be-reviewed-stops-bulk
 title: 指定した UID を確認できなければ、一括の確認も止める
 steps:
-- UID を指定し、--all-suspect を併用する。指定した UID は確認できないものにする
+- 確認できない UID を用意する
+- その UID を指定し、--all-suspect を併用して review を実行する
 results:
 - 何も書き込まず、終了コード2を返す

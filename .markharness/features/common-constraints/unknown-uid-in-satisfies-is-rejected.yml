@@ -3,6 +3,13 @@ id: unknown-uid-in-satisfies-is-rejected
 title: satisfies に当たらない UID を書くと、apply が拒否する
 authored_by: ai
 steps:
-- apply の入力で、satisfies に、どの要求にも当たらない UID を書く
+- satisfies に、どの要求にも当たらない UID を書いた Feature を用意する
+- use: apply
 results:
 - apply が構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: cf3f020b6b384e6a7cd642f418e7efc9ee6d24d24c74304adb9808c8d082c245
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

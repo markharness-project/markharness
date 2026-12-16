@@ -3,7 +3,14 @@ id: remove-deletes-only-listed-elements
 title: remove に書いた要素を削除する
 authored_by: ai
 steps:
-- apply の remove に、Feature、要求、Scenario の UID を書く
+- Feature、要求、Scenario の UID を remove に書いた入力を用意する
+- use: apply
 results:
 - 書いた要素のファイルを削除する
 - 空になった Feature のディレクトリも削除する
+reviewed:
+  by: M.Yusuke
+  case_revision: dfa70269d734b4122399060627370331825dc98e084c48281c102ce227ded376
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai
