@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V49SJKXC45K6GS8S52
+case_revision: 19a4f431c054c18eabd9f70249731ff796c7eda316960319f6e3fec3c5b0b049
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: scenario-rename-leaves-no-state
+title: Scenario の表示IDだけを変えても、判定なしのまま
+steps:
+- Scenario の表示IDだけを rename する入力を用意する
+- それを apply で登録する
+- status を実行する
+results:
+- 判定なしになる

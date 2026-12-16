@@ -1,0 +1,15 @@
+uid: 01M9QNV9V7V6D3G03D35VVJZ1E
+id: missing-mid-is-structure-error
+title: StrictDoc に無い MID は、構造エラーになる
+authored_by: ai
+steps:
+- source.mid に、StrictDoc の要求に無い MID を置く
+- use: status
+results:
+- 構造エラーを報告し、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 807f2820ee39ad7cbb311af6b76a49b04397eac3fa2a05a49a825924954805b2
+  feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
+  feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
+  authored_by: ai

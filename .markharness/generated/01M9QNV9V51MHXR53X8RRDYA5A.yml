@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V51MHXR53X8RRDYA5A
+case_revision: d6f9ca80b47ffc41313ae3fbf1459cbd39883df04ddb3fd82345b3da588d930a
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: different-kinds-may-share-display-id
+title: 種類が違えば、同じ表示IDを使える
+steps:
+- 保存済みの要求と同じ表示IDを付けた、新しい Feature を用意する
+- それを apply で登録する
+results:
+- 構造エラーにせず、Feature を保存して、終了コード0を返す

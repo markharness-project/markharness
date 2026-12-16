@@ -1,0 +1,17 @@
+uid: 01M9QNV9V2NKC8Z9X3NFASZZNY
+id: unchanged-target-is-not-stale
+title: 変わっていない検証先は、binding_stale にならない
+authored_by: ai
+steps:
+- use: bind-automated
+- 検証先を変えない
+- use: status
+results:
+- binding_stale にならない
+- 判定状態の付かない Scenario は出さない
+reviewed:
+  by: M.Yusuke
+  case_revision: 643b2110a2ff7691522ed83110080a4f04a1821b4076da006a5729f63640ed12
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  authored_by: ai

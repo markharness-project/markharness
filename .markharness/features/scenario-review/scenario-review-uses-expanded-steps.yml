@@ -1,0 +1,15 @@
+uid: 01M9QNV9V2SQYPDGT86MGPGW8X
+id: scenario-review-uses-expanded-steps
+title: Scenario の確認は、共通手順を展開した形で記録する
+authored_by: ai
+steps:
+- 共通手順を use で参照する Scenario を置く
+- use: review-scenario
+results:
+- 共通手順を展開した steps と results から算出した case_revision を記録する
+reviewed:
+  by: M.Yusuke
+  case_revision: 86212c6b5aa506211499e99999bd01cffe12fbfce034c319a4ea0771d97a55d4
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

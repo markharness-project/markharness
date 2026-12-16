@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V6C2VMJ3PP2EQ6JNDW
+case_revision: 6f3bfaad9edc834bffb586d335f39c9365d78c7f154dd0ea8488d54d866967c1
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: automated-without-targets-is-rejected
+title: targets の無い mode automated は拒否する
+steps:
+- 保存した Binding を、mode automated で targets を空にする
+- build を実行する
+- --target を付けずに bind --mode automated を実行する
+results:
+- build が構造エラーで拒否する
+- bind は何も書かず、終了コード2で拒否する

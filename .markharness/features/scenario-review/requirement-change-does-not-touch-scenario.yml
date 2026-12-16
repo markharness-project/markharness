@@ -1,0 +1,15 @@
+uid: 01M9QNV9V2HAJ7E94GADBSRKP9
+id: requirement-change-does-not-touch-scenario
+title: 要求の本文を変えても、Scenario は変わらない
+authored_by: ai
+steps:
+- 要求の本文を変更する
+- use: status
+results:
+- Scenario は変化しない
+reviewed:
+  by: M.Yusuke
+  case_revision: b1bd7acfe192821b88271e8cd38fc119812d432448fe7d03e7e4c158983e04a0
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

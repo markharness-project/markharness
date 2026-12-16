@@ -1,0 +1,17 @@
+uid: 01M9QNV9V8BHTT3CQ49VVGAV9J
+id: features-are-listed-under-requirements
+title: status は、判定状態の付く機能を、満たす要求の下に出す
+authored_by: ai
+steps:
+- 判定状態が付く Feature を置く
+- use: status
+results:
+- 要求を単位にする
+- 判定状態が付く機能を、満たす要求の下に出す
+- suspect と dangling に理由を添える
+reviewed:
+  by: M.Yusuke
+  case_revision: d6c00a3c2f9edcb4ef27e3ad15f5cc7309b7544858456eb61fb4eb1608771cbb
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

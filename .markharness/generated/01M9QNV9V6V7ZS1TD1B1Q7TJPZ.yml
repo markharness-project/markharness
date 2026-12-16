@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V6V7ZS1TD1B1Q7TJPZ
+case_revision: 3e29d39457e37f17af9f8da9914324107a2f5cfa5d82387a552ec84b47021f83
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: unguaranteed-overlaps-other-states
+title: unguaranteed は、ほかの状態と重なって出る
+steps:
+- unguaranteed の Feature を、suspect、dangling、unreviewed でもある状態にする
+- status を実行する
+results:
+- 状態が重なって出る

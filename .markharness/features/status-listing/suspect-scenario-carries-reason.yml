@@ -1,0 +1,15 @@
+uid: 01M9QNV9V8AZR9SBM1PG1AJ3WC
+id: suspect-scenario-carries-reason
+title: suspect の Scenario に理由を添える
+authored_by: ai
+steps:
+- Scenario を suspect の状態にする
+- use: status
+results:
+- 所属 Feature の機能仕様が確認時と違う、という理由を添える
+reviewed:
+  by: M.Yusuke
+  case_revision: d0ca8c2fe10dc10f0814b79e378cb53ac1929c428a05bc7fc8d696231606aa55
+  feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+  feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
+  authored_by: ai

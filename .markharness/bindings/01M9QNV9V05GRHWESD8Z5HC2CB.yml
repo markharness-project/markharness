@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V05GRHWESD8Z5HC2CB
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn a_changed_requirement_makes_the_feature_suspect(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

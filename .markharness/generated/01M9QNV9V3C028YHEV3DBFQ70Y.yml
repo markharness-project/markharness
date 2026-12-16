@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V3C028YHEV3DBFQ70Y
+case_revision: a3690cdd3e271e42998f29706eb753f72a5458cd857898762cc7960a44d68c64
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: bom-on-stored-files-leaves-no-state
+title: 保存した YAML の先頭に BOM を付けても、判定なしのまま
+steps:
+- 確認済みの要求と Feature のファイルの先頭に、BOM だけを付ける
+- status を実行する
+results:
+- 要求本文と機能仕様の fingerprint が変わらず、判定なしになる

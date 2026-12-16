@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V76V1EDD1MK3C5HGQY
+case_revision: 8a500ea0cb61a75b66826f06bf3af62b33245c95391cbb524759a59f8ca0af86
+feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+id: ci-stops-on-review-gap
+title: 承認に頼らず、CI が確認漏れで止まる
+steps:
+- 要素を確認(approve)しないまま置く
+- status --fail-on unreviewed,suspect,dangling,unsatisfied を CI で実行する
+results:
+- 確認漏れがあれば終了コード1を返し、無ければ0を返す

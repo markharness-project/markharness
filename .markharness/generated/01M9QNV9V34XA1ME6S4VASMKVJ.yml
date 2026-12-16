@@ -1,0 +1,14 @@
+case_uid: 01M9QNV9V34XA1ME6S4VASMKVJ
+case_revision: 824bb9c147addbaf81db159ae90286168ed0ab13942a45c6f259b9042700bd95
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: empty-steps-or-results-are-rejected
+title: 空の steps・results・要素は、構造エラーになる
+steps:
+- steps または results が空の Scenario、空・空白だけの要素を含む Scenario、または参照先の名前が空の use を含む Scenario を用意する
+- それを apply で登録する
+- 保存した Scenario を、同じように変える
+- build を実行する
+- status を実行する
+results:
+- apply と build が構造エラーで拒否する
+- status が終了コード1を返す

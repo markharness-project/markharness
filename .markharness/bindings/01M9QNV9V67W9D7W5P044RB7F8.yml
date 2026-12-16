@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V67W9D7W5P044RB7F8
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn a_manual_binding_without_targets_is_a_declared_verification(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

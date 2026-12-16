@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V527PB2XVE4HRKWXB9
+case_revision: 26990f71ed8492a9deba9199b9f586361bcfecbf86122ce8d51b8ff4c6144943
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: removing-requirement-with-all-features-leaves-no-state
+title: 要求と関連 Feature をすべて削除すると、判定なしになる
+steps:
+- 要求と、関連する Feature をすべて remove する入力を用意する
+- それを apply で登録する
+- status を実行する
+results:
+- 判定なしになる

@@ -1,0 +1,15 @@
+uid: 01M9QNV9V4B1A2QBPS5STWNM6G
+id: uid-removed-twice-is-rejected
+title: remove に同じ UID を2回書くと、拒否する
+authored_by: ai
+steps:
+- remove に同じ UID を2回書いた入力を用意する
+- use: apply
+results:
+- 構造エラーで拒否し、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: 68e0a70d35b963b8481cfb40f12a512ff74904e057dfb100d8a03601386908c4
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

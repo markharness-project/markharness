@@ -1,0 +1,16 @@
+uid: 01M9QNV9V07GXYHDT7TDGVJS0R
+id: review-survives-release-tags
+title: リリースのタグをまたいでも、確認が残る
+authored_by: ai
+steps:
+- use: review-feature
+- リリースのタグを付け、次の変更を重ねる
+- use: status
+results:
+- 確認が残る
+reviewed:
+  by: M.Yusuke
+  case_revision: 8dd4f9912408792fca8a1c5fe5ca5d5b04076b4ae2efae07867d7c5f1d643040
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

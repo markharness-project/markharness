@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V1YZVGT5JPAG0998PM
+case_revision: 7f6094f4324be9bb078a7628e2805665295ad8fd95932b7745a324a6248211db
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: feature-description-change-makes-scenarios-suspect
+title: 機能仕様を直すと、配下の Scenario が suspect になる
+steps:
+- 要求の本文を変更する
+- 機能仕様を直す(Feature の review の前後を問わない)
+- status を実行する
+results:
+- 配下の Scenario が suspect になる

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V40DJH0P7N0D5R5CR3
+case_revision: bf6ed95be3fee73cead0eb8a82ecd5c52dac3650a548f7b4f87631179f937b32
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-requirement-uid-is-rejected
+title: 保存されたどの要求も持たない UID での更新を拒否する
+steps:
+- 保存されたどの要求も持っていない UID を、要求の uid に書いた入力を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

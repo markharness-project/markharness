@@ -1,0 +1,16 @@
+uid: 01M9QNV9V5XNH3WWQ52CRV2XWP
+id: satisfies-display-id-is-stored-as-uid
+title: satisfies に書いた表示IDを、UID で保存する
+authored_by: ai
+steps:
+- satisfies に要求の表示IDを書いた、新しい Feature を用意する
+- use: apply
+results:
+- Feature に UID を発行する
+- satisfies を要求の UID で保存する
+reviewed:
+  by: M.Yusuke
+  case_revision: 3e613ef3d039daf8a3bbe0c5be60add048260791a51fea0a034504f8a77b1286
+  feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+  feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
+  authored_by: ai

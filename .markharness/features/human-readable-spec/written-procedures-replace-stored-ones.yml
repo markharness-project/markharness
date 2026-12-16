@@ -1,0 +1,15 @@
+uid: 01M9QNV9V866N7P87VPA6E4WZ7
+id: written-procedures-replace-stored-ones
+title: 書いた共通手順は、保存済みの共通手順を全体で置き換える
+authored_by: ai
+steps:
+- 既存の Feature の procedures を書いた入力を用意する
+- use: apply
+results:
+- 保存済みの procedures を、書いたもので全体を置き換える
+reviewed:
+  by: M.Yusuke
+  case_revision: 69a534b0472c44b3ec7246efa918d2ca62ca43b9d694cced6a50627437b6d5e5
+  feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
+  feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
+  authored_by: ai

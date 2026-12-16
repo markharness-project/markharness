@@ -1,0 +1,16 @@
+uid: 01M9QNV9V1CKD8Q9DTT2XRHMMZ
+id: scenario-move-to-other-description-makes-it-suspect
+title: Scenario を機能仕様の違う Feature へ移すと、unreviewed と suspect になる
+authored_by: ai
+steps:
+- Scenario を別の Feature へ移す入力を用意する(機能仕様が異なる)
+- use: apply
+- use: status
+results:
+- unreviewed と suspect になる
+reviewed:
+  by: M.Yusuke
+  case_revision: ba726fa64491163aa986ca4eb5446665e9b535e0dc907576e79e7499cc53d509
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

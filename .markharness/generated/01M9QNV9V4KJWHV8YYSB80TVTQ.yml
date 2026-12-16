@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V4KJWHV8YYSB80TVTQ
+case_revision: 30b09218f5227e48e097d168a7856513f36d0c0d1c4c1c2670c72942a2903f6e
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: new-scenario-without-required-field-is-rejected
+title: 必須フィールドの無い新しい Scenario を拒否する
+steps:
+- 必須フィールドの無い新しい Scenario を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

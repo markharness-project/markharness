@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V2KT9WF70NBWYYYRGT
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn a_target_that_becomes_a_symbolic_link_is_not_a_regular_file(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

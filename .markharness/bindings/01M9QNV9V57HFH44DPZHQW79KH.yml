@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V57HFH44DPZHQW79KH
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

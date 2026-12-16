@@ -1,0 +1,15 @@
+uid: 01M9QNV9V6FYQ3NSVBBRM7F63C
+id: manual-bind-needs-no-git
+title: mode manual の bind は、Git が無くても動く
+authored_by: ai
+steps:
+- プロジェクトルートを、Git の作業ツリーの外に置く
+- use: bind-manual
+results:
+- Binding を書く(mode manual)
+reviewed:
+  by: M.Yusuke
+  case_revision: 08a37be2f102aa368cd60fd87404f9c55e81f42506fe0c940db84f83026de1c5
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V45TSCZS585A4C0JK6
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn an_unknown_feature_uid_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

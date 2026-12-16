@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V1CKD8Q9DTT2XRHMMZ
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn moving_a_scenario_to_a_feature_with_another_description_makes_it_unreviewed_and_suspect(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

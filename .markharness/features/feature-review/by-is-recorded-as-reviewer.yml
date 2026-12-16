@@ -1,0 +1,15 @@
+uid: 01M9QNV9V12M2M12GFG2PMDSGS
+id: by-is-recorded-as-reviewer
+title: --by の名前を、確認者として記録する
+authored_by: ai
+steps:
+- git の user.name を、未設定、または別の値にする
+- use: review-by
+results:
+- reviewed.by に <name> を記録する
+reviewed:
+  by: M.Yusuke
+  case_revision: 4b95d2441364d638652acc63c0cf366755d20b9f1df51366ace898b8dbf72e96
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

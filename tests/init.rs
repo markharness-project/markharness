@@ -9,7 +9,7 @@ fn p(s: &str) -> PathBuf {
 }
 
 #[test]
-fn ac_060_init_creates_management_directory() {
+fn init_creates_management_directory() {
     let repo = Repo::new();
     let run = repo.run(&["init"]);
 
@@ -43,7 +43,7 @@ fn ac_060_init_creates_management_directory() {
 }
 
 #[test]
-fn ac_060_second_init_changes_nothing() {
+fn second_init_changes_nothing() {
     let repo = Repo::new();
     let first = repo.run(&["init"]);
     let second = repo.run(&["init"]);
@@ -53,7 +53,7 @@ fn ac_060_second_init_changes_nothing() {
 }
 
 #[test]
-fn ac_060_init_keeps_existing_files() {
+fn init_keeps_existing_files() {
     let repo = Repo::new();
     std::fs::create_dir_all(repo.path().join(".markharness/features/a")).unwrap();
     std::fs::write(
@@ -75,7 +75,7 @@ fn ac_060_init_keeps_existing_files() {
 }
 
 #[test]
-fn ac_067_init_creates_in_the_directory_it_runs_in() {
+fn init_creates_in_the_directory_it_runs_in() {
     let repo = Repo::new();
     std::fs::create_dir_all(repo.path().join("sub")).unwrap();
 
@@ -91,7 +91,7 @@ fn ac_067_init_creates_in_the_directory_it_runs_in() {
 }
 
 #[test]
-fn ac_060_init_does_not_touch_unrelated_existing_files() {
+fn init_does_not_touch_unrelated_existing_files() {
     let repo = Repo::new();
     std::fs::create_dir_all(repo.path().join(".markharness")).unwrap();
     std::fs::write(
@@ -117,7 +117,7 @@ fn ac_060_init_does_not_touch_unrelated_existing_files() {
 }
 
 #[test]
-fn ac_068_init_adds_missing_keep_to_existing_directories() {
+fn init_adds_missing_keep_to_existing_directories() {
     let repo = Repo::new();
     std::fs::create_dir_all(repo.path().join(".markharness/features/a")).unwrap();
     std::fs::write(repo.path().join(".markharness/features/a/feature.yml"), "x").unwrap();
@@ -135,7 +135,7 @@ fn ac_068_init_adds_missing_keep_to_existing_directories() {
 }
 
 #[test]
-fn ac_069_init_fails_when_managed_path_is_a_file() {
+fn init_fails_when_managed_path_is_a_file() {
     let repo = Repo::new();
     std::fs::write(repo.path().join(".markharness"), "x").unwrap();
 

@@ -1,0 +1,18 @@
+uid: 01M9QNV9V2RVTA162GN1K7EW6Z
+id: keyword-is-matched-by-bytes
+title: keyword は、大文字小文字を区別し、バイト列で照合する
+authored_by: ai
+steps:
+- keyword と大文字小文字だけが違う文字列を、検証先に置く
+- use: bind-automated
+- UTF-8 でない検証先ファイルを用意する
+- use: bind-automated
+results:
+- 大文字小文字は区別して、見つからない
+- UTF-8 でないファイルでも、バイト列で照合できる
+reviewed:
+  by: M.Yusuke
+  case_revision: 99a459a886c3a7ecbd77afd893a52c485fac834d33d1cd7acd4560f4ec1ba54d
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  authored_by: ai

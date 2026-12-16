@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V3P8PTKJF4712JASDK
+case_revision: fa937b56c9612907f3a6df9263b12a6c28540a5e0a137f40fad6c394c40edb7c
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: bad-scenario-display-id-is-rejected
+title: 書式に反する Scenario の表示IDは、構造エラーになる
+steps:
+- 書式に反する表示IDの、新しい Scenario を用意する
+- それを apply で登録する
+- 保存した Scenario の表示IDを、書式に反するもの、またはファイル名と食い違うものにする
+- build を実行する
+results:
+- apply と build が構造エラーで拒否する

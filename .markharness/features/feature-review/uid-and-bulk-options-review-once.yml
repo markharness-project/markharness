@@ -1,0 +1,14 @@
+uid: 01M9QNV9V1Q47XF4A4Z5YX5AXN
+id: uid-and-bulk-options-review-once
+title: UID と一括の指定を併用しても、1回だけ確認する
+authored_by: ai
+steps:
+- use: review-feature-three-ways
+results:
+- その Feature を1回だけ確認する
+reviewed:
+  by: M.Yusuke
+  case_revision: bd7ac8f8de567509331d40c43dc304585a50df3c6bd93a34ed64653274f435d1
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

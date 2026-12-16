@@ -1,0 +1,12 @@
+case_uid: 01M9QNV9V3NCMAQJT5CYTBCZTZ
+case_revision: 0493dedf5274ef6ceed3cedd47a100fb47b21acf6d7ae963953db6796eff7077
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: non-utf8-input-is-rejected
+title: UTF-8 でない入力は、構造エラーになる
+steps:
+- UTF-16(BOM つき)の入力、または UTF-8 として不正なバイト列を含む入力を用意する
+- それを apply で登録する
+- 保存したファイルを、同じように変える
+- status を実行する
+results:
+- UTF-8 ではないことを示す構造エラーで拒否する

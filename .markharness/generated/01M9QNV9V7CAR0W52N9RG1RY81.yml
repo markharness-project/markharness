@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V7CAR0W52N9RG1RY81
+case_revision: 41d4dd500025e1277fdae49df34181d42aec2a808f7c0ba11e608c8c1a94924d
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: build-check-reports-differences
+title: build --check は、生成物の差分で止まる
+steps:
+- あるべき生成物が無い、内容が違う、Scenario の無い生成物がある、のどれかにする
+- build --check を実行する
+results:
+- どの場合も、書き込まずに終了コード1を返す

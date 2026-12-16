@@ -1,0 +1,15 @@
+uid: 01M9QNV9V1T1NJY41SCVP8H3TR
+id: review-all-unreviewed-picks-only-unreviewed
+title: review --all-unreviewed は、unreviewed の要素だけを確認する
+authored_by: ai
+steps:
+- unreviewed の Feature と suspect の Feature を置く
+- use: review-all-unreviewed
+results:
+- unreviewed の Feature だけを確認し、suspect の Feature は確認しない
+reviewed:
+  by: M.Yusuke
+  case_revision: 6e038b3f1ba2349167864d429531f588cc1922111770622e3fe6cc9f5031b7d2
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

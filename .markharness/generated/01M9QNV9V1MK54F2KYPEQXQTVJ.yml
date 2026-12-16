@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V1MK54F2KYPEQXQTVJ
+case_revision: 3902f13f24fd1055a7517cc68015f002eec308110d026a8c03046f0f9d028056
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: scenario-steps-change-makes-it-unreviewed
+title: Scenario の手順・期待結果を変えると、unreviewed になる
+steps:
+- Scenario の手順または期待結果を変更する
+- status を実行する
+results:
+- その Scenario が unreviewed になる

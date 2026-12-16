@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V6FYQ3NSVBBRM7F63C
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn a_manual_binding_needs_no_git(
+  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

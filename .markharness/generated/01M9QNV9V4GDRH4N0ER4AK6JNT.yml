@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V4GDRH4N0ER4AK6JNT
+case_revision: acb574863d5e5fe4ffc4d573f3ea295e82d4f3836ffa3ce83bb41d04f716241f
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: feature-rename-leaves-no-state
+title: Feature の表示IDだけを変えても、判定なしのまま
+steps:
+- Feature の表示IDだけを rename する入力を用意する
+- それを apply で登録する
+- status を実行する
+results:
+- 判定なしになる

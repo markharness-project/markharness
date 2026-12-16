@@ -1,0 +1,16 @@
+uid: 01M9QNV9V73JX8DA22A4FD1A4G
+id: build-writes-expanded-test-case
+title: build は、共通手順を展開した TestCase を書く
+authored_by: ai
+steps:
+- 共通手順を use で参照する Scenario を置く
+- use: build
+results:
+- generated/<case_uid>.yml に、共通手順を展開した TestCase を書く
+- 作成した生成物を、結果に出力する
+reviewed:
+  by: M.Yusuke
+  case_revision: ec32854ce0ff70116f2d38fe7ca5389adeb249bb405b0058098aa6ab4a0b4730
+  feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+  feature_description: c8d0899d5dfa781faf5714754515f0b3b90c6d22114a22cd068a13ee3779875d
+  authored_by: ai

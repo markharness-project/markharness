@@ -1,0 +1,15 @@
+uid: 01M9QNV9V5Z8B9DK0ZVGBR7NQC
+id: accepted-with-unknowns-is-shown
+title: 不明点を残した accepted の要求に、参考情報を出す
+authored_by: ai
+steps:
+- 不明点を残したまま、要求を accepted にする
+- use: status
+results:
+- 参考情報 accepted_with_unknowns が表示される
+reviewed:
+  by: M.Yusuke
+  case_revision: 27f58fd47da89e3f6f3ac6ac15f140b02700f53b0e1e26cb1c8f75c06c44c97e
+  feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+  feature_description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
+  authored_by: ai

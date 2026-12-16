@@ -1,0 +1,13 @@
+case_uid: 01M9QNV9V5V1GR9XCF94ZPHWXS
+case_revision: 013aa27fcdb4a9d538f48e04e7e2a67675d1dbdf4bc565569a65d6bd7b391d54
+feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+id: removing-feature-with-its-scenarios
+title: 配下の Scenario と一緒なら、Feature を削除できる
+steps:
+- 配下の Scenario を remove し、Feature も remove する入力を用意する
+- それを apply で登録する
+- status を実行する
+results:
+- apply は、構造エラーにせず、Feature と Scenario を削除して、終了コード0を返す
+- 空になった Feature のディレクトリも削除する
+- status は、終了コード0を返す

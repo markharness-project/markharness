@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V7P6WPYYAE5MTDS1J5
+mode: automated
+targets:
+- path: tests/init.rs
+  keyword: fn init_adds_missing_keep_to_existing_directories(
+  fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786

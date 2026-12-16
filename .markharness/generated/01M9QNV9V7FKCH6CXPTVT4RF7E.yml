@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V7FKCH6CXPTVT4RF7E
+case_revision: b8ba30f7a75c1b3f934ba696957b6a9c60d36e03686cbfdb54206dbbc5e3570e
+feature_uid: 01M9ASS3P994ZJ0AWNYWTFDG92
+id: apply-and-review-leave-generated-alone
+title: apply と review は、generated を変えない
+steps:
+- Scenario を書いた入力を用意する
+- それを apply で登録する
+- review --all-unreviewed を実行する
+results:
+- generated/ を変えない

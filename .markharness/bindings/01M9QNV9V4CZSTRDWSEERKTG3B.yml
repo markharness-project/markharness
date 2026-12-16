@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V4CZSTRDWSEERKTG3B
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_scenario_uid_that_matches_nothing_is_rejected_without_writing(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V45TSCZS585A4C0JK6
+case_revision: 1a2987b39bae80243ec832fd0c848300d38afbd83afffaac0a672e18a0e84f64
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: unknown-feature-uid-is-rejected
+title: 保存されたどの Feature も持たない UID での更新を拒否する
+steps:
+- 保存されたどの Feature も持っていない UID を、Feature の uid に書いた入力を用意する
+- それを apply で登録する
+results:
+- 構造エラーで拒否し、何も書き込まない

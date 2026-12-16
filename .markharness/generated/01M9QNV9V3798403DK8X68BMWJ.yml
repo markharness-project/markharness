@@ -1,0 +1,14 @@
+case_uid: 01M9QNV9V3798403DK8X68BMWJ
+case_revision: 26e48d5531630d2e0cfcbdb5380f503c37f027a86d39359196d69d4f0fd56a53
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: binding-without-scenario-is-structure-error
+title: 対応する Scenario の無い Binding は、構造エラーになる
+steps:
+- 対応する Scenario が無い Binding を置く
+- status を実行する
+- 正しい入力を用意する
+- それを apply で登録する
+- build を実行する
+results:
+- apply と build が構造エラーで拒否する
+- status が終了コード1を返す

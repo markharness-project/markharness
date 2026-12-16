@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V6ARZ610XYG1HJRZM7
+case_revision: 204f4e66756f19570d8bedcc026746652b59bc6a8f38da57867191fd90376433
+feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+id: target-without-hash-is-rejected
+title: '# の無い --target を拒否する'
+steps:
+- '# を含まない --target を用意する'
+- bind --mode automated --target <path>#<keyword> を実行する
+results:
+- 何も書かず、終了コード2を返す

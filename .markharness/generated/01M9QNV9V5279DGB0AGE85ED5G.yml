@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V5279DGB0AGE85ED5G
+case_revision: c04f9a44132a7beaa43467b266459a934bca6ce7040417a32bbfbc03a16f65bb
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: satisfies-points-to-requirement-in-same-input
+title: satisfies は、同じ入力で宣言した要求を指せる
+steps:
+- 要求と、それを表示IDで satisfies に書く Feature を、同じ入力に用意する
+- それを apply で登録する
+results:
+- 構造エラーにせず、要求と Feature の両方を保存して、終了コード0を返す
+- Feature の satisfies には、同じ入力で発行した要求の UID を書く

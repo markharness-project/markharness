@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V5AJM7J9N8868BM9B5
+case_revision: 1fef1710b8b8c14c962cee379ae7682883ae48d73009578bbe17eee4079d239e
+feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
+id: scenario-rename-keeps-uid-and-review
+title: Scenario の表示IDを変えても、UID と確認が残る
+steps:
+- Scenario の id を変える入力を用意する
+- それを apply で登録する
+results:
+- ファイルが新しいパスへ移り、結果に旧パスを出力する
+- UID と reviewed は変わらない

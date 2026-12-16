@@ -1,0 +1,19 @@
+uid: 01M9QNV9V6ET92YR432DMPJPE4
+id: rebind-replaces-targets
+title: bind し直すと、検証先がすべて置き換わる
+authored_by: ai
+steps:
+- use: bind-automated
+- --target を変える
+- use: bind-automated
+- use: bind-manual
+- use: bind-manual
+results:
+- 既存の targets がすべて置き換わる(manual では消える)
+- 同じ内容で bind し直しても、ファイルの内容は変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 8de659b3d58d529a76f13392aa6e2ddb1b5128dfd1459f5651effa61018e42a0
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

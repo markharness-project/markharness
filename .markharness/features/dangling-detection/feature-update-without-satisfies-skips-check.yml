@@ -1,0 +1,17 @@
+uid: 01M9QNV9V5DDA11FPBNPF544V0
+id: feature-update-without-satisfies-skips-check
+title: satisfies を書かない Feature の更新は、保存済みの参照を確かめない
+authored_by: ai
+steps:
+- 要求を remove し、それを指す Feature を、satisfies を書かずに更新する入力を用意する
+- use: apply
+- use: status
+results:
+- apply は拒否しない
+- status が dangling と判定する
+reviewed:
+  by: M.Yusuke
+  case_revision: 488ebd15a90732deeaf8b80a852e1cc96a937924842e5f5aca14ccf5a940c002
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai

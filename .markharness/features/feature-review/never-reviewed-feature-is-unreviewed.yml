@@ -1,0 +1,18 @@
+uid: 01M9QNV9V1VSA4XQTZZVXTJWBS
+id: never-reviewed-feature-is-unreviewed
+title: 確認の記録が無い Feature は、unreviewed になる
+authored_by: ai
+steps:
+- reviewed の無い Feature を置く
+- use: status-fail-on-unreviewed
+- use: review-feature
+- use: status-fail-on-unreviewed
+results:
+- 最初は unreviewed で終了コード1を返す
+- 確認のあとは終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: f82135c47a9da0645552022cb9819ad582818941560709bb526c3cfcfba277ed
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

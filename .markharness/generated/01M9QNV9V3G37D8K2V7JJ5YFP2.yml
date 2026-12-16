@@ -1,0 +1,16 @@
+case_uid: 01M9QNV9V3G37D8K2V7JJ5YFP2
+case_revision: 640a8e5e23527545be435fbbab7e0fbfea0a65e69278fb885d9c1705000651b9
+feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+id: reserved-display-id-is-rejected
+title: 予約語の表示IDは、構造エラーになる
+steps:
+- feature、con などの予約語を表示IDにした、Requirement、Feature、Scenario を用意する
+- それを apply で登録する
+- 保存したファイルの表示IDを、予約語にする
+- status を実行する
+- feature-a のように、予約語を含むだけの表示IDの要求を用意する
+- それを apply で登録する
+results:
+- apply が何も書かず構造エラーで拒否する
+- status が終了コード1を返す
+- feature-a のように、予約語を含むだけの表示IDは使える

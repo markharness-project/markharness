@@ -1,0 +1,16 @@
+uid: 01M9QNV9V24D1X4BCCWV388H3Q
+id: never-reviewed-scenario-is-unreviewed
+title: 確認の記録が無い Scenario は、unreviewed になる
+authored_by: ai
+steps:
+- reviewed の無い Scenario を置く
+- use: status-fail-on-unreviewed
+results:
+- Scenario が unreviewed になる
+- 終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 526c64ed66ae9760bf6a2089336aec4965cc20666fa1a65ee0e7e405ad5b07e1
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

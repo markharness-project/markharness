@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V2HWFDG119S9B9HEAR
+case_revision: 62220afa872b9b1dad2f0252adf2be6f0c4fe3b257898260e898371afc621add
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: line-ending-change-in-stored-target-makes-binding-stale
+title: 検証先ファイルの格納内容の改行コードを変えると、binding_stale になる
+steps:
+- 検証先ファイルの格納内容の改行コードだけを変更する(CRLF ↔ LF)
+- status を実行する
+results:
+- binding_stale になる

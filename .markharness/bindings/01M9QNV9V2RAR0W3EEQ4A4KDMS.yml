@@ -1,0 +1,9 @@
+case_uid: 01M9QNV9V2RAR0W3EEQ4A4KDMS
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn line_ending_changes_alone_leave_no_state(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
+- path: tests/review.rs
+  keyword: fn review_records_the_crlf_and_lf_forms_of_a_text_the_same_way(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

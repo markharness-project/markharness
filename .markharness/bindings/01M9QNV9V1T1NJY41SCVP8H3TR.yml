@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V1T1NJY41SCVP8H3TR
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn review_all_unreviewed_reviews_every_unreviewed_feature_and_no_other(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

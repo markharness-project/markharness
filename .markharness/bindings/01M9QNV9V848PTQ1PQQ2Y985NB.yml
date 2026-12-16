@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V848PTQ1PQQ2Y985NB
+mode: automated
+targets:
+- path: tests/status.rs
+  keyword: fn status_of_freshly_initialized_workspace_exits_zero(
+  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

@@ -12,6 +12,11 @@ satisfies:
 - 01M9ASS3P605SG3PSY2P7Y70F3
 - 01M9ASS3P61N46DE5VAWVY0ZER
 - 01M9ASS3P6GV2VHKKF3NQG3YNX
+procedures:
+  apply:
+  - それを apply で登録する
+  status:
+  - status を実行する
 reviewed:
   by: M.Yusuke
   description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31

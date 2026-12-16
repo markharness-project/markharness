@@ -1,0 +1,16 @@
+uid: 01M9QNV9V10K2156WYEY0X2Q0H
+id: ai-weakened-scenario-review-is-approved
+title: AI が期待結果を弱めて自分で確認した差分は、責任者の承認の対象になる
+authored_by: ai
+steps:
+- AI が Scenario の期待結果を弱める。続く review も、AI が実行する
+- use: review-scenario
+results:
+- 判定状態は消える
+- reviewed の差分が、PR で責任者の承認の対象になる
+reviewed:
+  by: M.Yusuke
+  case_revision: cbf7cf9ecfb32ecb901a20a94e6d306b715e57d5727d6e589104f4e4b69951dd
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  authored_by: ai

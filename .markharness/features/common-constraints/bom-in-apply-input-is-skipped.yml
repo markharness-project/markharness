@@ -1,0 +1,15 @@
+uid: 01M9QNV9V3M67TY8F96F68ETFG
+id: bom-in-apply-input-is-skipped
+title: apply の入力の先頭の BOM を読み飛ばす
+authored_by: ai
+steps:
+- 先頭に UTF-8 の BOM を付けた入力を用意する
+- use: apply
+results:
+- BOM を読み飛ばし、BOM が無い場合と同じ結果になる
+reviewed:
+  by: M.Yusuke
+  case_revision: de88036d842727345917f454319e6277b31e0d069eb30d014589f93772dfc771
+  feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
+  feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
+  authored_by: ai

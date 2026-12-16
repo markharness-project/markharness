@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V8FFNHWRN6A5FSGGB1
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_scenario_is_written_under_its_feature_and_status_accepts_it(
+  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

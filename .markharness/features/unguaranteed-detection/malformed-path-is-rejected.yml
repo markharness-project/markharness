@@ -1,0 +1,18 @@
+uid: 01M9QNV9V63DZSYDM035KKVT4F
+id: malformed-path-is-rejected
+title: 書式に反する path を拒否する
+authored_by: ai
+steps:
+- --target の path を、絶対パス、\ を含む、. または .. を含む、/ で終わる、のどれかにする
+- use: bind-automated
+- 保存した Binding の path を、同じようにする
+- use: build
+results:
+- bind が何も書かず、終了コード2を返す
+- 保存済みのファイルに同じ path があれば、build が構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: eae1c2c99afd473ba5c154debf34584327b6e6b9ca35163d2f57efd253ca97c1
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai

@@ -1,0 +1,10 @@
+case_uid: 01M9QNV9V1Y6JHP8T69R6VP1BT
+case_revision: f1e75bb262003572139ef57fdf0b66775fab77197a96fa6277bad7367bb0b158
+feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+id: stored-reviewed-record-is-readable
+title: 確認の記録を持つ保存済みの Feature を読める
+steps:
+- reviewed を持つ Feature を置く
+- status を実行する
+results:
+- 構造エラーにならず、終了コード0を返す

@@ -81,7 +81,7 @@ fn status_of_freshly_initialized_workspace_exits_zero() {
 }
 
 #[test]
-fn ac_062_status_without_managed_directory_asks_for_init() {
+fn status_without_managed_directory_asks_for_init() {
     let repo = Repo::new();
     let run = status(&repo);
     assert_eq!(run.code, 2);
@@ -90,7 +90,7 @@ fn ac_062_status_without_managed_directory_asks_for_init() {
 }
 
 #[test]
-fn ac_062_managed_directory_only_in_a_parent_does_not_count() {
+fn managed_directory_only_in_a_parent_does_not_count() {
     let repo = initialized();
     fs::create_dir_all(repo.path().join("sub")).unwrap();
     let run = repo.run_in(Path::new("sub"), &["status"]);
@@ -100,7 +100,7 @@ fn ac_062_managed_directory_only_in_a_parent_does_not_count() {
 }
 
 #[test]
-fn ac_062_unknown_schema_version_asks_for_init() {
+fn unknown_schema_version_asks_for_init() {
     let repo = initialized();
     write(&repo, ".markharness/config.yml", "schema_version: 99\n");
     let run = status(&repo);
@@ -115,7 +115,7 @@ fn ac_062_unknown_schema_version_asks_for_init() {
 }
 
 #[test]
-fn ac_062_missing_config_asks_for_init() {
+fn missing_config_asks_for_init() {
     let repo = initialized();
     fs::remove_file(repo.path().join(".markharness/config.yml")).unwrap();
     let run = status(&repo);
@@ -137,7 +137,7 @@ fn missing_subdirectory_is_a_read_failure() {
 }
 
 #[test]
-fn ac_018_feature_with_empty_satisfies_is_a_structure_error() {
+fn feature_with_empty_satisfies_is_a_structure_error() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -149,7 +149,7 @@ fn ac_018_feature_with_empty_satisfies_is_a_structure_error() {
 }
 
 #[test]
-fn ac_037_requirement_id_differing_from_file_name() {
+fn requirement_id_differing_from_file_name() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -161,7 +161,7 @@ fn ac_037_requirement_id_differing_from_file_name() {
 }
 
 #[test]
-fn ac_037_feature_id_differing_from_directory_name() {
+fn feature_id_differing_from_directory_name() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -173,7 +173,7 @@ fn ac_037_feature_id_differing_from_directory_name() {
 }
 
 #[test]
-fn ac_037_same_display_id_in_two_files_is_a_structure_error() {
+fn same_display_id_in_two_files_is_a_structure_error() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -185,7 +185,7 @@ fn ac_037_same_display_id_in_two_files_is_a_structure_error() {
 }
 
 #[test]
-fn ac_071_same_uid_across_requirement_and_feature() {
+fn same_uid_across_requirement_and_feature() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -202,7 +202,7 @@ fn ac_071_same_uid_across_requirement_and_feature() {
 }
 
 #[test]
-fn ac_071_same_uid_between_two_requirements() {
+fn same_uid_between_two_requirements() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -214,7 +214,7 @@ fn ac_071_same_uid_between_two_requirements() {
 }
 
 #[test]
-fn ac_037_display_id_violating_the_format_in_a_requirement() {
+fn display_id_violating_the_format_in_a_requirement() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -226,7 +226,7 @@ fn ac_037_display_id_violating_the_format_in_a_requirement() {
 }
 
 #[test]
-fn ac_037_display_id_violating_the_format_in_a_feature() {
+fn display_id_violating_the_format_in_a_feature() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -238,7 +238,7 @@ fn ac_037_display_id_violating_the_format_in_a_feature() {
 }
 
 #[test]
-fn ac_040_unknown_field_is_a_structure_error() {
+fn unknown_field_is_a_structure_error() {
     let repo = valid_workspace();
     let mut text = requirement(U1, "req-a");
     text.push_str("extra: 1\n");
@@ -248,7 +248,7 @@ fn ac_040_unknown_field_is_a_structure_error() {
 }
 
 #[test]
-fn ac_040_missing_required_field_is_a_structure_error() {
+fn missing_required_field_is_a_structure_error() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -260,7 +260,7 @@ fn ac_040_missing_required_field_is_a_structure_error() {
 }
 
 #[test]
-fn ac_040_malformed_uid_is_a_structure_error() {
+fn malformed_uid_is_a_structure_error() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -272,7 +272,7 @@ fn ac_040_malformed_uid_is_a_structure_error() {
 }
 
 #[test]
-fn ac_040_uid_that_overflows_128_bits_is_a_structure_error() {
+fn uid_that_overflows_128_bits_is_a_structure_error() {
     let repo = valid_workspace();
     for bad in [
         "81J8AAAAAAAAAAAAAAAAAAAAAA",
@@ -289,7 +289,7 @@ fn ac_040_uid_that_overflows_128_bits_is_a_structure_error() {
 }
 
 #[test]
-fn ac_040_broken_yaml_is_a_structure_error() {
+fn broken_yaml_is_a_structure_error() {
     let repo = valid_workspace();
     write(&repo, ".markharness/requirements/req-a.yml", "uid: [\n");
     let run = status(&repo);
@@ -297,7 +297,7 @@ fn ac_040_broken_yaml_is_a_structure_error() {
 }
 
 #[test]
-fn ac_040_all_structure_errors_are_reported_together() {
+fn all_structure_errors_are_reported_together() {
     let repo = valid_workspace();
     write(&repo, ".markharness/requirements/req-a.yml", "uid: [\n");
     write(
@@ -315,7 +315,7 @@ fn ac_040_all_structure_errors_are_reported_together() {
 }
 
 #[test]
-fn ac_040_requirement_needs_exactly_one_of_statement_and_source() {
+fn requirement_needs_exactly_one_of_statement_and_source() {
     let repo = valid_workspace();
     let both = format!("{}source:\n  mid: abc\n", requirement(U1, "req-a"));
     write(&repo, ".markharness/requirements/req-a.yml", both);
@@ -339,7 +339,7 @@ fn stored_feature_with_reviewed_is_readable() {
 }
 
 #[test]
-fn ac_046_utf16_with_bom_is_rejected_as_not_utf8() {
+fn utf16_with_bom_is_rejected_as_not_utf8() {
     let repo = valid_workspace();
     let mut bytes = vec![0xFF, 0xFE];
     for unit in requirement(U1, "req-a").encode_utf16() {
@@ -356,7 +356,7 @@ fn ac_046_utf16_with_bom_is_rejected_as_not_utf8() {
 }
 
 #[test]
-fn ac_046_invalid_utf8_bytes_are_rejected_as_not_utf8() {
+fn invalid_utf8_bytes_are_rejected_as_not_utf8() {
     let repo = valid_workspace();
     let mut bytes = requirement(U1, "req-a").into_bytes();
     bytes.extend([0xFF, 0xFE, 0x80, b'\n']);
@@ -366,7 +366,7 @@ fn ac_046_invalid_utf8_bytes_are_rejected_as_not_utf8() {
 }
 
 #[test]
-fn ac_047_bom_after_the_start_is_a_structure_error() {
+fn bom_after_the_start_is_a_structure_error() {
     let repo = valid_workspace();
     let text = requirement(U1, "req-a").replace("origin:", "origin: \u{FEFF}");
     write(&repo, ".markharness/requirements/req-a.yml", text);
@@ -375,7 +375,7 @@ fn ac_047_bom_after_the_start_is_a_structure_error() {
 }
 
 #[test]
-fn ac_047_second_bom_at_the_start_is_a_structure_error() {
+fn second_bom_at_the_start_is_a_structure_error() {
     let repo = valid_workspace();
     let mut bytes = vec![0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF];
     bytes.extend(requirement(U1, "req-a").into_bytes());
@@ -399,7 +399,7 @@ fn leading_bom_is_skipped_once() {
 }
 
 #[test]
-fn ac_070_files_with_non_matching_names_are_ignored_unread() {
+fn files_with_non_matching_names_are_ignored_unread() {
     let repo = valid_workspace();
     let garbage = b"\xFF\xFE not yaml: [".to_vec();
     write(&repo, ".markharness/requirements/notes.txt", &garbage);
@@ -430,7 +430,7 @@ fn line_of(text: &str, needle: &str) -> usize {
 }
 
 #[test]
-fn ac_019_feature_referencing_a_missing_requirement_is_dangling() {
+fn feature_referencing_a_missing_requirement_is_dangling() {
     let repo = initialized();
     write(
         &repo,
@@ -450,7 +450,7 @@ fn ac_019_feature_referencing_a_missing_requirement_is_dangling() {
 }
 
 #[test]
-fn ac_019_feature_referencing_a_rejected_requirement_is_dangling() {
+fn feature_referencing_a_rejected_requirement_is_dangling() {
     let repo = initialized();
     write(
         &repo,
@@ -469,7 +469,7 @@ fn ac_019_feature_referencing_a_rejected_requirement_is_dangling() {
 }
 
 #[test]
-fn ac_019_dangling_does_not_stop_without_fail_on() {
+fn dangling_does_not_stop_without_fail_on() {
     let repo = initialized();
     write(
         &repo,
@@ -482,7 +482,7 @@ fn ac_019_dangling_does_not_stop_without_fail_on() {
 }
 
 #[test]
-fn ac_019_only_the_missing_reference_is_dangling() {
+fn only_the_missing_reference_is_dangling() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -497,7 +497,7 @@ fn ac_019_only_the_missing_reference_is_dangling() {
 }
 
 #[test]
-fn ac_022_accepted_requirement_without_feature_is_unsatisfied() {
+fn accepted_requirement_without_feature_is_unsatisfied() {
     let repo = initialized();
     write(
         &repo,
@@ -511,7 +511,7 @@ fn ac_022_accepted_requirement_without_feature_is_unsatisfied() {
 }
 
 #[test]
-fn ac_022_unsatisfied_does_not_stop_without_fail_on() {
+fn unsatisfied_does_not_stop_without_fail_on() {
     let repo = initialized();
     write(
         &repo,
@@ -524,7 +524,7 @@ fn ac_022_unsatisfied_does_not_stop_without_fail_on() {
 }
 
 #[test]
-fn ac_022_proposed_and_rejected_requirements_are_not_unsatisfied() {
+fn proposed_and_rejected_requirements_are_not_unsatisfied() {
     let repo = initialized();
     write(
         &repo,
@@ -546,14 +546,14 @@ fn ac_022_proposed_and_rejected_requirements_are_not_unsatisfied() {
 }
 
 #[test]
-fn ac_022_satisfied_requirement_passes_fail_on() {
+fn satisfied_requirement_passes_fail_on() {
     let repo = valid_workspace();
     let run = repo.run(&["status", "--fail-on", "unsatisfied,dangling"]);
     assert_eq!(run.code, 0, "stdout: {}", run.stdout);
 }
 
 #[test]
-fn ac_027_accepted_with_unknowns_is_shown_and_never_stops() {
+fn accepted_with_unknowns_is_shown_and_never_stops() {
     let repo = initialized();
     write(
         &repo,
@@ -576,7 +576,7 @@ fn ac_027_accepted_with_unknowns_is_shown_and_never_stops() {
 }
 
 #[test]
-fn ac_027_proposed_requirement_with_unknowns_is_not_shown() {
+fn proposed_requirement_with_unknowns_is_not_shown() {
     let repo = initialized();
     write(
         &repo,
@@ -589,7 +589,7 @@ fn ac_027_proposed_requirement_with_unknowns_is_not_shown() {
 }
 
 #[test]
-fn ac_027_accepted_with_unknowns_cannot_be_a_fail_on_state() {
+fn accepted_with_unknowns_cannot_be_a_fail_on_state() {
     let repo = initialized();
     let run = repo.run(&["status", "--fail-on", "accepted_with_unknowns"]);
     assert_eq!(run.code, 2);
@@ -598,7 +598,7 @@ fn ac_027_accepted_with_unknowns_cannot_be_a_fail_on_state() {
 }
 
 #[test]
-fn ac_061_fail_on_with_unknown_state_name_is_rejected_with_2() {
+fn fail_on_with_unknown_state_name_is_rejected_with_2() {
     let repo = valid_workspace();
     let run = repo.run(&["status", "--fail-on", "nonsense"]);
     assert_eq!(run.code, 2);
@@ -606,7 +606,7 @@ fn ac_061_fail_on_with_unknown_state_name_is_rejected_with_2() {
 }
 
 #[test]
-fn ac_061_rejection_takes_precedence_over_structure_errors() {
+fn rejection_takes_precedence_over_structure_errors() {
     let repo = valid_workspace();
     write(
         &repo,
@@ -618,7 +618,7 @@ fn ac_061_rejection_takes_precedence_over_structure_errors() {
 }
 
 #[test]
-fn ac_021_deleting_requirement_and_all_its_features_leaves_no_judgment() {
+fn deleting_requirement_and_all_its_features_leaves_no_judgment() {
     let repo = initialized();
     let run = repo.run(&["status", "--fail-on", "unsatisfied,dangling"]);
     assert_eq!(run.code, 0, "stdout: {}", run.stdout);
@@ -628,7 +628,7 @@ fn ac_021_deleting_requirement_and_all_its_features_leaves_no_judgment() {
 }
 
 #[test]
-fn ac_066_features_with_a_state_are_listed_under_their_requirement_with_reason() {
+fn features_with_a_state_are_listed_under_their_requirement_with_reason() {
     let repo = initialized();
     write(
         &repo,
@@ -697,7 +697,7 @@ fn with_source(mid: &str) -> Repo {
 }
 
 #[test]
-fn ac_058_unique_mid_is_resolved_without_writing_anything() {
+fn unique_mid_is_resolved_without_writing_anything() {
     let repo = with_source(MID_A);
     let run = status(&repo);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
@@ -705,7 +705,7 @@ fn ac_058_unique_mid_is_resolved_without_writing_anything() {
 }
 
 #[test]
-fn ac_058_mid_not_in_strictdoc_is_a_structure_error() {
+fn mid_not_in_strictdoc_is_a_structure_error() {
     let repo = with_source("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
     let run = status(&repo);
     assert_structure_error(&run, "requirements/req-a.yml");
@@ -713,7 +713,7 @@ fn ac_058_mid_not_in_strictdoc_is_a_structure_error() {
 }
 
 #[test]
-fn ac_057_strictdoc_not_runnable_exits_with_2() {
+fn strictdoc_not_runnable_exits_with_2() {
     let repo = with_source(MID_A);
     let empty = tempfile::tempdir().unwrap();
     let run = repo.run_with_path(empty.path(), &["status"]);
@@ -723,7 +723,7 @@ fn ac_057_strictdoc_not_runnable_exits_with_2() {
 }
 
 #[test]
-fn ac_057_strictdoc_is_not_run_without_source_requirements() {
+fn strictdoc_is_not_run_without_source_requirements() {
     let repo = valid_workspace();
     let empty = tempfile::tempdir().unwrap();
     let run = repo.run_with_path(empty.path(), &["status"]);
@@ -919,7 +919,7 @@ fn a_scenario_never_reviewed_is_unreviewed_and_stops_fail_on() {
 }
 
 #[test]
-fn ac_003_changing_the_feature_description_makes_its_scenarios_suspect() {
+fn changing_the_feature_description_makes_its_scenarios_suspect() {
     let repo = scenario_workspace();
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
     write(
@@ -933,7 +933,7 @@ fn ac_003_changing_the_feature_description_makes_its_scenarios_suspect() {
 }
 
 #[test]
-fn ac_010_changing_steps_or_results_makes_the_scenario_unreviewed() {
+fn changing_steps_or_results_makes_the_scenario_unreviewed() {
     for (steps, results) in [("- 別の操作", "- 結果"), ("- 操作", "- 別の結果")] {
         let repo = scenario_workspace();
         let sc = Sc {
@@ -953,7 +953,7 @@ fn ac_010_changing_steps_or_results_makes_the_scenario_unreviewed() {
 }
 
 #[test]
-fn ac_011_renaming_only_the_display_id_of_a_scenario_leaves_no_state() {
+fn renaming_only_the_display_id_of_a_scenario_leaves_no_state() {
     let repo = scenario_workspace();
     Sc::reviewed(U4, "sc-b").write_to(&repo, "feat-a");
     let run = repo.run(&["status", "--fail-on", "unreviewed,suspect"]);
@@ -970,7 +970,7 @@ fn second_feature_for_move(repo: &Repo, description: &str, description_hash: &st
 }
 
 #[test]
-fn ac_013_moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed() {
+fn moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed() {
     let repo = scenario_workspace();
     second_feature_for_move(&repo, "仕様", DESC_HASH);
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
@@ -983,8 +983,7 @@ fn ac_013_moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unre
 }
 
 #[test]
-fn ac_014_moving_a_scenario_to_a_feature_with_another_description_makes_it_unreviewed_and_suspect()
-{
+fn moving_a_scenario_to_a_feature_with_another_description_makes_it_unreviewed_and_suspect() {
     let repo = scenario_workspace();
     second_feature_for_move(&repo, "別の仕様", OTHER_DESC_HASH);
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-b");
@@ -997,7 +996,7 @@ fn ac_014_moving_a_scenario_to_a_feature_with_another_description_makes_it_unrev
 }
 
 #[test]
-fn ac_016_changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
+fn changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
     let repo = scenario_workspace();
     let feature = |step: &str| {
         reviewed_feature(
@@ -1043,7 +1042,7 @@ fn ac_016_changing_a_procedure_makes_only_the_scenarios_using_it_unreviewed() {
 }
 
 #[test]
-fn ac_114_rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
+fn rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
     let repo = scenario_workspace();
     let sc = Sc {
         case_revision: None,
@@ -1104,7 +1103,7 @@ fn ac_114_rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
 }
 
 #[test]
-fn ac_115_a_feature_with_only_scenario_states_is_listed_without_uid() {
+fn a_feature_with_only_scenario_states_is_listed_without_uid() {
     let repo = scenario_workspace();
     let sc = Sc {
         case_revision: None,
@@ -1130,7 +1129,7 @@ fn ac_115_a_feature_with_only_scenario_states_is_listed_without_uid() {
 }
 
 #[test]
-fn ac_116_a_suspect_scenario_carries_its_reason() {
+fn a_suspect_scenario_carries_its_reason() {
     let repo = scenario_workspace();
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
     write(
@@ -1152,7 +1151,7 @@ fn ac_116_a_suspect_scenario_carries_its_reason() {
 }
 
 #[test]
-fn ac_050_changing_the_requirement_statement_does_not_change_a_scenario() {
+fn changing_the_requirement_statement_does_not_change_a_scenario() {
     let repo = scenario_workspace();
     Sc::reviewed(U4, "sc-a").write_to(&repo, "feat-a");
     write(
@@ -1165,7 +1164,7 @@ fn ac_050_changing_the_requirement_statement_does_not_change_a_scenario() {
 }
 
 #[test]
-fn ac_055_rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
+fn rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
     let repo = scenario_workspace();
     let sc = Sc {
         authored_by: "ai",
@@ -1202,7 +1201,7 @@ fn requirement_lines(run: &Run) -> Vec<&str> {
 }
 
 #[test]
-fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
+fn requirements_without_a_state_are_not_listed_and_the_footer_counts() {
     let repo = scenario_workspace();
     guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     write(
@@ -1231,7 +1230,7 @@ fn ac_117_requirements_without_a_state_are_not_listed_and_the_footer_counts() {
 }
 
 #[test]
-fn ac_117_the_footer_is_printed_when_nothing_is_listed() {
+fn the_footer_is_printed_when_nothing_is_listed() {
     let repo = scenario_workspace();
     guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     let run = status(&repo);
@@ -1245,7 +1244,7 @@ fn ac_117_the_footer_is_printed_when_nothing_is_listed() {
 }
 
 #[test]
-fn ac_117_accepted_with_unknowns_is_listed() {
+fn accepted_with_unknowns_is_listed() {
     let repo = scenario_workspace();
     guarantee(&repo, "feat-a", U4, "sc-ok", U2);
     write(
@@ -1263,7 +1262,7 @@ fn ac_117_accepted_with_unknowns_is_listed() {
 }
 
 #[test]
-fn ac_117_a_requirement_with_a_feature_to_list_is_listed_without_a_state() {
+fn a_requirement_with_a_feature_to_list_is_listed_without_a_state() {
     let repo = valid_workspace();
     let run = status(&repo);
     assert_eq!(requirement_lines(&run), vec!["req-a"], "{}", run.stdout);
@@ -1279,7 +1278,7 @@ fn ac_117_a_requirement_with_a_feature_to_list_is_listed_without_a_state() {
 }
 
 #[test]
-fn ac_117_a_missing_requirement_is_in_neither_count() {
+fn a_missing_requirement_is_in_neither_count() {
     let repo = valid_workspace();
     write(
         &repo,

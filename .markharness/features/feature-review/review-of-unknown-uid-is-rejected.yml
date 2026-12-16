@@ -1,0 +1,16 @@
+uid: 01M9QNV9V0S25MAJZNSWATW05M
+id: review-of-unknown-uid-is-rejected
+title: Feature にも Scenario にも当たらない UID の review を拒否する
+authored_by: ai
+steps:
+- Feature にも Scenario にも当たらない UID(存在しない UID、要求の UID を含む)を用意する
+- use: review-uid
+results:
+- 何も書き込まず、終了コード2を返す
+- 複数の UID のうち1件でも当たらなければ、どの UID も確認しない
+reviewed:
+  by: M.Yusuke
+  case_revision: acc2325f50b52ba62b77d44b773d4e2652b1eb463570af16da44b54b1dc2af77
+  feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
+  feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
+  authored_by: ai

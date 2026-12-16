@@ -1,0 +1,15 @@
+uid: 01M9QNV9V2ZGWMT48NJMV8Z4DX
+id: refresh-updates-only-fingerprints
+title: bind --refresh は、fingerprint だけを更新する
+authored_by: ai
+steps:
+- 検証先を変える
+- use: bind-refresh
+results:
+- fingerprint だけが現在の内容に変わり、ほかは変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 8b0e2e7a97ec677ae2bba5a8378814bd6769e2facdb268b8e98d587e5d0b4675
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  authored_by: ai

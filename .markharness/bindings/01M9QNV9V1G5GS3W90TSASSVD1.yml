@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V1G5GS3W90TSASSVD1
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn a_bulk_review_with_nothing_to_review_writes_nothing_and_succeeds(
+  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

@@ -1,0 +1,16 @@
+uid: 01M9QNV9V74RZT763KHDHDF3CC
+id: init-fails-when-path-is-a-file
+title: .markharness がファイルなら、init が失敗する
+authored_by: ai
+steps:
+- .markharness を、ディレクトリではなくファイルとして置く
+- use: init
+results:
+- 何も書かず、終了コード2を返す
+- 標準エラーに、失敗した対象(.markharness)を含める
+reviewed:
+  by: M.Yusuke
+  case_revision: 33346bf00d3b2536100285fcabbea7b8302f2b82dd015e1a656bf006552f352e
+  feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+  feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
+  authored_by: ai

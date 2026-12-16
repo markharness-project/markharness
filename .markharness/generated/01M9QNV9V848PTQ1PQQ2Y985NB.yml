@@ -1,0 +1,11 @@
+case_uid: 01M9QNV9V848PTQ1PQQ2Y985NB
+case_revision: 6156ea2d349b6588d0bb38e16e5a6ebe90909e82c87d3122104a2ed2afffd05f
+feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
+id: status-after-init-exits-zero
+title: init の直後の status は、成功する
+steps:
+- init を実行する
+- status を実行する
+results:
+- 終了コード0を返す
+- ファイルを書かない

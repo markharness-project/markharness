@@ -1,0 +1,6 @@
+case_uid: 01M9QNV9V5KP7TTYY2A65AGAVR
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn a_feature_without_a_scenario_is_unguaranteed_and_stops_fail_on(
+  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
