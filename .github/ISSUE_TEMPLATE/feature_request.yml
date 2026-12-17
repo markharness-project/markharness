@@ -1,0 +1,25 @@
+name: 機能の要望
+description: markharness に足してほしい機能や、変えてほしい振る舞いを提案する
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: 何をしようとして、何に困っているかを書いてください。解決策より先に、困りごとを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案
+      description: どうなれば解決するかを書いてください。案が無ければ空欄で構いません。
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 今の回避策・検討した代替案
+      description: いま、どうやってしのいでいるか。ほかに考えた方法があれば書いてください。
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
