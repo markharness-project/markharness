@@ -308,10 +308,10 @@ remove: [01J8...]                    # 削除する要素の UID
 | すべて      | `path`           | 上の「全体」を参照                                                                                                                      |
 | すべて      | `states`         | 判定状態の配列。下の「判定状態」を参照                                                                                                  |
 | Requirement | `statement`      | 照合に使う本文。`source` を持つ要求では、MID で引いた STATEMENT である。`statement` を持つ要求では、ファイルの値と同じである              |
-| Feature     | `current`        | `reviewed` と同じ形の、現在の値。`requirements` は、現在の `satisfies` の要求ごとの fingerprint で、存在しない要求の値は `null` である |
+| Feature     | `current`        | `reviewed` から `by` を除いた形の、現在の値。`requirements` は、現在の `satisfies` の要求ごとの fingerprint で、存在しない要求の値は `null` である |
 | Scenario    | `feature`        | 所属する Feature の UID                                                                                                                 |
 | Scenario    | `expanded_steps` | 共通手順を展開した手順の配列。各手順は、文(`text`)と、共通手順から来たときはその名前(`procedure`)を持つ。来ていなければ `null` である |
-| Scenario    | `current`        | `reviewed` と同じ形の、現在の値。`case_revision` は、`expanded_steps` の文と `results` から計算する                                    |
+| Scenario    | `current`        | `reviewed` から `by` を除いた形の、現在の値。`case_revision` は、`expanded_steps` の文と `results` から計算する                                    |
 | Scenario    | `binding`        | Binding ファイルの項目と、その `path`。Binding が無ければ `null` である                                                                  |
 
 - Requirement の `statement` と `source` は、両方とも出す。ファイルに無いほうは、`source` なら `null` になり、`statement` なら上の値になる。
