@@ -1,0 +1,11 @@
+uid: 01MA2WFEA8K0FS9JA1DTMHEMZ5
+id: json-read-failure-outputs-nothing
+title: 終了コード2のときは標準出力に何も出さない
+authored_by: ai
+steps:
+- source を持つ要求を置き、StrictDoc を実行できない環境にする
+- use: status-json
+results:
+- 標準出力には何も出ない
+- 標準エラーに理由が出る
+- 終了コードは2である

@@ -1,0 +1,10 @@
+uid: 01MA2WFEA772MK7S2VZ3EW96TG
+id: json-requirement-carries-strictdoc-statement
+title: source を持つ要求は StrictDoc の本文を出す
+authored_by: ai
+steps:
+- source.mid で StrictDoc の要求を指す要求を用意する
+- use: status-json
+results:
+- その要求の statement は、MID で引いた STATEMENT と同じ文字列である
+- その要求の source.mid は、指した MID である

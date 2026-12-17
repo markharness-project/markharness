@@ -1,0 +1,11 @@
+uid: 01MA2WFEA77S9WBQ51W3P6C9H0
+id: json-lists-elements-without-states
+title: 判定状態の無い要素も JSON に出る
+authored_by: ai
+steps:
+- 確認済みで、判定状態の付かない要求・Feature・Scenario を1件ずつ用意する
+- use: status-json
+results:
+- requirements、features、scenarios に、それぞれ1件ずつ要素が出る
+- 各要素の states は空の配列である
+- 終了コードは0である

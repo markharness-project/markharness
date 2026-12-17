@@ -1,0 +1,11 @@
+case_uid: 01MA2WFEA7ZX3D2QV2D7TWRZPP
+case_revision: 6d0f54205a07aad3659ef277880deea39adf0b3bf4777c4bedc3e8c204f28d58
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-lists-each-element-once
+title: 複数の要求を満たす Feature は1回だけ出る
+steps:
+- 2件の要求を満たす Feature を用意する
+- status --json を実行する
+results:
+- features に、その Feature が1件だけ出る
+- その Feature の satisfies に、2件の要求の UID が出る

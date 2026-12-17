@@ -1,0 +1,11 @@
+uid: 01MA2WFEA79THJA47HM8K0GKR7
+id: json-dangling-points-to-missing-requirement
+title: 存在しない要求への dangling を出す
+authored_by: ai
+steps:
+- Feature が満たす要求を remove で削除する
+- use: status-json
+results:
+- Feature の states に、state が dangling で、requirement が削除した要求の UID のオブジェクトが出る
+- requirements に、その UID の要素は無い
+- Feature の current.requirements の、その UID の値は null である

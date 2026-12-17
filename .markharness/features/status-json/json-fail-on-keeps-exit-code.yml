@@ -1,0 +1,10 @@
+uid: 01MA2WFEA8K3MCC9GRQ2JWYZHW
+id: json-fail-on-keeps-exit-code
+title: --fail-on と組み合わせても終了コードは変わらない
+authored_by: ai
+steps:
+- unreviewed の Feature を用意する
+- status --json --fail-on unreviewed を実行する
+results:
+- 要素と判定状態が JSON で出る
+- 終了コードは1である

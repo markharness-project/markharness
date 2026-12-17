@@ -1,0 +1,11 @@
+uid: 01MA2WFEA72QN5G1NWEVXM4SMY
+id: json-scenario-carries-expanded-steps
+title: Scenario は展開前と展開後の手順を出す
+authored_by: ai
+steps:
+- 共通手順を use で参照する手順と、文の手順を持つ Scenario を用意する
+- use: status-json
+results:
+- steps は、ファイルのまま、use の参照を {"use":名前} として出す
+- expanded_steps は、共通手順を展開した文を、procedure にその名前を入れて出す
+- expanded_steps の、文の手順の procedure は null である
