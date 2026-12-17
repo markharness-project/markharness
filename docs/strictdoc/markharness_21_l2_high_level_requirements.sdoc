@@ -759,7 +759,7 @@ STATUS: Draft
 TAGS: structure-error
 TITLE: 構造エラーの種類
 STATEMENT: >>>
-ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` (どちらも ``--check`` を含む)が拒否すること。
+ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` ( ``build --check`` を含む)が拒否すること。
 
 - ``satisfies`` が空のFeature
 - 未解決の ``use:`` (所属Featureに参照先の共通手順が無い)
@@ -961,19 +961,6 @@ TAGS: command, apply, structure-error
 TITLE: 原子的な失敗
 STATEMENT: >>>
 ``apply`` は反映後の状態に構造エラーがある場合、何も書き込まずに失敗すること。Scenarioの移動先に参照先の共通手順が無い場合も、移動を一切書き込まない。
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: TKT-L1-007
-
-[REQUIREMENT]
-MID: 67da0521da0c405ea23067237f830427
-UID: TKT-CMD-APPLY-005
-STATUS: Draft
-TAGS: command, apply
-TITLE: apply --check
-STATEMENT: >>>
-``apply --check`` は、 ``apply`` と同じ検証を行い、ファイルを書き込まないこと。
 <<<
 RELATIONS:
 - TYPE: Parent

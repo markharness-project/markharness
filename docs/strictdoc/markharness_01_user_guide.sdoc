@@ -146,7 +146,7 @@ TITLE: apply <file>
 [TEXT]
 MID: 352510ebf31642a9ad9ea89bc3927e3f
 STATEMENT: >>>
-入力ファイルに書いた Requirement・Feature・Scenario の作成・更新・rename・移動・削除を反映する。``--check`` を付けると、検証だけを行い、書き込まない。削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけである。
+入力ファイルに書いた Requirement・Feature・Scenario の作成・更新・rename・移動・削除を反映する。削除するのは、入力ファイルの ``remove: [uid]`` に書いた要素だけである。
 <<<
 
 [[/SECTION]]
