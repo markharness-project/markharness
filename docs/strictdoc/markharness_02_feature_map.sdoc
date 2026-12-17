@@ -361,7 +361,7 @@ MID: e89d1a1882ba43138edb352339600cf9
 UID: MH-FEAT-12
 TITLE: 通常の開発フローでの運用
 STATEMENT: >>>
-initでツールの利用を始め、apply --checkとbuild --checkで書き込まずに検査する。status --fail-onで指定した判定状態があればCIを失敗させ、status --jsonで結果と関係グラフを出力する。構造エラーがあれば、applyとbuildは書き込まずに拒否し、statusは報告して終了コード1を返す。PRとCIによる通常の開発フローの中で、確認と検査を運用する。
+initでツールの利用を始め、apply --checkとbuild --checkで書き込まずに検査する。status --fail-onで指定した判定状態があればCIを失敗させ、status --jsonで全要素と判定状態をJSONで出力する。構造エラーがあれば、applyとbuildは書き込まずに拒否し、statusは報告して終了コード1を返す。PRとCIによる通常の開発フローの中で、確認と検査を運用する。
 
 コマンド: ``init, apply, build, status``
 <<<

@@ -15,7 +15,7 @@
 | L2              | `MH-L2`                | 利用者に見える振る舞いと制約(同上)     |
 | L3              | `MH-L3`                | 内部の取り決め(同上)                   |
 | Design Document | `MH-DD`                | 構成と仕組みの説明                     |
-| 書式仕様        | (`spec/Formatting.md`) | 入力ファイルの書式                     |
+| 書式仕様        | (`spec/Formatting.md`) | 入力ファイルの書式、`status --json` の出力の形 |
 
 ファイルを探すときは、UID で検索する(例: `grep -r "UID: MH-DD" docs/strictdoc`)。
 
