@@ -270,15 +270,17 @@ TITLE: 実装の構成
 [TEXT]
 MID: e61ee2b898a1479e9d9d7cecc83ee54b
 STATEMENT: >>>
-実装言語は Rust である。構成は、判断を行う純粋な核と、入出力を担う薄い外殻に分ける。核の関数は、ファイルも Git も触らない。コマンドは、書き込みの一覧(``Plan``)を返す。ファイルに書くのは、外殻の1か所だけである。
+実装言語は Rust である。構成は、判断を行う純粋な核と、入出力を担う薄い外殻に分ける。核の関数は、ファイルにも Git にも StrictDoc にも触らない。コマンドは、書き込みの一覧(``Plan``)を返す。ファイルに書くのは、外殻の1か所だけである。
 
 - **model:** 永続エンティティの型。空であってはならない集合(``satisfies``、``mode: automated`` の ``targets``)は、空の値を作れない型にする。読み込みで型に合わなければ、構造エラーになる。
 - **fingerprint:** fingerprint と ``case_revision`` を算出する唯一の場所。算出方法は L3([LINK: TKT-L3-003]、[LINK: TKT-L3-004]、[LINK: TKT-L3-005])に従う。
-- **workspace:** ``.markharness/`` を読み、``Workspace`` にする。外部との境界は、ファイルシステム、Git、StrictDoc の実行の3つに閉じ込める。
+- **workspace:** ``.markharness/`` をファイルシステムから読み、``Workspace`` にする。
+- **git:** 検証先について Git を実行する。検証先を ``git add`` が格納する形で取り、Git の除外設定で除かれるかを判定する。``cli`` から呼ばれる。
+- **strictdoc:** StrictDoc を実行し、要求の本文を得る。``check`` から呼ばれる。
 - **validate、expand:** ``Workspace`` の要素を受け取る純粋関数。構造エラーの検査と、共通手順の展開(TestCase の生成)を行う。
-- **check:** ``Workspace`` を、検査済みの ``Checked`` にする。validate と expand を通し、StrictDoc から要求の本文を解決する。構造エラーが1つでもあれば、``Checked`` を作らない。``Checked`` では、Scenario は Feature の下にあり、要求は本文を持ち、Scenario の手順は展開済みである。
-- **judge:** ``Checked`` を受け取る純粋関数。判定状態を計算する。
-- **plan:** ``apply``、``review``、``bind``、``build`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``validate`` し、構造エラーがなければ ``Plan`` を返す。``--check`` は ``Plan`` を書かないだけで、検証は同じである。
+- **check:** ``Workspace`` を、検査済みの ``Checked`` にする。validate と expand を通し、``strictdoc`` を呼んで要求の本文を得る。``strictdoc`` を呼ぶのは、StrictDoc から本文を取る要求があるときだけである。構造エラーが1つでもあれば、``Checked`` を作らない。``Checked`` では、Scenario は Feature の下にあり、要求は本文を持ち、Scenario の手順は展開済みである。
+- **judge:** ``Checked`` と、``git`` が取った検証先の内容を受け取る純粋関数。判定状態を計算する。
+- **plan:** ``init``、``apply``、``review``、``bind``、``build`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``check`` で検査するのは ``apply`` だけで、構造エラーがあれば ``Plan`` を書かない。``--check`` は ``build`` にあり、``Plan`` を書かずに差分の有無を返す。``bind`` は、``git`` が取った検証先の内容を受け取る。``review`` は、``--by`` が無いとき、``git`` を通さずに ``git config user.name`` を自分で実行し、確認者の名前を読む。
 - **exec:** ``Plan`` を書く唯一の場所。一時ファイルに書いてから置き換える。
 - **cli:** 引数の解釈と終了コードへの変換。構造エラーは終了コード1、入力不正は2にする。
 
