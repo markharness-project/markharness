@@ -1,0 +1,57 @@
+name: バグ報告
+description: markharness が期待どおりに動かないことを報告する
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 概要
+      description: 何が起きたかを、1〜2文で書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 実行したコマンドを、順に書いてください。
+      placeholder: |
+        1. markharness init
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した結果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の結果
+      description: エラー文や出力があれば、そのまま貼ってください。
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: markharness-version
+    attributes:
+      label: markharness のバージョン
+      description: "`markharness --version` の出力を書いてください。"
+    validations:
+      required: true
+  - type: input
+    id: strictdoc-version
+    attributes:
+      label: StrictDoc のバージョン
+      description: "`strictdoc --version` の出力を書いてください。"
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: Windows 11、macOS 15、Ubuntu 24.04 など
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
+      description: 関係しそうなファイルの内容など、ほかに伝えたいことがあれば書いてください。
