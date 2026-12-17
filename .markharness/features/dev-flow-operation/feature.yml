@@ -4,7 +4,7 @@ title: 通常の開発フローでの運用
 authored_by: ai
 description: |
   利用者は、`init` で、ツールを使い始める。
-  `apply --check` と `build --check` は、書き込まずに検証する。
+  `build --check` は、書き込まずに検証する。
   `status --fail-on` は、指定した状態があると、終了コード 1 を返す。CI を止められる。
   構造エラーがあると、`apply` と `build` は、何も書かずに拒否する。`status` は、報告して終了コード 1 を返す。
 satisfies:
@@ -16,7 +16,6 @@ satisfies:
 - 01M9ASS3P8C9NTR0RH1A9WRHPT
 - 01M9ASS3P8MX26K0Y18D5JEQEJ
 - 01M9ASS3P8PCS28EJGZH7EAK0S
-- 01M9ASS3P8VF4T69M7MN0XQXDH
 - 01M9ASS3P8AN245BW2HKN5Y8HN
 - 01M9ASS3P805HXCYVS13CHPASK
 - 01M9ASS3P85QK6MTPQGYXZQ4FF
