@@ -77,7 +77,7 @@ fn create_temporary(path: &Path, name: &str) -> io::Result<(PathBuf, fs::File)> 
             Err(e) => return Err(e),
         }
     }
-    Err(io::Error::other("could not create a temporary file"))
+    Err(io::Error::other("cannot create a temporary file"))
 }
 
 fn context(e: io::Error, operation: &str, path: &Path) -> io::Error {

@@ -153,7 +153,7 @@ fn store(root: &Path, paths: &[&TargetPath]) -> Result<Vec<Vec<u8>>, GitError> {
 }
 
 fn parse_batch(mut rest: &[u8], count: usize) -> Result<Vec<Vec<u8>>, GitError> {
-    let malformed = || GitError("git cat-file returned an unexpected output".to_string());
+    let malformed = || GitError("git cat-file returned unexpected output".to_string());
     let mut blobs = Vec::new();
     for _ in 0..count {
         let end = rest
