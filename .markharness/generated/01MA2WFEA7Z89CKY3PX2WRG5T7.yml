@@ -1,0 +1,12 @@
+case_uid: 01MA2WFEA7Z89CKY3PX2WRG5T7
+case_revision: 846b5b513a7d350799ca65c860fd6042c836c1bffae4bccb60928b17621b2088
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-unguaranteed-carries-reason
+title: unguaranteed は理由を出す
+steps:
+- Scenario の無い Feature と、Binding の無い Scenario を持つ Feature を用意する
+- status --json を実行する
+results:
+- 1件目の Feature の states に、state が unguaranteed で、reason が no_scenario、scenario が null のオブジェクトが出る
+- 2件目の Feature の states に、state が unguaranteed で、reason が undeclared、scenario がその Scenario の UID のオブジェクトが出る
+- Binding の無い Scenario の binding は null である

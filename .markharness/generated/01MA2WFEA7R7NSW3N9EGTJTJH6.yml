@@ -1,0 +1,13 @@
+case_uid: 01MA2WFEA7R7NSW3N9EGTJTJH6
+case_revision: de209ff06a53889de658c1354a25f2a99fd853d6d5a8b426e04ade53bde50374
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-binding-stale-is-given-per-target
+title: binding_stale は検証先ごとに理由を出す
+steps:
+- 2つの検証先を持つ Binding について、1つ目の検証先の中身を書き換え、2つ目の検証先を削除する
+- status --json を実行する
+results:
+- Scenario の binding に、Binding ファイルの項目と、その path が出る
+- Scenario の states に、state が binding_stale のオブジェクトが2件出る
+- 1件目は、1つ目の検証先の path と keyword を持ち、reason が fingerprint_differs である
+- 2件目は、2つ目の検証先の path と keyword を持ち、reason が not_regular_file である

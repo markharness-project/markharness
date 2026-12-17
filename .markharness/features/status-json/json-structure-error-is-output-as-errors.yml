@@ -1,0 +1,11 @@
+uid: 01MA2WFEA83HRJFBQ4RC9TY5NB
+id: json-structure-error-is-output-as-errors
+title: 構造エラーは errors として出る
+authored_by: ai
+steps:
+- 未知のフィールドを持つ要求ファイルと、MID が StrictDoc に無い要求ファイルを置く
+- use: status-json
+results:
+- 出力は errors だけを持ち、requirements、features、scenarios を持たない
+- errors に、2つのファイルの path と、それぞれのメッセージが出る
+- 終了コードは1である

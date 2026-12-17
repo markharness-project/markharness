@@ -1,0 +1,10 @@
+uid: 01MA2WFEA7JSRZ8YWAKE2BCGBF
+id: json-requirement-carries-its-states
+title: 要求の判定状態を出す
+authored_by: ai
+steps:
+- 満たす Feature の無い accepted の要求と、unknowns を持つ accepted の要求を用意する
+- use: status-json
+results:
+- 1件目の要求の states に、state が unsatisfied のオブジェクトが出る
+- 2件目の要求の states に、state が accepted_with_unknowns のオブジェクトが出る
