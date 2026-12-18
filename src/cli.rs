@@ -66,7 +66,7 @@ enum Command {
         /// Exit with 1 if any of these states exist (comma-separated)
         #[arg(long, value_delimiter = ',', value_parser = parse_state)]
         fail_on: Vec<State>,
-        /// Print the elements and their judgment states as JSON
+        /// Print every requirement, feature, and scenario, with its judgment states, as JSON
         #[arg(long)]
         json: bool,
     },
