@@ -3,4 +3,4 @@ mode: automated
 targets:
 - path: tests/status_json.rs
   keyword: json_elements_are_ordered_by_path
-  fingerprint: 6702232be057bd663557ae258185853329d79485bda3c89e90ce165ef3c2fa88
+  fingerprint: 24943ea9f55ea748d0549dab35bc34d712ea6ff07df03aea7865908c3b485ffa

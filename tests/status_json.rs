@@ -9,6 +9,7 @@ const U1: &str = "01J8AAAAAAAAAAAAAAAAAAAAAA";
 const U2: &str = "01J8BBBBBBBBBBBBBBBBBBBBBB";
 const U3: &str = "01J8CCCCCCCCCCCCCCCCCCCCCC";
 const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
+const U5: &str = "01J8EEEEEEEEEEEEEEEEEEEEEE";
 
 fn initialized() -> Repo {
     let repo = Repo::new();
@@ -383,5 +384,122 @@ fn json_fail_on_keeps_exit_code() {
             .as_array()
             .unwrap()
             .contains(&serde_json::json!({"state": "unreviewed"}))
+    );
+}
+
+#[test]
+fn json_scenario_carries_expanded_steps() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        format!(
+            "{}procedures:\n  prep: [準備1, 準備2]\n",
+            feature(U2, "feat-a", &format!("[{U1}]"))
+        ),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/sc-a.yml",
+        scenario(U3, "sc-a", "[{use: prep}, 実行する]"),
+    );
+    let (_, output) = json_status(&repo, &[]);
+    let sc = element(&output, "scenarios", U3);
+    assert_eq!(
+        sc["steps"],
+        serde_json::json!([{"use": "prep"}, "実行する"])
+    );
+    assert_eq!(
+        sc["expanded_steps"],
+        serde_json::json!([
+            {"text": "準備1", "procedure": "prep"},
+            {"text": "準備2", "procedure": "prep"},
+            {"text": "実行する", "procedure": null},
+        ])
+    );
+}
+
+fn without_by(reviewed: &Value) -> Value {
+    let mut value = reviewed.clone();
+    value.as_object_mut().unwrap().remove("by");
+    value
+}
+
+#[test]
+fn json_current_matches_reviewed_after_review() {
+    let repo = reviewed_workspace();
+    write(
+        &repo,
+        ".markharness/features/feat-b/feature.yml",
+        feature(U4, "feat-b", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-b/sc-b.yml",
+        scenario(U5, "sc-b", "[手順]"),
+    );
+    let (_, output) = json_status(&repo, &[]);
+    let reviewed_feature = element(&output, "features", U2);
+    assert_eq!(
+        without_by(&reviewed_feature["reviewed"]),
+        reviewed_feature["current"]
+    );
+    let reviewed_scenario = element(&output, "scenarios", U3);
+    assert_eq!(
+        without_by(&reviewed_scenario["reviewed"]),
+        reviewed_scenario["current"]
+    );
+    assert_eq!(element(&output, "features", U4)["reviewed"], Value::Null);
+    assert_eq!(element(&output, "scenarios", U5)["reviewed"], Value::Null);
+}
+
+#[test]
+fn json_current_shows_what_changed() {
+    let repo = reviewed_workspace();
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")).replace("仕様", "書き換えた仕様"),
+    );
+    let (_, output) = json_status(&repo, &[]);
+    let f = element(&output, "features", U2);
+    assert_ne!(f["current"]["description"], f["reviewed"]["description"]);
+    let sc = element(&output, "scenarios", U3);
+    assert_ne!(
+        sc["current"]["feature_description"],
+        sc["reviewed"]["feature_description"]
+    );
+    assert!(
+        sc["states"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!({"state": "suspect"}))
+    );
+}
+
+#[test]
+fn json_dangling_points_to_missing_requirement() {
+    let repo = reviewed_workspace();
+    fs::remove_file(repo.path().join(".markharness/requirements/req-a.yml")).unwrap();
+    let (_, output) = json_status(&repo, &[]);
+    assert!(
+        states(&output, "features", U2)
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!({"state": "dangling", "requirement": U1}))
+    );
+    assert!(
+        elements(&output, "requirements")
+            .iter()
+            .all(|r| r["uid"] != U1)
+    );
+    assert_eq!(
+        element(&output, "features", U2)["current"]["requirements"][U1],
+        Value::Null
     );
 }
