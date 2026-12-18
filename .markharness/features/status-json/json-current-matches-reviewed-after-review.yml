@@ -9,3 +9,9 @@ results:
 - Feature の current は、reviewed から by を除いたものと同じである
 - Scenario の current は、reviewed から by を除いたものと同じである
 - 確認していない Feature と Scenario の reviewed は null である
+reviewed:
+  by: M.Yusuke
+  case_revision: db6740a15addb7f4251f808845dce0175eecbc7d90c12ad36989e993c2cb70b7
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
+  authored_by: ai

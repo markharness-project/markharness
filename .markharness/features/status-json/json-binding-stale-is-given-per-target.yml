@@ -10,3 +10,9 @@ results:
 - Scenario の states に、state が binding_stale のオブジェクトが2件出る
 - 1件目は、1つ目の検証先の path と keyword を持ち、reason が fingerprint_differs である
 - 2件目は、2つ目の検証先の path と keyword を持ち、reason が not_regular_file である
+reviewed:
+  by: M.Yusuke
+  case_revision: de209ff06a53889de658c1354a25f2a99fd853d6d5a8b426e04ade53bde50374
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
+  authored_by: ai

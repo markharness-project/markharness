@@ -9,3 +9,9 @@ results:
 - 出力は errors だけを持ち、requirements、features、scenarios を持たない
 - errors に、2つのファイルの path と、それぞれのメッセージが出る
 - 終了コードは1である
+reviewed:
+  by: M.Yusuke
+  case_revision: a746217c5ae8a56ea5c9c6dd6ad3761bdf5c965973d303eea9f57dca9c520f57
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
+  authored_by: ai
