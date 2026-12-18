@@ -12,6 +12,7 @@ use crate::model::{
     AuthoredBy, Binding, DisplayId, Keyword, Mode, RequirementStatus, Reviewed, ScenarioReviewed,
     Source, Step, Target, TargetPath, Uid,
 };
+use crate::review::{self, FeatureCurrent, ScenarioCurrent};
 use crate::workspace::RelPath;
 
 #[derive(Serialize)]
@@ -45,6 +46,7 @@ struct FeatureView<'a> {
     satisfies: &'a [Uid],
     procedures: &'a std::collections::BTreeMap<String, Vec<String>>,
     reviewed: Option<&'a Reviewed>,
+    current: FeatureCurrent,
     states: Vec<FeatureState<'a>>,
 }
 
@@ -59,8 +61,16 @@ struct ScenarioView<'a> {
     steps: &'a [Step],
     results: &'a [String],
     reviewed: Option<&'a ScenarioReviewed>,
+    expanded_steps: Vec<ExpandedStepView<'a>>,
+    current: ScenarioCurrent,
     binding: Option<BindingView<'a>>,
     states: Vec<ScenarioState<'a>>,
+}
+
+#[derive(Serialize)]
+struct ExpandedStepView<'a> {
+    text: &'a str,
+    procedure: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -145,7 +155,7 @@ pub fn render(checked: &Checked, report: &Report) -> String {
     let mut features: Vec<_> = checked
         .features
         .iter()
-        .map(|f| feature_view(f, feature_judgments[&f.feature.uid]))
+        .map(|f| feature_view(checked, f, feature_judgments[&f.feature.uid]))
         .collect();
     features.sort_by_key(|v| v.path);
     let mut scenarios: Vec<_> = checked
@@ -185,7 +195,11 @@ fn requirement_view<'a>(cr: &'a CheckedRequirement, j: &RequirementEntry) -> Req
     }
 }
 
-fn feature_view<'a>(cf: &'a CheckedFeature, j: &'a FeatureJudgment) -> FeatureView<'a> {
+fn feature_view<'a>(
+    ck: &Checked,
+    cf: &'a CheckedFeature,
+    j: &'a FeatureJudgment,
+) -> FeatureView<'a> {
     let f = &cf.feature;
     FeatureView {
         path: cf.path.as_str(),
@@ -197,6 +211,7 @@ fn feature_view<'a>(cf: &'a CheckedFeature, j: &'a FeatureJudgment) -> FeatureVi
         satisfies: f.satisfies.as_slice(),
         procedures: &f.procedures,
         reviewed: f.reviewed.as_ref(),
+        current: review::feature_current(ck, cf),
         states: feature_states(j),
     }
 }
@@ -217,6 +232,16 @@ fn scenario_view<'a>(
         steps: &s.steps,
         results: &s.results,
         reviewed: s.reviewed.as_ref(),
+        expanded_steps: cs
+            .steps
+            .as_slice()
+            .iter()
+            .map(|step| ExpandedStepView {
+                text: &step.text,
+                procedure: step.procedure.as_deref(),
+            })
+            .collect(),
+        current: review::scenario_current(cf, cs),
         binding: cs.binding.as_ref().map(binding_view),
         states: scenario_states(j),
     }

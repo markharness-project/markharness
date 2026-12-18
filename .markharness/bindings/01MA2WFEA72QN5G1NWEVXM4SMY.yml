@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA72QN5G1NWEVXM4SMY
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_scenario_carries_expanded_steps
+  fingerprint: 24943ea9f55ea748d0549dab35bc34d712ea6ff07df03aea7865908c3b485ffa
