@@ -17,7 +17,7 @@ struct TestCase<'a> {
     feature_uid: &'a Uid,
     id: &'a DisplayId,
     title: &'a str,
-    steps: &'a [String],
+    steps: Vec<&'a str>,
     results: &'a [String],
 }
 
@@ -31,7 +31,7 @@ pub fn expected(ck: &Checked) -> BTreeMap<Uid, String> {
                 feature_uid: &feature.feature.uid,
                 id: &s.scenario.id,
                 title: &s.scenario.title,
-                steps: s.steps.as_slice(),
+                steps: s.steps.texts(),
                 results: &s.scenario.results,
             };
             let content =
