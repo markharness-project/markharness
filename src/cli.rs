@@ -408,8 +408,22 @@ fn review(
     }
 }
 
+fn load_checked_for_status(root: &std::path::Path, json: bool) -> Result<Checked, Exit> {
+    if !json {
+        return load_checked(root);
+    }
+    let ws = workspace::load(root).map_err(fail)?;
+    match check::check(root, ws) {
+        Err(CheckError::Structure(errors)) => {
+            println!("{}", status_json::render_errors(&errors));
+            Err(Exit::Findings)
+        }
+        other => report_check(other),
+    }
+}
+
 fn status(root: &std::path::Path, fail_on: &[State], json: bool) -> Exit {
-    let checked = match load_checked(root) {
+    let checked = match load_checked_for_status(root, json) {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
