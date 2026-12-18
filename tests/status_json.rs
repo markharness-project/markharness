@@ -8,6 +8,7 @@ use serde_json::Value;
 const U1: &str = "01J8AAAAAAAAAAAAAAAAAAAAAA";
 const U2: &str = "01J8BBBBBBBBBBBBBBBBBBBBBB";
 const U3: &str = "01J8CCCCCCCCCCCCCCCCCCCCCC";
+const U4: &str = "01J8DDDDDDDDDDDDDDDDDDDDDD";
 
 fn initialized() -> Repo {
     let repo = Repo::new();
@@ -177,4 +178,210 @@ fn json_requirement_carries_strictdoc_statement() {
     let req = element(&output, "requirements", U1);
     assert_eq!(req["statement"].as_str().unwrap().trim(), "本文A");
     assert_eq!(req["source"]["mid"], MID);
+}
+
+fn states<'a>(output: &'a Value, kind: &str, uid: &str) -> &'a Value {
+    &element(output, kind, uid)["states"]
+}
+
+#[test]
+fn json_requirement_carries_its_states() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        format!("{}unknowns: [不明点]\n", requirement(U2, "req-b")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U3, "feat-a", &format!("[{U2}]")),
+    );
+    let (_, output) = json_status(&repo, &[]);
+    assert_eq!(
+        states(&output, "requirements", U1),
+        &serde_json::json!([{"state": "unsatisfied"}])
+    );
+    assert_eq!(
+        states(&output, "requirements", U2),
+        &serde_json::json!([{"state": "accepted_with_unknowns"}])
+    );
+}
+
+#[test]
+fn json_suspect_is_given_per_requirement() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        requirement(U2, "req-b"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U3, "feat-a", &format!("[{U2}, {U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/sc-a.yml",
+        scenario(U4, "sc-a", "[手順]"),
+    );
+    assert_eq!(repo.run(&["bind", U4, "--mode", "manual"]).code, 0);
+    assert_eq!(
+        repo.run(&["review", "--all-unreviewed", "--by", "tester"])
+            .code,
+        0
+    );
+    for (uid, id) in [(U1, "req-a"), (U2, "req-b")] {
+        write(
+            &repo,
+            &format!(".markharness/requirements/{id}.yml"),
+            requirement(uid, id).replace("本文", "書き換えた本文"),
+        );
+    }
+    let (_, output) = json_status(&repo, &[]);
+    assert_eq!(
+        states(&output, "features", U3),
+        &serde_json::json!([
+            {"state": "suspect", "requirement": U1},
+            {"state": "suspect", "requirement": U2},
+        ])
+    );
+}
+
+#[test]
+fn json_unguaranteed_carries_reason() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-b/feature.yml",
+        feature(U3, "feat-b", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-b/sc-a.yml",
+        scenario(U4, "sc-a", "[手順]"),
+    );
+    let (_, output) = json_status(&repo, &[]);
+    let unguaranteed = |uid| {
+        let all = states(&output, "features", uid).as_array().unwrap();
+        all.iter()
+            .filter(|s| s["state"] == "unguaranteed")
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        unguaranteed(U2),
+        [serde_json::json!({"state": "unguaranteed", "reason": "no_scenario", "scenario": null})]
+    );
+    assert_eq!(
+        unguaranteed(U3),
+        [serde_json::json!({"state": "unguaranteed", "reason": "undeclared", "scenario": U4})]
+    );
+    assert_eq!(element(&output, "scenarios", U4)["binding"], Value::Null);
+}
+
+#[test]
+fn json_binding_stale_is_given_per_target() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/sc-a.yml",
+        scenario(U3, "sc-a", "[手順]"),
+    );
+    write(&repo, "first.txt", "kw one\n");
+    write(&repo, "second.txt", "kw two\n");
+    let bound = repo.run(&[
+        "bind",
+        U3,
+        "--mode",
+        "automated",
+        "--target",
+        "first.txt#kw",
+        "--target",
+        "second.txt#kw",
+    ]);
+    assert_eq!(bound.code, 0, "stderr: {}", bound.stderr);
+    write(&repo, "first.txt", "kw changed\n");
+    fs::remove_file(repo.path().join("second.txt")).unwrap();
+    let (_, output) = json_status(&repo, &[]);
+    let scenario = element(&output, "scenarios", U3);
+    let binding = &scenario["binding"];
+    assert_eq!(binding["path"], format!(".markharness/bindings/{U3}.yml"));
+    assert_eq!(binding["case_uid"], U3);
+    assert_eq!(binding["mode"], "automated");
+    assert_eq!(binding["targets"].as_array().unwrap().len(), 2);
+    assert_eq!(binding["targets"][0]["path"], "first.txt");
+    let stale: Vec<&Value> = scenario["states"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["state"] == "binding_stale")
+        .collect();
+    assert_eq!(
+        stale,
+        [
+            &serde_json::json!({
+                "state": "binding_stale", "path": "first.txt", "keyword": "kw",
+                "reason": "fingerprint_differs"
+            }),
+            &serde_json::json!({
+                "state": "binding_stale", "path": "second.txt", "keyword": "kw",
+                "reason": "not_regular_file"
+            }),
+        ]
+    );
+}
+
+#[test]
+fn json_fail_on_keeps_exit_code() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    let (run, output) = json_status(&repo, &["--fail-on", "unreviewed"]);
+    assert_eq!(run.code, 1);
+    assert!(
+        states(&output, "features", U2)
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!({"state": "unreviewed"}))
+    );
 }

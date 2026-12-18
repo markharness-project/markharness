@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA7R7NSW3N9EGTJTJH6
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_binding_stale_is_given_per_target
+  fingerprint: 6702232be057bd663557ae258185853329d79485bda3c89e90ce165ef3c2fa88

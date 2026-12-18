@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA8K3MCC9GRQ2JWYZHW
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_fail_on_keeps_exit_code
+  fingerprint: 6702232be057bd663557ae258185853329d79485bda3c89e90ce165ef3c2fa88

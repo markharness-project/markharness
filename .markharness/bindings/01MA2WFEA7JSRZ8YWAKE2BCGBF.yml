@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA7JSRZ8YWAKE2BCGBF
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_requirement_carries_its_states
+  fingerprint: 6702232be057bd663557ae258185853329d79485bda3c89e90ce165ef3c2fa88
