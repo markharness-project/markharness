@@ -13,7 +13,7 @@ use crate::model::{
     Source, Step, Target, TargetPath, Uid,
 };
 use crate::review::{self, FeatureCurrent, ScenarioCurrent};
-use crate::workspace::RelPath;
+use crate::workspace::{RelPath, StructureError};
 
 #[derive(Serialize)]
 struct Output<'a> {
@@ -139,6 +139,29 @@ impl From<StaleReason> for StaleReasonName {
             StaleReason::FingerprintDiffers => StaleReasonName::FingerprintDiffers,
         }
     }
+}
+
+#[derive(Serialize)]
+struct Errors<'a> {
+    errors: Vec<ErrorView<'a>>,
+}
+
+#[derive(Serialize)]
+struct ErrorView<'a> {
+    path: &'a str,
+    message: &'a str,
+}
+
+pub fn render_errors(errors: &[StructureError]) -> String {
+    let mut errors: Vec<_> = errors
+        .iter()
+        .map(|e| ErrorView {
+            path: e.path.as_str(),
+            message: &e.message,
+        })
+        .collect();
+    errors.sort_by_key(|e| e.path);
+    serde_json::to_string(&Errors { errors }).expect("the errors are always serializable")
 }
 
 pub fn render(checked: &Checked, report: &Report) -> String {

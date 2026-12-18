@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA83HRJFBQ4RC9TY5NB
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_structure_error_is_output_as_errors
+  fingerprint: 38892028633fec70a0c12c368928803d2ccf4c9f48cf35c7ae4a156acb238e64

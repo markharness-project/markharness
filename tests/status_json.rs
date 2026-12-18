@@ -503,3 +503,67 @@ fn json_dangling_points_to_missing_requirement() {
         Value::Null
     );
 }
+
+const MID_A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+fn with_strictdoc() -> Repo {
+    let repo = initialized();
+    write(
+        &repo,
+        "docs/req.sdoc",
+        format!(
+            "[DOCUMENT]\nTITLE: Fixture\nOPTIONS:\n  ENABLE_MID: True\n\n\
+             [REQUIREMENT]\nMID: {MID_A}\nSTATEMENT: 本文A\n"
+        ),
+    );
+    repo
+}
+
+#[test]
+fn json_structure_error_is_output_as_errors() {
+    let repo = with_strictdoc();
+    write(
+        &repo,
+        ".markharness/requirements/req-b.yml",
+        format!(
+            "uid: {U2}\nid: req-b\nstatus: accepted\norigin: o\nsource:\n  mid: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+        ),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        format!("{}bogus: 1\n", requirement(U1, "req-a")),
+    );
+    let (run, output) = json_status(&repo, &[]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert_eq!(output.as_object().unwrap().len(), 1);
+    let errors = output["errors"].as_array().unwrap();
+    let paths: Vec<&str> = errors.iter().map(|e| e["path"].as_str().unwrap()).collect();
+    assert_eq!(
+        paths,
+        [
+            ".markharness/requirements/req-a.yml",
+            ".markharness/requirements/req-b.yml"
+        ]
+    );
+    assert!(
+        errors
+            .iter()
+            .all(|e| !e["message"].as_str().unwrap().is_empty())
+    );
+}
+
+#[test]
+fn json_read_failure_outputs_nothing() {
+    let repo = with_strictdoc();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        format!("uid: {U1}\nid: req-a\nstatus: accepted\norigin: o\nsource:\n  mid: {MID_A}\n"),
+    );
+    let empty = tempfile::tempdir().unwrap();
+    let run = repo.run_with_path(empty.path(), &["status", "--json"]);
+    assert_eq!(run.code, 2);
+    assert_eq!(run.stdout, "");
+    assert!(run.stderr.contains("strictdoc"), "stderr: {}", run.stderr);
+}
