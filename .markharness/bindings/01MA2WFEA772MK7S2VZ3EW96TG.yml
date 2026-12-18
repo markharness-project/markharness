@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA772MK7S2VZ3EW96TG
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_requirement_carries_strictdoc_statement
+  fingerprint: aa0769c8985b7120f4738119643d966872011e0da80a3ab0b21f13655ffef170
