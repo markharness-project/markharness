@@ -93,7 +93,6 @@ fn record(
     Err(format!("{uid} is not the UID of a feature or a scenario"))
 }
 
-/// 現在の値から作る、Feature の `reviewed`(`by` を除く)。存在しない要求の値は `None`。
 #[derive(Serialize)]
 pub struct FeatureCurrent {
     pub description: String,
@@ -120,7 +119,6 @@ pub fn feature_current(ck: &Checked, cf: &CheckedFeature) -> FeatureCurrent {
     }
 }
 
-/// 現在の値から作る、Scenario の `reviewed`(`by` を除く)。
 #[derive(Serialize)]
 pub struct ScenarioCurrent {
     pub case_revision: String,

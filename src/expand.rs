@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 
 use crate::model::{Scenario, Step};
 
-/// 展開後の1つの手順。共通手順から来たときは、その名前を持つ。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExpandedStep {
     pub text: String,
