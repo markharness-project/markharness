@@ -1,0 +1,6 @@
+case_uid: 01MA2WFEA77S9WBQ51W3P6C9H0
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_lists_elements_without_states
+  fingerprint: aa0769c8985b7120f4738119643d966872011e0da80a3ab0b21f13655ffef170
