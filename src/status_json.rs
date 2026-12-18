@@ -1,4 +1,4 @@
-//! 形は `spec/Formatting.md` の「status --json の出力」に従う。
+//! 出力の形は、`spec/Formatting.md` の「status --json の出力」に従う。
 
 use std::collections::BTreeMap;
 
