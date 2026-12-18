@@ -9,8 +9,8 @@ use crate::judge::{
     self, FeatureJudgment, Report, RequirementEntry, ScenarioJudgment, StaleReason, Verification,
 };
 use crate::model::{
-    AuthoredBy, Binding, DisplayId, Keyword, Mode, RequirementStatus, Reviewed, ScenarioReviewed,
-    Source, Step, Target, TargetPath, Uid,
+    AuthoredBy, Binding, Body, DisplayId, Keyword, Mode, RequirementStatus, Reviewed,
+    ScenarioReviewed, Source, Step, Target, TargetPath, Uid,
 };
 use crate::review::{self, FeatureCurrent, ScenarioCurrent};
 use crate::workspace::{RelPath, StructureError};
@@ -44,7 +44,7 @@ struct FeatureView<'a> {
     authored_by: AuthoredBy,
     description: &'a str,
     satisfies: &'a [Uid],
-    procedures: &'a std::collections::BTreeMap<String, Vec<String>>,
+    procedures: &'a BTreeMap<String, Vec<String>>,
     reviewed: Option<&'a Reviewed>,
     current: FeatureCurrent,
     states: Vec<FeatureState<'a>>,
@@ -209,8 +209,8 @@ fn requirement_view<'a>(cr: &'a CheckedRequirement, j: &RequirementEntry) -> Req
         status: r.status,
         origin: &r.origin,
         source: match &r.body {
-            crate::model::Body::Source(s) => Some(s),
-            crate::model::Body::Statement(_) => None,
+            Body::Source(s) => Some(s),
+            Body::Statement(_) => None,
         },
         statement: &cr.statement,
         unknowns: &r.unknowns,
