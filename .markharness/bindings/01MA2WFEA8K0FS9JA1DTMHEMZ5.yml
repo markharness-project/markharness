@@ -3,4 +3,4 @@ mode: automated
 targets:
 - path: tests/status_json.rs
   keyword: json_read_failure_outputs_nothing
-  fingerprint: ec1fbbc46eacc5c5544db5bcc983371055c0707a13d3b8c78ee77b91ed2d2c21
+  fingerprint: 236f262134b6492ddad8fd009c1ea26363e5adac47fa0da390e7f499216e1f52

@@ -523,15 +523,15 @@ fn json_structure_error_is_output_as_errors() {
     let repo = with_strictdoc();
     write(
         &repo,
-        ".markharness/requirements/req-b.yml",
+        ".markharness/requirements/req-a.yml",
         format!(
-            "uid: {U2}\nid: req-b\nstatus: accepted\norigin: o\nsource:\n  mid: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+            "uid: {U1}\nid: req-a\nstatus: accepted\norigin: o\nsource:\n  mid: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
         ),
     );
     write(
         &repo,
-        ".markharness/requirements/req-a.yml",
-        format!("{}bogus: 1\n", requirement(U1, "req-a")),
+        ".markharness/requirements/req-b.yml",
+        format!("{}bogus: 1\n", requirement(U2, "req-b")),
     );
     let (run, output) = json_status(&repo, &[]);
     assert_eq!(run.code, 1, "stderr: {}", run.stderr);
