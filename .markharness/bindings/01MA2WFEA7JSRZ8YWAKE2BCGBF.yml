@@ -3,4 +3,4 @@ mode: automated
 targets:
 - path: tests/status_json.rs
   keyword: json_requirement_carries_its_states
-  fingerprint: 38892028633fec70a0c12c368928803d2ccf4c9f48cf35c7ae4a156acb238e64
+  fingerprint: ec1fbbc46eacc5c5544db5bcc983371055c0707a13d3b8c78ee77b91ed2d2c21

@@ -64,7 +64,6 @@ fn element<'a>(output: &'a Value, kind: &str, uid: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("{kind} {uid} is missing in {output}"))
 }
 
-/// 要求U1、Feature U2、Scenario U3を置き、Scenario を手動で検証すると宣言して、すべて確認する。
 fn reviewed_workspace() -> Repo {
     let repo = initialized();
     write(
