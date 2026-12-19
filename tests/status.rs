@@ -867,7 +867,7 @@ fn without_kind(text: &str) -> String {
         })
 }
 
-/// 括弧書きの理由(入れ子を含む)を、直前の空白ごと除く。
+/// 括弧書きの理由を、直前の空白ごと除く。
 fn without_reasons(text: &str) -> String {
     let mut out = String::new();
     let mut depth = 0;

@@ -288,7 +288,7 @@ fn judge_scenario(
                     targets
                         .as_slice()
                         .iter()
-                        .filter_map(|t| stale_target(t, observed.get(&t.path)?))
+                        .filter_map(|t| stale_target(t, &observed[&t.path]))
                         .collect()
                 }),
             },
@@ -335,7 +335,7 @@ fn binding_reasons(
             .as_slice()
             .iter()
             .find(|r| r.path == t.path && r.keyword == t.keyword);
-        let (Some(recorded), Some(Observed::Stored(bytes))) = (recorded, observations.get(&t.path))
+        let (Some(recorded), Observed::Stored(bytes)) = (recorded, &observations[&t.path])
         else {
             continue;
         };
