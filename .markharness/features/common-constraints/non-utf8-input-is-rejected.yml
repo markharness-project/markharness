@@ -20,10 +20,10 @@ reviewed:
     targets:
     - path: tests/status.rs
       keyword: fn utf16_with_bom_is_rejected_as_not_utf8(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/status.rs
       keyword: fn invalid_utf8_bytes_are_rejected_as_not_utf8(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/apply.rs
       keyword: fn an_input_that_is_not_utf8_is_a_structure_error(
       fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

@@ -19,13 +19,13 @@ reviewed:
     targets:
     - path: tests/status.rs
       keyword: fn accepted_requirement_without_feature_is_unsatisfied(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/status.rs
       keyword: fn unsatisfied_does_not_stop_without_fail_on(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/status.rs
       keyword: fn proposed_and_rejected_requirements_are_not_unsatisfied(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/status.rs
       keyword: fn satisfied_requirement_passes_fail_on(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

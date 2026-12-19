@@ -1010,7 +1010,7 @@ fn moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed(
     );
     assert!(
         run.stdout
-            .contains("unreviewed (the feature differs from the reviewed one)"),
+            .contains("unreviewed (the scenario belongs to another feature than the reviewed one)"),
         "{}",
         run.stdout
     );

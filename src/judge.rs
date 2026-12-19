@@ -106,7 +106,7 @@ impl BindingKind {
 
     pub fn as_str(self) -> &'static str {
         match self {
-            BindingKind::None => "none",
+            BindingKind::None => "undeclared",
             BindingKind::Manual => "manual",
             BindingKind::Automated => "automated",
         }

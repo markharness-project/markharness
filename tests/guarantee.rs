@@ -439,7 +439,7 @@ fn binding_after_the_review_makes_the_scenario_unreviewed() {
     bind(&repo, &uids[0], &["t.txt#kw"]);
     assert_unreviewed_for(
         &unreviewed_status(&repo, "false"),
-        "the verification changed from none to automated",
+        "the verification changed from undeclared to automated",
     );
 }
 
