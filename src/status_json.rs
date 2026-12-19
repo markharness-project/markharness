@@ -6,13 +6,14 @@ use serde::Serialize;
 
 use crate::check::{Checked, CheckedFeature, CheckedRequirement, CheckedScenario};
 use crate::judge::{
-    self, FeatureJudgment, Report, RequirementEntry, ScenarioJudgment, StaleReason, Verification,
+    self, BindingKind, Change, FeatureJudgment, Observations, Report, RequirementEntry,
+    ScenarioJudgment, StaleReason, Unreviewed, Verification,
 };
 use crate::model::{
     AuthoredBy, Binding, Body, DisplayId, Keyword, Mode, RequirementStatus, Reviewed,
     ScenarioReviewed, Source, Step, Target, TargetPath, Uid,
 };
-use crate::review::{self, FeatureCurrent, ScenarioCurrent};
+use crate::review::{self, BindingRecord, FeatureCurrent, ScenarioCurrent};
 use crate::workspace::{RelPath, StructureError};
 
 #[derive(Serialize)]
@@ -60,11 +61,34 @@ struct ScenarioView<'a> {
     feature: &'a Uid,
     steps: &'a [Step],
     results: &'a [String],
-    reviewed: Option<&'a ScenarioReviewed>,
+    reviewed: Option<ScenarioReviewedView<'a>>,
     expanded_steps: Vec<ExpandedStepView<'a>>,
     current: ScenarioCurrent,
     binding: Option<BindingView<'a>>,
     states: Vec<ScenarioState<'a>>,
+}
+
+#[derive(Serialize)]
+struct ScenarioReviewedView<'a> {
+    by: &'a str,
+    case_revision: &'a str,
+    feature_uid: &'a Uid,
+    feature_description: &'a str,
+    authored_by: AuthoredBy,
+    binding: Option<BindingRecord>,
+}
+
+impl<'a> ScenarioReviewedView<'a> {
+    fn of(r: &'a ScenarioReviewed) -> Self {
+        ScenarioReviewedView {
+            by: &r.by,
+            case_revision: &r.case_revision,
+            feature_uid: &r.feature_uid,
+            feature_description: &r.feature_description,
+            authored_by: r.authored_by,
+            binding: r.binding.as_ref().map(BindingRecord::of_reviewed),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -114,13 +138,30 @@ enum UnguaranteedReason {
 #[derive(Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 enum ScenarioState<'a> {
-    Unreviewed,
+    Unreviewed {
+        reason: UnreviewedReason,
+        path: Option<&'a TargetPath>,
+        reviewed: Option<&'static str>,
+        now: Option<&'static str>,
+    },
     Suspect,
     BindingStale {
         path: &'a TargetPath,
         keyword: &'a Keyword,
         reason: StaleReasonName,
     },
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+enum UnreviewedReason {
+    NotReviewed,
+    CaseRevision,
+    Feature,
+    AuthoredBy,
+    Verification,
+    Targets,
+    Content,
 }
 
 #[derive(Serialize)]
@@ -162,7 +203,7 @@ pub fn render_errors(errors: &[StructureError]) -> String {
     serde_json::to_string(&Errors { errors }).expect("the errors are always serializable")
 }
 
-pub fn render(checked: &Checked, report: &Report) -> String {
+pub fn render(checked: &Checked, report: &Report, observations: &Observations) -> String {
     let requirement_judgments: BTreeMap<_, _> =
         report.requirements.iter().map(|j| (&j.uid, j)).collect();
     let feature_judgments: BTreeMap<_, _> = report.features.iter().map(|j| (&j.uid, j)).collect();
@@ -186,7 +227,7 @@ pub fn render(checked: &Checked, report: &Report) -> String {
             let judgments = &scenario_judgments;
             f.scenarios
                 .iter()
-                .map(move |s| scenario_view(f, s, judgments[&s.scenario.uid]))
+                .map(move |s| scenario_view(f, s, judgments[&s.scenario.uid], observations))
         })
         .collect();
     scenarios.sort_by_key(|v| v.path);
@@ -241,6 +282,7 @@ fn scenario_view<'a>(
     cf: &'a CheckedFeature,
     cs: &'a CheckedScenario,
     j: &'a ScenarioJudgment,
+    observations: &Observations,
 ) -> ScenarioView<'a> {
     let s = &cs.scenario;
     ScenarioView {
@@ -252,7 +294,7 @@ fn scenario_view<'a>(
         feature: &cf.feature.uid,
         steps: &s.steps,
         results: &s.results,
-        reviewed: s.reviewed.as_ref(),
+        reviewed: s.reviewed.as_ref().map(ScenarioReviewedView::of),
         expanded_steps: cs
             .steps
             .as_slice()
@@ -262,7 +304,7 @@ fn scenario_view<'a>(
                 procedure: step.procedure.as_deref(),
             })
             .collect(),
-        current: review::scenario_current(cf, cs),
+        current: review::scenario_current(cf, cs, observations),
         binding: cs.binding.as_ref().map(binding_view),
         states: scenario_states(j),
     }
@@ -329,8 +371,10 @@ fn feature_states(j: &FeatureJudgment) -> Vec<FeatureState<'_>> {
 
 fn scenario_states(j: &ScenarioJudgment) -> Vec<ScenarioState<'_>> {
     let mut states = Vec::new();
-    if j.unreviewed.is_some() {
-        states.push(ScenarioState::Unreviewed);
+    match &j.unreviewed {
+        None => {}
+        Some(Unreviewed::NotReviewed) => states.push(unreviewed(UnreviewedReason::NotReviewed)),
+        Some(Unreviewed::Changed(changes)) => states.extend(changes.iter().map(change_state)),
     }
     if j.suspect {
         states.push(ScenarioState::Suspect);
@@ -343,4 +387,34 @@ fn scenario_states(j: &ScenarioJudgment) -> Vec<ScenarioState<'_>> {
         }));
     }
     states
+}
+
+fn unreviewed(reason: UnreviewedReason) -> ScenarioState<'static> {
+    ScenarioState::Unreviewed {
+        reason,
+        path: None,
+        reviewed: None,
+        now: None,
+    }
+}
+
+fn change_state(change: &Change) -> ScenarioState<'_> {
+    match change {
+        Change::CaseRevision => unreviewed(UnreviewedReason::CaseRevision),
+        Change::Feature => unreviewed(UnreviewedReason::Feature),
+        Change::AuthoredBy => unreviewed(UnreviewedReason::AuthoredBy),
+        Change::Targets => unreviewed(UnreviewedReason::Targets),
+        Change::Verification { reviewed, now } => ScenarioState::Unreviewed {
+            reason: UnreviewedReason::Verification,
+            path: None,
+            reviewed: Some(BindingKind::as_str(*reviewed)),
+            now: Some(BindingKind::as_str(*now)),
+        },
+        Change::Content(path) => ScenarioState::Unreviewed {
+            reason: UnreviewedReason::Content,
+            path: Some(path),
+            reviewed: None,
+            now: None,
+        },
+    }
 }

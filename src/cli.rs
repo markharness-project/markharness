@@ -437,7 +437,7 @@ fn status(root: &std::path::Path, fail_on: &[State], json: bool) -> Exit {
     };
     let report = judge::judge(&checked, Some(&observations));
     if json {
-        println!("{}", status_json::render(&checked, &report));
+        println!("{}", status_json::render(&checked, &report, &observations));
     } else {
         print_report(&report);
     }
