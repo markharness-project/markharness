@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/solo_roundtrip.rs
   keyword: fn the_review_remains_across_release_tags(
-  fingerprint: 1b7677cf181f6ead5737836c1d15f5a22fe75ca21de37c9ab02353acca52d068

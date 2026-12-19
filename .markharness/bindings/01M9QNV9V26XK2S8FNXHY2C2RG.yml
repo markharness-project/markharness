@@ -2,5 +2,4 @@ case_uid: 01M9QNV9V26XK2S8FNXHY2C2RG
 mode: automated
 targets:
 - path: tests/guarantee.rs
-  keyword: fn a_work_tree_made_crlf_only_by_autocrlf_is_not_stale(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
+  keyword: fn a_work_tree_made_crlf_only_by_autocrlf_keeps_the_review(

@@ -1,0 +1,24 @@
+uid: 01M9QNV9V2H9EMKGYPH4JBDTTA
+id: bom-on-target-makes-scenario-unreviewed
+title: 確認のあとに検証先ファイルに BOM を付けると、unreviewed になる
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 検証先ファイルの先頭に、BOM だけを付ける
+- use: status
+results:
+- 検証先のテストの内容が確認時と違うので、その Scenario が unreviewed になる
+- 理由に、検証先のテストの内容が違うことと、その path が出る
+reviewed:
+  by: M.Yusuke
+  case_revision: 1e2b5d3037360066984dbbf5c426656c4ad4c3541a4c2806ce9cb5cad7dcb95f
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn adding_only_a_bom_to_a_target_makes_the_scenario_unreviewed(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

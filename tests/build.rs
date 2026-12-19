@@ -302,9 +302,7 @@ fn a_stored_manual_binding_with_targets_is_rejected_by_build() {
     write(
         &repo,
         &format!(".markharness/bindings/{uid}.yml"),
-        format!(
-            "case_uid: {uid}\nmode: manual\ntargets:\n- path: t.txt\n  keyword: k\n  fingerprint: f\n"
-        ),
+        format!("case_uid: {uid}\nmode: manual\ntargets:\n- path: t.txt\n  keyword: k\n"),
     );
     assert_build_rejects_without_touching_generated(&repo, &uid);
 }

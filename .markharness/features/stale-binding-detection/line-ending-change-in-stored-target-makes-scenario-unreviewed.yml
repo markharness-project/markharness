@@ -1,0 +1,23 @@
+uid: 01M9QNV9V2HWFDG119S9B9HEAR
+id: line-ending-change-in-stored-target-makes-scenario-unreviewed
+title: 確認のあとに検証先ファイルの格納内容の改行コードを変えると、unreviewed になる
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 検証先ファイルの格納内容の改行コードだけを変更する(CRLF ↔ LF)
+- use: status
+results:
+- その Scenario が unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: f094c3fab5892761b39782134379ec6d5ce0e95e458a0a48b9683775a7a9b584
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn changing_only_the_line_endings_of_the_stored_content_makes_the_scenario_unreviewed(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

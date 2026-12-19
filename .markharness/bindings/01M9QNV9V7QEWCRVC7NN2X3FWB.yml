@@ -3,10 +3,7 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
 - path: tests/status.rs
   keyword: fn fail_on_with_unknown_state_name_is_rejected_with_2(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn rejection_takes_precedence_over_structure_errors(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

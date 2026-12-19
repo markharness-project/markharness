@@ -1,7 +1,6 @@
 use std::path::Path;
 
 use crate::check::Checked;
-use crate::fingerprint;
 use crate::git::Observed;
 use crate::model::{Binding, Keyword, Mode, Target, TargetPath, Targets, Uid};
 use crate::plan::{Op, Plan};
@@ -10,7 +9,6 @@ use crate::workspace::RelPath;
 pub enum Request {
     Manual,
     Automated(Vec<(TargetPath, Keyword)>),
-    Refresh,
 }
 
 pub struct Bound {
@@ -30,7 +28,6 @@ pub struct Declaration<'a> {
 enum Kind {
     Manual,
     Automated,
-    Refresh,
 }
 
 pub fn declare<'a>(
@@ -45,22 +42,6 @@ pub fn declare<'a>(
     let (kind, wanted) = match request {
         Request::Manual => (Kind::Manual, Vec::new()),
         Request::Automated(wanted) => (Kind::Automated, wanted),
-        Request::Refresh => match existing {
-            Some(Mode::Automated(targets)) => (
-                Kind::Refresh,
-                targets
-                    .as_slice()
-                    .iter()
-                    .map(|t| (t.path.clone(), t.keyword.clone()))
-                    .collect(),
-            ),
-            Some(Mode::Manual) => {
-                return Err(format!(
-                    "the binding of {case_uid} is manual; `--refresh` needs `mode: automated`"
-                ));
-            }
-            None => return Err(format!("{case_uid} has no binding to refresh")),
-        },
     };
     Ok(Declaration {
         scenario_id: scenario.scenario.id.to_string(),
@@ -83,7 +64,7 @@ impl Declaration<'_> {
     pub fn finish(self, root: &Path, observed: Vec<Observed>) -> Result<Bound, String> {
         let mode = match self.kind {
             Kind::Manual => Mode::Manual,
-            Kind::Automated | Kind::Refresh => {
+            Kind::Automated => {
                 let mut targets = Vec::new();
                 for ((path, keyword), seen) in self.wanted.into_iter().zip(observed) {
                     let stored = match seen {
@@ -98,11 +79,7 @@ impl Declaration<'_> {
                             keyword.to_string()
                         ));
                     }
-                    targets.push(Target {
-                        fingerprint: fingerprint::of_stored(&stored),
-                        path,
-                        keyword,
-                    });
+                    targets.push(Target { path, keyword });
                 }
                 Mode::Automated(Targets::try_from(targets)?)
             }
@@ -115,7 +92,6 @@ impl Declaration<'_> {
         .expect("a binding is always serializable");
         let dir = file.parent().expect("a binding file has a directory");
         let verb = match (self.kind, self.exists) {
-            (Kind::Refresh, _) => "refreshed",
             (_, true) => "updated",
             (_, false) => "created",
         };

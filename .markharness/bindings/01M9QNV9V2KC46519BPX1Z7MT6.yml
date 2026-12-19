@@ -2,5 +2,4 @@ case_uid: 01M9QNV9V2KC46519BPX1Z7MT6
 mode: automated
 targets:
 - path: tests/guarantee.rs
-  keyword: fn changing_the_whitespace_runs_of_a_target_makes_the_binding_stale(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
+  keyword: fn changing_the_whitespace_runs_of_a_target_makes_the_scenario_unreviewed(

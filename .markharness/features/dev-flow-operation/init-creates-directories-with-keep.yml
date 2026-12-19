@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
   feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/init.rs
+      keyword: fn init_adds_missing_keep_to_existing_directories(
+      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786

@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/bind.rs
   keyword: fn new_targets_replace_the_old_ones_and_manual_removes_them(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
 - path: tests/bind.rs
   keyword: fn declaring_the_same_content_again_changes_nothing(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

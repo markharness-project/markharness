@@ -2,5 +2,4 @@ case_uid: 01M9QNV9V26G4B9HTEW4KEKSDC
 mode: automated
 targets:
 - path: tests/guarantee.rs
-  keyword: fn deleting_the_keyword_from_a_target_makes_the_binding_stale(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
+  keyword: fn deleting_the_keyword_makes_the_binding_stale_and_the_scenario_unreviewed(

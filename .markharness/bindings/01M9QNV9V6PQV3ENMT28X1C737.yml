@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/bind.rs
   keyword: fn wrong_targets_and_scenarios_are_rejected_without_writing(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
 - path: tests/bind.rs
   keyword: fn the_uid_of_a_feature_is_not_a_scenario(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

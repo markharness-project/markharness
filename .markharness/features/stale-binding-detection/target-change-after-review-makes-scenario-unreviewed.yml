@@ -1,0 +1,25 @@
+uid: 01MA7R0QPGNDD50TAJ2WDX7TBN
+id: target-change-after-review-makes-scenario-unreviewed
+title: 確認のあとに検証先を変えると、unreviewed になる
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 同じファイルのまま、keyword だけを変えて、bind --mode automated --target <path>#<keyword> を実行する
+- use: status
+results:
+- その Scenario が unreviewed になる
+- 理由に、検証先が確認時と違うことが出る
+- 検証先を足したときと、消したときも同じである
+reviewed:
+  by: M.Yusuke
+  case_revision: 8b8bc8d5cd3864a4e3e6471855521dfb8b0c7617e67e499b7a6b1db477a20811
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn changing_the_targets_after_the_review_makes_the_scenario_unreviewed(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

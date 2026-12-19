@@ -1,10 +1,12 @@
 case_uid: 01M9QNV9V2KC46519BPX1Z7MT6
-case_revision: 6ce055054c3f6f23c7a5837249d63d05384c9267029ba162f7d2f79078647e30
+case_revision: 035cabc2bab56ecd2544e4fdc910333ec881cdf9c758490f27a2b97ebea38038
 feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-id: consecutive-spaces-in-target-make-binding-stale
-title: 検証先ファイルの連続空白を変えると、binding_stale になる
+id: consecutive-spaces-in-target-make-scenario-unreviewed
+title: 確認のあとに検証先ファイルの連続空白を変えると、unreviewed になる
 steps:
+- bind --mode automated --target <path>#<keyword> を実行する
+- その Scenario の UID を指定して review を実行する
 - 検証先ファイルの連続空白を変更する("A  B" → "A B")
 - status を実行する
 results:
-- テストデータや期待値の文字列を含め、binding_stale になる
+- テストデータや期待値の文字列の空白も内容として比べ、その Scenario が unreviewed になる

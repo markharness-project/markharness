@@ -1,0 +1,5 @@
+case_uid: 01MA7R0QPH8V7AZFHP1W24Y207
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn a_bulk_review_skips_a_scenario_whose_target_is_missing_and_reviews_the_rest(

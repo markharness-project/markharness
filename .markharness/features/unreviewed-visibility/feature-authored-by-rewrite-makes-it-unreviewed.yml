@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9SSZT8YDG929454FA
   feature_description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn rewriting_authored_by_from_ai_to_human_makes_the_feature_unreviewed(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
