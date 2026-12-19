@@ -332,7 +332,7 @@ fn json_binding_stale_is_given_per_target() {
         "second.txt#kw",
     ]);
     assert_eq!(bound.code, 0, "stderr: {}", bound.stderr);
-    write(&repo, "first.txt", "kw changed\n");
+    write(&repo, "first.txt", "changed\n");
     fs::remove_file(repo.path().join("second.txt")).unwrap();
     let (_, output) = json_status(&repo, &[]);
     let scenario = element(&output, "scenarios", U3);
@@ -353,7 +353,7 @@ fn json_binding_stale_is_given_per_target() {
         [
             &serde_json::json!({
                 "state": "binding_stale", "path": "first.txt", "keyword": "kw",
-                "reason": "fingerprint_differs"
+                "reason": "keyword_not_found"
             }),
             &serde_json::json!({
                 "state": "binding_stale", "path": "second.txt", "keyword": "kw",
@@ -565,4 +565,124 @@ fn json_read_failure_outputs_nothing() {
     assert_eq!(run.code, 2);
     assert_eq!(run.stdout, "");
     assert!(run.stderr.contains("strictdoc"), "stderr: {}", run.stderr);
+}
+
+fn reviewed_automated_workspace() -> Repo {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/sc-a.yml",
+        scenario(U3, "sc-a", "[手順]"),
+    );
+    write(&repo, "target.txt", "kw one\n");
+    let bound = repo.run(&[
+        "bind",
+        U3,
+        "--mode",
+        "automated",
+        "--target",
+        "target.txt#kw",
+    ]);
+    assert_eq!(bound.code, 0, "stderr: {}", bound.stderr);
+    let review = repo.run(&["review", "--all-unreviewed", "--by", "tester"]);
+    assert_eq!(review.code, 0, "stderr: {}", review.stderr);
+    repo
+}
+
+fn unreviewed_states<'a>(output: &'a Value, uid: &str) -> Vec<&'a Value> {
+    states(output, "scenarios", uid)
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s["state"] == "unreviewed")
+        .collect()
+}
+
+#[test]
+fn json_unreviewed_is_given_per_reason() {
+    let repo = reviewed_automated_workspace();
+    let path = repo.path().join(".markharness/features/feat-a/sc-a.yml");
+    let stored = fs::read_to_string(&path).unwrap();
+    fs::write(&path, stored.replacen("手順", "別の手順", 1)).unwrap();
+    write(&repo, "target.txt", "kw changed\n");
+    let (_, output) = json_status(&repo, &[]);
+    assert_eq!(
+        unreviewed_states(&output, U3),
+        [
+            &serde_json::json!({
+                "state": "unreviewed", "reason": "case_revision",
+                "path": null, "reviewed": null, "now": null
+            }),
+            &serde_json::json!({
+                "state": "unreviewed", "reason": "content",
+                "path": "target.txt", "reviewed": null, "now": null
+            }),
+        ]
+    );
+    let sc = element(&output, "scenarios", U3);
+    assert_ne!(
+        sc["current"]["binding"]["targets"][0]["fingerprint"],
+        sc["reviewed"]["binding"]["targets"][0]["fingerprint"]
+    );
+}
+
+#[test]
+fn json_unreviewed_verification_carries_kinds() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/feature.yml",
+        feature(U2, "feat-a", &format!("[{U1}]")),
+    );
+    write(
+        &repo,
+        ".markharness/features/feat-a/sc-a.yml",
+        scenario(U3, "sc-a", "[手順]"),
+    );
+    let review = repo.run(&["review", "--all-unreviewed", "--by", "tester"]);
+    assert_eq!(review.code, 0, "stderr: {}", review.stderr);
+    assert_eq!(repo.run(&["bind", U3, "--mode", "manual"]).code, 0);
+    let (_, output) = json_status(&repo, &[]);
+    assert_eq!(
+        unreviewed_states(&output, U3),
+        [&serde_json::json!({
+            "state": "unreviewed", "reason": "verification",
+            "path": null, "reviewed": "undeclared", "now": "manual"
+        })]
+    );
+    let sc = element(&output, "scenarios", U3);
+    assert_eq!(sc["reviewed"]["binding"], Value::Null);
+    assert_eq!(sc["current"]["binding"]["mode"], "manual");
+}
+
+#[test]
+fn json_current_binding_of_missing_target_is_null() {
+    let repo = reviewed_automated_workspace();
+    fs::remove_file(repo.path().join("target.txt")).unwrap();
+    let (_, output) = json_status(&repo, &[]);
+    let sc = element(&output, "scenarios", U3);
+    let current = &sc["current"]["binding"]["targets"][0];
+    assert_eq!(current["path"], "target.txt");
+    assert_eq!(current["keyword"], "kw");
+    assert_eq!(current["fingerprint"], Value::Null);
+    assert!(
+        sc["reviewed"]["binding"]["targets"][0]["fingerprint"]
+            .as_str()
+            .is_some()
+    );
 }

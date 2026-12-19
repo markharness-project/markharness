@@ -9,8 +9,8 @@ use crate::fingerprint;
 use crate::git::Observed;
 use crate::judge::{Observations, Report, State};
 use crate::model::{
-    AuthoredBy, Mode, Reviewed, ReviewedBinding, ReviewedTarget, ScenarioReviewed, TargetPath,
-    Targets, Uid,
+    AuthoredBy, Keyword, Mode, Reviewed, ReviewedBinding, ReviewedTarget, ScenarioReviewed,
+    TargetPath, Targets, Uid,
 };
 use crate::plan::{Op, Plan};
 
@@ -157,14 +157,86 @@ pub struct ScenarioCurrent {
     pub feature_uid: Uid,
     pub feature_description: String,
     pub authored_by: AuthoredBy,
+    pub binding: Option<BindingRecord>,
 }
 
-pub fn scenario_current(cf: &CheckedFeature, cs: &CheckedScenario) -> ScenarioCurrent {
+/// status --json で、確認記録と現在の値に共通して出す Binding の形。
+#[derive(Serialize)]
+pub struct BindingRecord {
+    pub mode: &'static str,
+    pub targets: Option<Vec<TargetRecord>>,
+}
+
+#[derive(Serialize)]
+pub struct TargetRecord {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub fingerprint: Option<String>,
+}
+
+impl BindingRecord {
+    pub fn of_reviewed(b: &ReviewedBinding) -> BindingRecord {
+        match &b.mode {
+            Mode::Manual => BindingRecord {
+                mode: "manual",
+                targets: None,
+            },
+            Mode::Automated(targets) => BindingRecord {
+                mode: "automated",
+                targets: Some(
+                    targets
+                        .as_slice()
+                        .iter()
+                        .map(|t| TargetRecord {
+                            path: t.path.clone(),
+                            keyword: t.keyword.clone(),
+                            fingerprint: Some(t.fingerprint.clone()),
+                        })
+                        .collect(),
+                ),
+            },
+        }
+    }
+}
+
+fn current_binding(cs: &CheckedScenario, observations: &Observations) -> Option<BindingRecord> {
+    let binding = cs.binding.as_ref()?;
+    Some(match &binding.mode {
+        Mode::Manual => BindingRecord {
+            mode: "manual",
+            targets: None,
+        },
+        Mode::Automated(targets) => BindingRecord {
+            mode: "automated",
+            targets: Some(
+                targets
+                    .as_slice()
+                    .iter()
+                    .map(|t| TargetRecord {
+                        path: t.path.clone(),
+                        keyword: t.keyword.clone(),
+                        fingerprint: match &observations[&t.path] {
+                            Observed::Stored(bytes) => Some(fingerprint::of_stored(bytes)),
+                            Observed::NotRegularFile(_) => None,
+                        },
+                    })
+                    .collect(),
+            ),
+        },
+    })
+}
+
+pub fn scenario_current(
+    cf: &CheckedFeature,
+    cs: &CheckedScenario,
+    observations: &Observations,
+) -> ScenarioCurrent {
     ScenarioCurrent {
         case_revision: fingerprint::case_revision(&cs.steps, &cs.scenario.results),
         feature_uid: cf.feature.uid.clone(),
         feature_description: fingerprint::of_text(&cf.feature.description),
         authored_by: cs.scenario.authored_by,
+        binding: current_binding(cs, observations),
     }
 }
 
@@ -248,7 +320,7 @@ fn record_scenario(
             })
         }
     };
-    let current = scenario_current(cf, cs);
+    let current = scenario_current(cf, cs, observations);
     let mut reviewed = scenario.clone();
     reviewed.reviewed = Some(ScenarioReviewed {
         by: reviewer.to_string(),
