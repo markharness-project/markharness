@@ -364,16 +364,8 @@ fn review(
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    // 検証先を読むのは、確認する Scenario の検証先だけ。
-    // `--all-unreviewed` は、内容の違いによる unreviewed を選ぶので、すべての検証先を読む。
     let unobserved = judge::judge(&checked, None);
-    let paths = if all_unreviewed {
-        judge::automated_targets(&checked)
-    } else {
-        let suspects = review::selected(&unobserved, false, all_suspect);
-        let wanted: Vec<Uid> = uids.iter().chain(&suspects).cloned().collect();
-        review::automated_targets_of(&checked, &wanted)
-    };
+    let paths = review::targets_to_read(&checked, &unobserved, uids, all_unreviewed, all_suspect);
     let observations = match observe_paths(root, paths) {
         Ok(observations) => observations,
         Err(e) => return fail(e),
@@ -435,7 +427,6 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
     }
 }
 
-/// 検証先を1度だけ観測する。検証先が無ければ、Git を使わない。
 fn observe_paths(
     root: &std::path::Path,
     paths: BTreeSet<&TargetPath>,
@@ -560,9 +551,8 @@ fn feature_rows_under(
         ));
         for s in scenarios.into_iter().filter(|s| s.has_state()) {
             let mut marks = Vec::new();
-            if !s.unreviewed.is_empty() {
-                let reasons: Vec<String> = s.unreviewed.iter().map(unreviewed_reason).collect();
-                marks.push(format!("unreviewed ({})", reasons.join("; ")));
+            if let Some(unreviewed) = &s.unreviewed {
+                marks.push(format!("unreviewed ({})", unreviewed_reasons(unreviewed)));
             }
             if s.suspect {
                 marks.push(
@@ -591,10 +581,19 @@ fn feature_rows_under(
     rows
 }
 
-fn unreviewed_reason(reason: &judge::UnreviewedReason) -> String {
-    use judge::UnreviewedReason::*;
-    match reason {
-        NotReviewed => "not reviewed".to_string(),
+fn unreviewed_reasons(unreviewed: &judge::Unreviewed) -> String {
+    match unreviewed {
+        judge::Unreviewed::NotReviewed => "not reviewed".to_string(),
+        judge::Unreviewed::Changed(changes) => {
+            let reasons: Vec<String> = changes.iter().map(change_reason).collect();
+            reasons.join("; ")
+        }
+    }
+}
+
+fn change_reason(change: &judge::Change) -> String {
+    use judge::Change::*;
+    match change {
         CaseRevision => "the steps or results differ from the reviewed ones".to_string(),
         Feature => "the feature differs from the reviewed one".to_string(),
         AuthoredBy => "authored_by differs from the reviewed one".to_string(),

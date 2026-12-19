@@ -45,8 +45,22 @@ pub enum Request {
     Swept(Uid),
 }
 
-/// 確認する Scenario のうち、`mode: automated` の Binding を持つものの検証先。
-pub fn automated_targets_of<'a>(ck: &'a Checked, uids: &[Uid]) -> BTreeSet<&'a TargetPath> {
+pub fn targets_to_read<'a>(
+    ck: &'a Checked,
+    unobserved: &Report,
+    uids: &[Uid],
+    all_unreviewed: bool,
+    all_suspect: bool,
+) -> BTreeSet<&'a TargetPath> {
+    if all_unreviewed {
+        return crate::judge::automated_targets(ck);
+    }
+    let suspects = selected(unobserved, false, all_suspect);
+    let wanted: Vec<Uid> = uids.iter().chain(&suspects).cloned().collect();
+    automated_targets_of(ck, &wanted)
+}
+
+fn automated_targets_of<'a>(ck: &'a Checked, uids: &[Uid]) -> BTreeSet<&'a TargetPath> {
     uids.iter()
         .filter_map(|uid| ck.scenario(uid))
         .filter_map(|(_, cs)| match cs.binding.as_ref().map(|b| &b.mode) {

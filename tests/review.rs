@@ -758,13 +758,10 @@ fn a_scenario_review_is_recorded_for_the_current_expanded_steps() {
     assert!(read(&repo, SCENARIO_FILE).contains(&format!("case_revision: {expected}")));
 }
 
-// ---- 確認時の Binding の記録 ----
-
 const U6: &str = "01J8FFFFFFFFFFFFFFFFFFFFFF";
 const SCENARIO_FILE_B: &str = ".markharness/features/feat-a/sc-b.yml";
-// "a kw\n" と "b kw2\n" の SHA-256。
-const FP_A: &str = "af5c3091aaf0c60dead518386c352d0de070a8e96b57384ae3a459cdbc74a1f5";
-const FP_B: &str = "eeecba10b92c9926d2a09b2511926c7f160428eaf57d7353ffec5367c86d6858";
+const SHA256_OF_A_KW: &str = "af5c3091aaf0c60dead518386c352d0de070a8e96b57384ae3a459cdbc74a1f5";
+const SHA256_OF_B_KW2: &str = "eeecba10b92c9926d2a09b2511926c7f160428eaf57d7353ffec5367c86d6858";
 
 fn bind_ok(repo: &Repo, args: &[&str]) {
     let mut full = vec!["bind"];
@@ -803,7 +800,7 @@ fn review_records_the_mode_and_the_fingerprint_of_each_target() {
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     let expected = format!(
         "  binding:\n    mode: automated\n    targets:\n    - path: a.txt\n      keyword: kw\n      \
-         fingerprint: {FP_A}\n    - path: b.txt\n      keyword: kw2\n      fingerprint: {FP_B}\n"
+         fingerprint: {SHA256_OF_A_KW}\n    - path: b.txt\n      keyword: kw2\n      fingerprint: {SHA256_OF_B_KW2}\n"
     );
     assert!(
         read(&repo, SCENARIO_FILE).ends_with(&expected),

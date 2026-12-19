@@ -217,7 +217,6 @@ fn review_all(repo: &Repo, autocrlf: &str) {
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
 }
 
-/// `t.txt` を `kw` の検証先として bind し、確認する。
 fn reviewed(content: impl AsRef<[u8]>) -> Repo {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "t.txt", content);
@@ -236,7 +235,6 @@ fn scenario_row(run: &Run) -> Option<&str> {
         .find(|l| l.starts_with("    scenario scn-a"))
 }
 
-/// Scenario の行の `unreviewed (...)`。
 fn unreviewed_mark(run: &Run) -> Option<&str> {
     let row = scenario_row(run)?;
     let start = row.find("unreviewed (")?;
@@ -398,10 +396,7 @@ fn changing_the_mode_after_the_review_makes_the_scenario_unreviewed() {
     review_all(&repo, "false");
     manual(&repo, &uids[0]);
     let run = unreviewed_status(&repo, "false");
-    assert_unreviewed_for(
-        &run,
-        "the verification changed from automated to manual",
-    );
+    assert_unreviewed_for(&run, "the verification changed from automated to manual");
     assert_eq!(run.diff(), Diff::default());
 }
 
@@ -463,6 +458,9 @@ fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() 
         );
         if review_first {
             review_all(&repo, "false");
+            let feature = repo.path().join(".markharness/features/feat-a/feature.yml");
+            let text = fs::read_to_string(&feature).unwrap();
+            fs::write(&feature, text.replacen("仕様", "変えた仕様", 1)).unwrap();
         }
         fs::remove_file(repo.path().join("moved.txt")).unwrap();
         write(&repo, "gone.txt", "other\n");
@@ -474,6 +472,7 @@ fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() 
             "{row}"
         );
         assert!(unreviewed_mark(&run).is_some(), "{row}");
+        assert_eq!(row.contains(", suspect ("), review_first, "{row}");
     }
 }
 
