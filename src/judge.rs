@@ -77,8 +77,41 @@ pub enum UnreviewedReason {
     CaseRevision,
     Feature,
     AuthoredBy,
+    /// Binding の有無、または `mode` が、確認時と違う。
+    Verification {
+        reviewed: Kind,
+        now: Kind,
+    },
+    /// 検証先の `path` と `keyword` の組の集合が、確認時と違う。並び順は問わない。
+    Targets,
     /// 確認時と今で、検証先の内容(fingerprint)が違う。
     Content(TargetPath),
+}
+
+/// Binding の有無と `mode`。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    None,
+    Manual,
+    Automated,
+}
+
+impl Kind {
+    fn of<T>(mode: Option<&Mode<T>>) -> Kind {
+        match mode {
+            None => Kind::None,
+            Some(Mode::Manual) => Kind::Manual,
+            Some(Mode::Automated(_)) => Kind::Automated,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Kind::None => "none",
+            Kind::Manual => "manual",
+            Kind::Automated => "automated",
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -271,17 +304,34 @@ fn binding_reasons(
     now: Option<&Mode<Target>>,
     observations: Option<&Observations>,
 ) -> Vec<UnreviewedReason> {
-    let (
-        Some(ReviewedBinding {
-            mode: Mode::Automated(then),
-        }),
-        Some(Mode::Automated(now)),
-        Some(observations),
-    ) = (reviewed, now, observations)
-    else {
+    let reviewed = reviewed.map(|b| &b.mode);
+    let (reviewed_kind, now_kind) = (Kind::of(reviewed), Kind::of(now));
+    if reviewed_kind != now_kind {
+        return vec![UnreviewedReason::Verification {
+            reviewed: reviewed_kind,
+            now: now_kind,
+        }];
+    }
+    let (Some(Mode::Automated(then)), Some(Mode::Automated(now))) = (reviewed, now) else {
         return Vec::new();
     };
     let mut reasons: Vec<UnreviewedReason> = Vec::new();
+    let declared_then: BTreeSet<_> = then
+        .as_slice()
+        .iter()
+        .map(|t| (&t.path, &t.keyword))
+        .collect();
+    let declared_now: BTreeSet<_> = now
+        .as_slice()
+        .iter()
+        .map(|t| (&t.path, &t.keyword))
+        .collect();
+    if declared_then != declared_now {
+        reasons.push(UnreviewedReason::Targets);
+    }
+    let Some(observations) = observations else {
+        return reasons;
+    };
     for t in now.as_slice() {
         let recorded = then
             .as_slice()
@@ -864,6 +914,61 @@ mod tests {
         assert_eq!(
             report.scenarios[0].unreviewed,
             vec![UnreviewedReason::NotReviewed]
+        );
+    }
+
+    fn reviewed_manual() -> ReviewedBinding {
+        serde_yaml_ng::from_str("mode: manual").unwrap()
+    }
+
+    #[test]
+    fn a_change_of_the_binding_kind_is_the_only_reason() {
+        let then = reviewed_binding(&[("a.txt", "k", b"a")]);
+        let now = declared(&[("a.txt", "k")]);
+        let manual = Mode::Manual;
+        let verification = |reviewed, now| vec![UnreviewedReason::Verification { reviewed, now }];
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&manual), None),
+            verification(Kind::Automated, Kind::Manual)
+        );
+        assert_eq!(
+            binding_reasons(Some(&reviewed_manual()), Some(&now), None),
+            verification(Kind::Manual, Kind::Automated)
+        );
+        assert_eq!(
+            binding_reasons(None, Some(&now), None),
+            verification(Kind::None, Kind::Automated)
+        );
+        assert_eq!(
+            binding_reasons(Some(&then), None, None),
+            verification(Kind::Automated, Kind::None)
+        );
+        assert_eq!(
+            binding_reasons(Some(&reviewed_manual()), Some(&manual), None),
+            vec![]
+        );
+        assert_eq!(binding_reasons(None, None, None), vec![]);
+    }
+
+    #[test]
+    fn only_the_order_of_the_targets_changing_is_not_a_reason() {
+        let then = reviewed_binding(&[("a.txt", "k", b"a"), ("b.txt", "k", b"b")]);
+        let now = declared(&[("b.txt", "k"), ("a.txt", "k")]);
+        let seen = observations(vec![("a.txt", stored(b"a")), ("b.txt", stored(b"b"))]);
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&now), Some(&seen)),
+            vec![]
+        );
+    }
+
+    #[test]
+    fn a_changed_set_of_pairs_is_a_reason_and_the_shared_pairs_are_still_compared() {
+        let then = reviewed_binding(&[("a.txt", "k", b"old"), ("b.txt", "k", b"b")]);
+        let seen = observations(vec![("a.txt", stored(b"a")), ("b.txt", stored(b"b"))]);
+        let other_keyword = declared(&[("a.txt", "k"), ("b.txt", "k2")]);
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&other_keyword), Some(&seen)),
+            vec![UnreviewedReason::Targets, content("a.txt")]
         );
     }
 }

@@ -773,6 +773,8 @@ struct Sc<'a> {
     feature_uid: &'a str,
     feature_description: &'a str,
     reviewed_authored_by: &'a str,
+    /// 確認時に manual の Binding があったか。
+    reviewed_manual: bool,
 }
 
 impl<'a> Sc<'a> {
@@ -787,6 +789,7 @@ impl<'a> Sc<'a> {
             feature_uid: U2,
             feature_description: DESC_HASH,
             reviewed_authored_by: "human",
+            reviewed_manual: false,
         }
     }
 
@@ -801,6 +804,9 @@ impl<'a> Sc<'a> {
                  feature_description: {}\n  authored_by: {}\n",
                 self.feature_uid, self.feature_description, self.reviewed_authored_by
             );
+            if self.reviewed_manual {
+                out += "  binding:\n    mode: manual\n";
+            }
         }
         out
     }
@@ -833,6 +839,7 @@ fn scenario_workspace() -> Repo {
 fn guarantee(repo: &Repo, feature_id: &str, uid: &str, id: &str, feature_uid: &str) {
     let sc = Sc {
         feature_uid,
+        reviewed_manual: true,
         ..Sc::reviewed(uid, id)
     };
     sc.write_to(repo, feature_id);

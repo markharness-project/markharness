@@ -603,6 +603,12 @@ fn unreviewed_reason(reason: &judge::UnreviewedReason) -> String {
         CaseRevision => "the steps or results differ from the reviewed ones".to_string(),
         Feature => "the feature differs from the reviewed one".to_string(),
         AuthoredBy => "authored_by differs from the reviewed one".to_string(),
+        Verification { reviewed, now } => format!(
+            "the verification differs from the reviewed one (reviewed: {}, now: {})",
+            reviewed.as_str(),
+            now.as_str()
+        ),
+        Targets => "the targets differ from the reviewed ones".to_string(),
         Content(path) => format!("the content of {path} differs from the reviewed one"),
     }
 }
