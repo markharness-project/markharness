@@ -364,12 +364,13 @@ fn review(
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    // 検証先の内容を読むのは、確認する Scenario の検証先だけ。
-    // 内容の違いによる unreviewed を選ぶ `--all-unreviewed` だけは、すべての検証先を読む。
-    let suspects = review::selected(&judge::judge(&checked, None), false, all_suspect);
+    // 検証先を読むのは、確認する Scenario の検証先だけ。
+    // `--all-unreviewed` は、内容の違いによる unreviewed を選ぶので、すべての検証先を読む。
+    let unobserved = judge::judge(&checked, None);
     let paths = if all_unreviewed {
         judge::automated_targets(&checked)
     } else {
+        let suspects = review::selected(&unobserved, false, all_suspect);
         let wanted: Vec<Uid> = uids.iter().chain(&suspects).cloned().collect();
         review::automated_targets_of(&checked, &wanted)
     };
@@ -377,18 +378,19 @@ fn review(
         Ok(observations) => observations,
         Err(e) => return fail(e),
     };
+    let report = if all_unreviewed {
+        judge::judge(&checked, Some(&observations))
+    } else {
+        unobserved
+    };
     let requests: Vec<Request> = uids
         .iter()
         .cloned()
         .map(Request::Named)
         .chain(
-            review::selected(
-                &judge::judge(&checked, Some(&observations)),
-                all_unreviewed,
-                all_suspect,
-            )
-            .into_iter()
-            .map(Request::Swept),
+            review::selected(&report, all_unreviewed, all_suspect)
+                .into_iter()
+                .map(Request::Swept),
         )
         .collect();
     let reviewer = match review::reviewer_name(root, by) {
@@ -597,7 +599,7 @@ fn unreviewed_reason(reason: &judge::UnreviewedReason) -> String {
         Feature => "the feature differs from the reviewed one".to_string(),
         AuthoredBy => "authored_by differs from the reviewed one".to_string(),
         Verification { reviewed, now } => format!(
-            "the verification differs from the reviewed one (reviewed: {}, now: {})",
+            "the verification changed from {} to {}",
             reviewed.as_str(),
             now.as_str()
         ),

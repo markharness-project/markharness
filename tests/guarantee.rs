@@ -236,7 +236,7 @@ fn scenario_row(run: &Run) -> Option<&str> {
         .find(|l| l.starts_with("    scenario scn-a"))
 }
 
-/// Scenario の行の `unreviewed (...)`(理由の括弧の入れ子を含む)。
+/// Scenario の行の `unreviewed (...)`。
 fn unreviewed_mark(run: &Run) -> Option<&str> {
     let row = scenario_row(run)?;
     let start = row.find("unreviewed (")?;
@@ -400,7 +400,7 @@ fn changing_the_mode_after_the_review_makes_the_scenario_unreviewed() {
     let run = unreviewed_status(&repo, "false");
     assert_unreviewed_for(
         &run,
-        "the verification differs from the reviewed one (reviewed: automated, now: manual)",
+        "the verification changed from automated to manual",
     );
     assert_eq!(run.diff(), Diff::default());
 }
@@ -444,7 +444,7 @@ fn binding_after_the_review_makes_the_scenario_unreviewed() {
     bind(&repo, &uids[0], &["t.txt#kw"]);
     assert_unreviewed_for(
         &unreviewed_status(&repo, "false"),
-        "the verification differs from the reviewed one (reviewed: none, now: automated)",
+        "the verification changed from none to automated",
     );
 }
 
