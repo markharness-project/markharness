@@ -565,8 +565,9 @@ fn feature_rows_under(
         ));
         for s in scenarios.into_iter().filter(|s| s.has_state()) {
             let mut marks = Vec::new();
-            if s.unreviewed {
-                marks.push("unreviewed".to_string());
+            if !s.unreviewed.is_empty() {
+                let reasons: Vec<String> = s.unreviewed.iter().map(unreviewed_reason).collect();
+                marks.push(format!("unreviewed ({})", reasons.join("; ")));
             }
             if s.suspect {
                 marks.push(
@@ -593,6 +594,17 @@ fn feature_rows_under(
         }
     }
     rows
+}
+
+fn unreviewed_reason(reason: &judge::UnreviewedReason) -> String {
+    use judge::UnreviewedReason::*;
+    match reason {
+        NotReviewed => "not reviewed".to_string(),
+        CaseRevision => "the steps or results differ from the reviewed ones".to_string(),
+        Feature => "the feature differs from the reviewed one".to_string(),
+        AuthoredBy => "authored_by differs from the reviewed one".to_string(),
+        Content(path) => format!("the content of {path} differs from the reviewed one"),
+    }
 }
 
 fn format_row(head: &str, uid: &Uid, with_uid: bool, marks: &[String]) -> String {

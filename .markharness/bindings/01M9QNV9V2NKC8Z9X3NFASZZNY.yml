@@ -2,5 +2,5 @@ case_uid: 01M9QNV9V2NKC8Z9X3NFASZZNY
 mode: automated
 targets:
 - path: tests/guarantee.rs
-  keyword: fn an_unchanged_target_is_not_stale_and_its_scenario_is_not_listed(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5
+  keyword: fn an_unchanged_target_keeps_the_review_and_the_scenario_is_not_listed(
+  fingerprint: 0b84b83415b6241fef51c0a5e058e8f4490d58476e4180f8b72a0c406eb4ad66
