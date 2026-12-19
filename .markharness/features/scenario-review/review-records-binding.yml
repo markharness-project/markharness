@@ -1,0 +1,24 @@
+uid: 01MA7R0QPHZ3X6E91YPNJ14DCS
+id: review-records-binding
+title: Scenario の確認で、検証手段と検証先の内容を記録する
+authored_by: ai
+steps:
+- 検証先を2件持つ automated の Binding がある Scenario を用意する
+- use: review-scenario
+results:
+- 確認記録に、Binding の mode と、各検証先の path、keyword、fingerprint が残る
+reviewed:
+  by: M.Yusuke
+  case_revision: 96db2d8646cc583ce30b41aa0b9f423089b3855130b2e4785065bfab70d444da
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn review_records_the_mode_and_the_fingerprint_of_each_target(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+    - path: tests/review.rs
+      keyword: fn review_records_a_manual_binding_as_the_mode_only_and_no_binding_as_nothing(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

@@ -13,3 +13,15 @@ reviewed:
   feature_uid: 01M9ASS3P9Z8BKHN60Z0ZZAG6V
   feature_description: e714e8655308bd9bdbba61893c973f3abb78646a706249e6357958adba62f378
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn review_without_by_and_without_a_git_user_name_is_rejected_without_writing(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+    - path: tests/review.rs
+      keyword: fn a_blank_git_user_name_is_rejected_without_writing(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+    - path: tests/review.rs
+      keyword: fn a_bulk_review_with_nothing_to_review_still_needs_a_git_user_name(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

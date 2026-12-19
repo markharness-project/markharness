@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
   feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/solo_roundtrip.rs
+      keyword: fn ci_stops_on_a_review_gap_and_passes_when_there_is_none(
+      fingerprint: 1b7677cf181f6ead5737836c1d15f5a22fe75ca21de37c9ab02353acca52d068

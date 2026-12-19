@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

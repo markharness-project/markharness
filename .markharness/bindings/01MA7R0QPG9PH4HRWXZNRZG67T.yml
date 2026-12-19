@@ -1,0 +1,5 @@
+case_uid: 01MA7R0QPG9PH4HRWXZNRZG67T
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn changing_the_mode_after_the_review_makes_the_scenario_unreviewed(

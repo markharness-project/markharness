@@ -3,16 +3,20 @@ id: scenario-review
 title: 保証と機能の対応の確認
 authored_by: ai
 description: |
-  利用者は、`review` で、Scenario の確認を記録する。
+  利用者は、`review` で、Scenario の確認を記録する。Scenario の確認では、その検証手段も記録する。
   確認の記録は、ファイルに残る。
   確認の記録が無い Scenario は、`status` が `unreviewed` と判定する。
   確認のあとに、Scenario や機能仕様が変わると、`status` が `unreviewed` または `suspect` と判定する。
+  検証先のテストが見つからない Scenario は、確認できない。
 satisfies:
 - 01M9ASS3P6X7G8E0EQ2GZ6TC5R
 - 01M9ASS3P7V0191JKD09ATS0A4
 - 01M9ASS3P7930VDBF7EQAE5TT6
 - 01M9ASS3P7566ECCMPS988T6AR
 - 01M9ASS3P8XBDA991G9RB7HE4E
+- 01M9ASS3P8MH9PRSKQGK11TK0E
+- 01M9ASS3P8PZDP9V8B5YBETQWW
+- 01M9ASS3P79PAFJ1W9CFPSQBD4
 procedures:
   apply:
   - それを apply で登録する
@@ -28,11 +32,14 @@ procedures:
   - status --fail-on unreviewed,suspect を実行する
 reviewed:
   by: M.Yusuke
-  description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   requirements:
-    01M9ASS3P6X7G8E0EQ2GZ6TC5R: e3fa4761dedfba7265095abd448cacc950d4c952edbcae2d6f015d24390c1003
+    01M9ASS3P6X7G8E0EQ2GZ6TC5R: b8b3ae7959d0b3d249a15b04308001422126bf2eadc710bd9d2a1b41c9d3364b
     01M9ASS3P7566ECCMPS988T6AR: 53c8405e22cb87ad7d9c116bf3d80d8fee2bc247425bc6603deb7b58250b3ca4
     01M9ASS3P7930VDBF7EQAE5TT6: d88e3886faeaa989e60891fbad5ece6a1b7805f0ac611820f7e5f99bca0af8d6
-    01M9ASS3P7V0191JKD09ATS0A4: 915021bc34b28af6c4daa0cda0cb69e951400c22ec4bda116ddc139b8475fde1
-    01M9ASS3P8XBDA991G9RB7HE4E: 821ec3c33ca50040eea435fcabf0804c09a508a67aa80872283c05d6a06d850d
+    01M9ASS3P79PAFJ1W9CFPSQBD4: c7248fb2367934377383c9b0a17acbf731b3e061aaa327b007349ad633a06e4b
+    01M9ASS3P7V0191JKD09ATS0A4: b78bc9d827eda1efddefcd33f357492327c990b1be8e52b04b5447d288fb3e53
+    01M9ASS3P8MH9PRSKQGK11TK0E: b24fa72d77fcae8e4b1d2fa87ecb4c7d7f795b03e6e559ee2561097e6839a34a
+    01M9ASS3P8PZDP9V8B5YBETQWW: 0ee136e8d22774e892ada76a2facee510b6d3528c866c23457bbd7c1bb45794f
+    01M9ASS3P8XBDA991G9RB7HE4E: 1968db6018484fc2f72ea92d0f29dcbc0c4bbd014341f42cb80a669c3fc03d61
   authored_by: ai

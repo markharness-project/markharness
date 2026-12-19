@@ -1,0 +1,11 @@
+case_uid: 01MA7R0QPH8V7AZFHP1W24Y207
+case_revision: 71a84448c7e79449ce4a77d87245f733d9b81ba0117999e697e20d4bcf5b984a
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: bulk-review-skips-missing-target
+title: 一括の確認では、検証先が見つからない Scenario を飛ばす
+steps:
+- 検証先のファイルを消した Scenario と、ほかの unreviewed の Scenario を用意する
+- review --all-unreviewed を実行する
+results:
+- 検証先が見つからない Scenario を飛ばして、ほかを確認し、終了コード1を返す
+- 飛ばした Scenario と理由を、標準エラーに出す

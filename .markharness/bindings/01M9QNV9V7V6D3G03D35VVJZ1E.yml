@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/status.rs
   keyword: fn unique_mid_is_resolved_without_writing_anything(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn mid_not_in_strictdoc_is_a_structure_error(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

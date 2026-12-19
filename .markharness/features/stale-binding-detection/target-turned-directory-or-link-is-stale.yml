@@ -1,16 +1,27 @@
 uid: 01M9QNV9V2KT9WF70NBWYYYRGT
 id: target-turned-directory-or-link-is-stale
-title: 検証先があとからディレクトリやリンクになると、binding_stale になる
+title: 確認のあとに検証先がディレクトリやリンクになると、binding_stale になる
 authored_by: ai
 steps:
 - use: bind-automated
+- use: review
 - 検証先のパスを、ディレクトリまたはシンボリックリンクにする
 - use: status
 results:
 - binding_stale になる(path が通常のファイルとして存在しない)
+- 検証先の内容は比べないので、検証先のテストの内容が違うという理由の unreviewed は出ない
 reviewed:
   by: M.Yusuke
-  case_revision: c986487d5afc796ebc9566d69e1299dfcac91fcf901be70836d31a64d73617ee
+  case_revision: c6a44bc1be940bd2359bd863f9ac27bec79254191460635caba1d73ab30643a0
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn a_target_that_is_gone_or_a_directory_is_stale_without_a_content_reason(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f
+    - path: tests/guarantee.rs
+      keyword: fn a_target_that_becomes_a_symbolic_link_is_stale_without_a_content_reason(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

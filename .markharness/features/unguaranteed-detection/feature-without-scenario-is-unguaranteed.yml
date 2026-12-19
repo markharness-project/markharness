@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn a_feature_without_a_scenario_is_unguaranteed_and_stops_fail_on(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

@@ -1,0 +1,21 @@
+uid: 01MA7Y0EAMYGNR1R45B91M7J6K
+id: binding-with-fingerprint-is-rejected
+title: fingerprint を持つ古い形の Binding は拒否する
+authored_by: ai
+steps:
+- 保存した Binding の target に、fingerprint を持たせる
+- use: build
+results:
+- build が、未知のフィールドとして、構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: c4a318dbb93f44ed15ae1698336bbc5b7830113ebd0b31c752aab5eab3205179
+  feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
+  feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn a_stored_binding_with_a_fingerprint_is_a_structure_error(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937

@@ -1,11 +1,11 @@
 case_uid: 01M9QNV9V383VGRRC55R8XMCSN
-case_revision: fb0b1d5c5bf8cbc1810819db3eb5e8d05eeb9f27b8aa2043651305c893a7fcde
+case_revision: 688ed368d7d30ea7fa0e8f657e6094f09e8e8b262c1d9b7d28c91903dbe6e21c
 feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
 id: status-with-automated-binding-outside-git-exits-2
-title: Git の外では、automated の Binding の fingerprint を取れないので、status は終了コード2
+title: Git の外では、automated の Binding の検証先を読めないので、status は終了コード2
 steps:
-- 検証先と fingerprint を記録した、mode automated の Binding を置く(fingerprint は、Git が格納する形から取る)
+- 検証先を宣言した、mode automated の Binding を置く
 - プロジェクトルートを、Git の作業ツリーの外に置く
 - status を実行する
 results:
-- 検証先の fingerprint を取れず、binding_stale かどうかを判定できないので、入力不正として終了コード2を返す
+- 検証先を読めず、binding_stale かどうかと、検証先の内容が確認時と同じかを判定できないので、入力不正として終了コード2を返す

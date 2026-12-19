@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/status.rs
   keyword: fn bom_after_the_start_is_a_structure_error(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn second_bom_at_the_start_is_a_structure_error(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

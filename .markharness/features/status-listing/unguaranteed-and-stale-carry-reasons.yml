@@ -7,10 +7,22 @@ steps:
 - use: status
 results:
 - unguaranteed には、Scenario が無い、または検証手段が未宣言の Scenario の UID を添える
-- binding_stale には、path が無い、keyword が見つからない、fingerprint が違う、のどれかを添える
+- binding_stale には、path が無い、keyword が見つからない、のどちらかを添える
 reviewed:
   by: M.Yusuke
-  case_revision: 2ef09c46bc1e597d8af3cec79e12e830bccae51645d196f70d5510288366d650
+  case_revision: 28a43d329b0aa8dad055bacd57128cd9615dba8eecad13ec9038832f647e60d0
   feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
   feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn unguaranteed_lists_only_the_scenarios_without_a_binding(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f
+    - path: tests/guarantee.rs
+      keyword: fn a_target_that_is_gone_or_a_directory_is_stale_without_a_content_reason(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f
+    - path: tests/guarantee.rs
+      keyword: fn deleting_the_keyword_makes_the_binding_stale_and_the_scenario_unreviewed(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

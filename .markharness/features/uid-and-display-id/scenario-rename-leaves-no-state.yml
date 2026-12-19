@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
   feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn renaming_only_the_display_id_of_a_scenario_leaves_no_state(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
