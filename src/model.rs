@@ -324,7 +324,6 @@ impl fmt::Display for Keyword {
     }
 }
 
-/// `path` と `keyword` の組を持つ検証先。Binding の検証先と、確認記録に写した検証先が共通で持つ。
 pub trait Declared {
     fn path(&self) -> &TargetPath;
     fn keyword(&self) -> &Keyword;
@@ -347,7 +346,6 @@ impl Declared for Target {
     }
 }
 
-/// 確認時に写した検証先。`fingerprint` は、確認時の検証先ファイル全体のもの。
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReviewedTarget {
@@ -398,7 +396,6 @@ impl<T> Targets<T> {
     }
 }
 
-/// 検証手段。Binding と、確認記録に写した Binding が、同じ制約で共有する。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mode<T> {
     Manual,
@@ -482,7 +479,6 @@ struct RawReviewedBinding {
     targets: Option<Vec<ReviewedTarget>>,
 }
 
-/// 確認時の Binding の写し。
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(try_from = "RawReviewedBinding", into = "RawReviewedBinding")]
 pub struct ReviewedBinding {

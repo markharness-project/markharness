@@ -69,47 +69,46 @@ impl FeatureJudgment {
     }
 }
 
-/// Scenario が unreviewed である理由。
 #[derive(Debug, PartialEq, Eq)]
-pub enum UnreviewedReason {
-    /// 確認記録が無い。この理由だけを持つ。
+pub enum Unreviewed {
     NotReviewed,
+    Changed(Vec<Change>),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Change {
     CaseRevision,
     Feature,
     AuthoredBy,
-    /// Binding の有無、または `mode` が、確認時と違う。
     Verification {
-        reviewed: Kind,
-        now: Kind,
+        reviewed: BindingKind,
+        now: BindingKind,
     },
-    /// 検証先の `path` と `keyword` の組の集合が、確認時と違う。並び順は問わない。
     Targets,
-    /// 確認時と今で、検証先の内容(fingerprint)が違う。
     Content(TargetPath),
 }
 
-/// Binding の有無と `mode`。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Kind {
+pub enum BindingKind {
     None,
     Manual,
     Automated,
 }
 
-impl Kind {
-    fn of<T>(mode: Option<&Mode<T>>) -> Kind {
+impl BindingKind {
+    fn of<T>(mode: Option<&Mode<T>>) -> BindingKind {
         match mode {
-            None => Kind::None,
-            Some(Mode::Manual) => Kind::Manual,
-            Some(Mode::Automated(_)) => Kind::Automated,
+            None => BindingKind::None,
+            Some(Mode::Manual) => BindingKind::Manual,
+            Some(Mode::Automated(_)) => BindingKind::Automated,
         }
     }
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Kind::None => "none",
-            Kind::Manual => "manual",
-            Kind::Automated => "automated",
+            BindingKind::None => "none",
+            BindingKind::Manual => "manual",
+            BindingKind::Automated => "automated",
         }
     }
 }
@@ -119,8 +118,7 @@ pub struct ScenarioJudgment {
     pub uid: Uid,
     pub id: DisplayId,
     pub feature: DisplayId,
-    /// 空なら unreviewed ではない。
-    pub unreviewed: Vec<UnreviewedReason>,
+    pub unreviewed: Option<Unreviewed>,
     pub suspect: bool,
     pub verification: Verification,
 }
@@ -165,12 +163,12 @@ impl Verification {
 
 impl ScenarioJudgment {
     pub fn has_state(&self) -> bool {
-        !self.unreviewed.is_empty() || self.suspect || self.has(State::BindingStale)
+        self.unreviewed.is_some() || self.suspect || self.has(State::BindingStale)
     }
 
     pub fn has(&self, state: State) -> bool {
         match state {
-            State::Unreviewed => !self.unreviewed.is_empty(),
+            State::Unreviewed => self.unreviewed.is_some(),
             State::Suspect => self.suspect,
             State::BindingStale => !self.verification.stale().is_empty(),
             State::Dangling | State::Unsatisfied | State::Unguaranteed => false,
@@ -250,24 +248,24 @@ fn judge_scenario(
 ) -> ScenarioJudgment {
     let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
-        None => vec![UnreviewedReason::NotReviewed],
+        None => Some(Unreviewed::NotReviewed),
         Some(r) => {
             let mut reasons = Vec::new();
             if fingerprint::case_revision(&cs.steps, &scenario.results) != r.case_revision {
-                reasons.push(UnreviewedReason::CaseRevision);
+                reasons.push(Change::CaseRevision);
             }
             if r.feature_uid != feature.uid {
-                reasons.push(UnreviewedReason::Feature);
+                reasons.push(Change::Feature);
             }
             if r.authored_by != scenario.authored_by {
-                reasons.push(UnreviewedReason::AuthoredBy);
+                reasons.push(Change::AuthoredBy);
             }
             reasons.extend(binding_reasons(
                 r.binding.as_ref(),
                 cs.binding.as_ref().map(|b| &b.mode),
                 observations,
             ));
-            reasons
+            (!reasons.is_empty()).then_some(Unreviewed::Changed(reasons))
         }
     };
     let suspect = scenario
@@ -296,16 +294,15 @@ fn judge_scenario(
     }
 }
 
-/// 確認時の Binding の写しと、今の Binding・検証先の内容を比べる。
 fn binding_reasons(
     reviewed: Option<&ReviewedBinding>,
     now: Option<&Mode<Target>>,
     observations: Option<&Observations>,
-) -> Vec<UnreviewedReason> {
+) -> Vec<Change> {
     let reviewed = reviewed.map(|b| &b.mode);
-    let (reviewed_kind, now_kind) = (Kind::of(reviewed), Kind::of(now));
+    let (reviewed_kind, now_kind) = (BindingKind::of(reviewed), BindingKind::of(now));
     if reviewed_kind != now_kind {
-        return vec![UnreviewedReason::Verification {
+        return vec![Change::Verification {
             reviewed: reviewed_kind,
             now: now_kind,
         }];
@@ -313,7 +310,7 @@ fn binding_reasons(
     let (Some(Mode::Automated(then)), Some(Mode::Automated(now))) = (reviewed, now) else {
         return Vec::new();
     };
-    let mut reasons: Vec<UnreviewedReason> = Vec::new();
+    let mut reasons: Vec<Change> = Vec::new();
     let declared_then: BTreeSet<_> = then
         .as_slice()
         .iter()
@@ -325,7 +322,7 @@ fn binding_reasons(
         .map(|t| (&t.path, &t.keyword))
         .collect();
     if declared_then != declared_now {
-        reasons.push(UnreviewedReason::Targets);
+        reasons.push(Change::Targets);
     }
     let Some(observations) = observations else {
         return reasons;
@@ -335,11 +332,10 @@ fn binding_reasons(
             .as_slice()
             .iter()
             .find(|r| r.path == t.path && r.keyword == t.keyword);
-        let (Some(recorded), Observed::Stored(bytes)) = (recorded, &observations[&t.path])
-        else {
+        let (Some(recorded), Observed::Stored(bytes)) = (recorded, &observations[&t.path]) else {
             continue;
         };
-        let reason = UnreviewedReason::Content(t.path.clone());
+        let reason = Change::Content(t.path.clone());
         if fingerprint::of_stored(bytes) != recorded.fingerprint && !reasons.contains(&reason) {
             reasons.push(reason);
         }
@@ -751,7 +747,7 @@ mod tests {
         let unreviewed: Vec<_> = report
             .scenarios
             .iter()
-            .map(|s| (s.id.as_str(), !s.unreviewed.is_empty()))
+            .map(|s| (s.id.as_str(), s.unreviewed.is_some()))
             .collect();
         assert_eq!(unreviewed, vec![("sc-a", true), ("sc-b", false)]);
     }
@@ -808,8 +804,8 @@ mod tests {
             .collect()
     }
 
-    fn content(path: &str) -> UnreviewedReason {
-        UnreviewedReason::Content(TargetPath::try_from(path.to_string()).unwrap())
+    fn content(path: &str) -> Change {
+        Change::Content(TargetPath::try_from(path.to_string()).unwrap())
     }
 
     fn stored(bytes: &[u8]) -> Observed {
@@ -874,11 +870,11 @@ mod tests {
         let report = scenario_report(moved, vec![s]);
         assert_eq!(
             report.scenarios[0].unreviewed,
-            vec![
-                UnreviewedReason::CaseRevision,
-                UnreviewedReason::Feature,
-                UnreviewedReason::AuthoredBy
-            ]
+            Some(Unreviewed::Changed(vec![
+                Change::CaseRevision,
+                Change::Feature,
+                Change::AuthoredBy
+            ]))
         );
     }
 
@@ -887,7 +883,7 @@ mod tests {
         let report = scenario_report(feature_d(), vec![scenario("[do]", "ai", None)]);
         assert_eq!(
             report.scenarios[0].unreviewed,
-            vec![UnreviewedReason::NotReviewed]
+            Some(Unreviewed::NotReviewed)
         );
     }
 
@@ -900,22 +896,22 @@ mod tests {
         let then = reviewed_binding(&[("a.txt", "k", b"a")]);
         let now = declared(&[("a.txt", "k")]);
         let manual = Mode::Manual;
-        let verification = |reviewed, now| vec![UnreviewedReason::Verification { reviewed, now }];
+        let verification = |reviewed, now| vec![Change::Verification { reviewed, now }];
         assert_eq!(
             binding_reasons(Some(&then), Some(&manual), None),
-            verification(Kind::Automated, Kind::Manual)
+            verification(BindingKind::Automated, BindingKind::Manual)
         );
         assert_eq!(
             binding_reasons(Some(&reviewed_manual()), Some(&now), None),
-            verification(Kind::Manual, Kind::Automated)
+            verification(BindingKind::Manual, BindingKind::Automated)
         );
         assert_eq!(
             binding_reasons(None, Some(&now), None),
-            verification(Kind::None, Kind::Automated)
+            verification(BindingKind::None, BindingKind::Automated)
         );
         assert_eq!(
             binding_reasons(Some(&then), None, None),
-            verification(Kind::Automated, Kind::None)
+            verification(BindingKind::Automated, BindingKind::None)
         );
         assert_eq!(
             binding_reasons(Some(&reviewed_manual()), Some(&manual), None),
@@ -942,7 +938,7 @@ mod tests {
         let other_keyword = declared(&[("a.txt", "k"), ("b.txt", "k2")]);
         assert_eq!(
             binding_reasons(Some(&then), Some(&other_keyword), Some(&seen)),
-            vec![UnreviewedReason::Targets, content("a.txt")]
+            vec![Change::Targets, content("a.txt")]
         );
     }
 }
