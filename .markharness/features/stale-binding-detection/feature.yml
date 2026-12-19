@@ -4,16 +4,22 @@ title: 検証先テストの存在・変更の検知
 authored_by: ai
 description: |
   `status` は、検証先のテストが無くなったとき、`binding_stale` と判定する。キーワードが見つからない場合も同じである。
-  手動の検証手段は、検証先が無いので、対象外である。
+  確認のあとに、検証手段や検証先のテストの内容が変わると、`status` は、その Scenario を `unreviewed` と判定する。検証先のテストの内容は、Git に格納される形で比べる。
+  手動の検証手段は、検証先が無いので、`binding_stale` の対象外である。
 satisfies:
 - 01M9ASS3P7HYTW9BNDX6S1EJDT
 - 01M9ASS3P79EKEB3295FG2Q8GF
 - 01M9N7FTKQ3EQG6RNZEFYS7S57
 - 01M9N7FTKQJJYAAHZJT8X45XHA
 - 01M9N7FTKQ0R99237EY34J2PEB
+- 01M9ASS3P7V0191JKD09ATS0A4
 procedures:
   bind-automated:
   - bind --mode automated --target <path>#<keyword> を実行する
+  bind-manual:
+  - bind --mode manual を実行する
+  review:
+  - その Scenario の UID を指定して review を実行する
   status:
   - status を実行する
 reviewed:

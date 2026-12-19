@@ -1,12 +1,14 @@
 uid: 01M9QNV9V26XK2S8FNXHY2C2RG
-id: autocrlf-work-tree-is-not-stale
-title: 作業ツリーだけが autocrlf で CRLF になっても、binding_stale にならない
+id: autocrlf-work-tree-keeps-review
+title: 確認のあとに作業ツリーだけが autocrlf で CRLF になっても、unreviewed にならない
 authored_by: ai
 steps:
+- use: bind-automated
+- use: review
 - 検証先の作業ツリーだけを、core.autocrlf で CRLF にする
 - use: status
 results:
-- 格納された内容でハッシュするため、判定なしになる
+- 格納された内容で比べるため、その Scenario に判定状態が付かない
 reviewed:
   by: M.Yusuke
   case_revision: b9c7952fde26a638788a662a2e0c03e4dd5e3fdb6302d515cbe190355f2cfe8c

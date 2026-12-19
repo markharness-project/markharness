@@ -1,0 +1,9 @@
+uid: 01MA7R0QPH94VY5SCHPXQNAKPN
+id: manual-or-unbound-scenario-is-reviewed-without-git
+title: manual の Scenario と、Binding の無い Scenario は、Git が無くても確認できる
+authored_by: ai
+steps:
+- Git の作業ツリーの外に、manual の Binding がある Scenario と、Binding の無い Scenario を用意する
+- それぞれの UID と --by を指定して review を実行する
+results:
+- どちらも確認できる

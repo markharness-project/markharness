@@ -1,0 +1,9 @@
+uid: 01MA7R0QPH7APT7XXCAG0J4HVE
+id: automated-scenario-review-needs-git
+title: automated の Binding がある Scenario は、Git の作業ツリーの外では確認できない
+authored_by: ai
+steps:
+- Git の作業ツリーの外に、automated の Binding がある Scenario を用意する
+- その UID と --by を指定して review を実行する
+results:
+- 何も書かずに、終了コード2で拒否する

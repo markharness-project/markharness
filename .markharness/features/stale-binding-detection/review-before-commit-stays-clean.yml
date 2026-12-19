@@ -1,14 +1,15 @@
 uid: 01M9QNV9V2MK787DCX9E9WX6AJ
-id: binding-before-commit-stays-clean
-title: コミット前のファイルに bind しても、コミット後に binding_stale にならない
+id: review-before-commit-stays-clean
+title: コミット前の検証先で確認しても、コミット後に unreviewed にならない
 authored_by: ai
 steps:
 - コミット前の検証先ファイルを用意する
 - use: bind-automated
+- use: review
 - そのままコミットする
 - use: status
 results:
-- コミット後も binding_stale にならない
+- コミット後も unreviewed にならない
 - 作業ツリーだけが core.autocrlf で CRLF になっても同じである
 reviewed:
   by: M.Yusuke

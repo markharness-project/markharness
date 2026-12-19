@@ -1,0 +1,13 @@
+uid: 01MA7R0QPGNDD50TAJ2WDX7TBN
+id: target-change-after-review-makes-scenario-unreviewed
+title: 確認のあとに検証先を変えると、unreviewed になる
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 同じファイルのまま、keyword だけを変えて、bind --mode automated --target <path>#<keyword> を実行する
+- use: status
+results:
+- その Scenario が unreviewed になる
+- 理由に、検証先が確認時と違うことが出る
+- 検証先を足したときと、消したときも同じである

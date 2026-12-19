@@ -1,12 +1,14 @@
 uid: 01M9QNV9V2HWFDG119S9B9HEAR
-id: line-ending-change-in-stored-target-makes-binding-stale
-title: 検証先ファイルの格納内容の改行コードを変えると、binding_stale になる
+id: line-ending-change-in-stored-target-makes-scenario-unreviewed
+title: 確認のあとに検証先ファイルの格納内容の改行コードを変えると、unreviewed になる
 authored_by: ai
 steps:
+- use: bind-automated
+- use: review
 - 検証先ファイルの格納内容の改行コードだけを変更する(CRLF ↔ LF)
 - use: status
 results:
-- binding_stale になる
+- その Scenario が unreviewed になる
 reviewed:
   by: M.Yusuke
   case_revision: 62220afa872b9b1dad2f0252adf2be6f0c4fe3b257898260e898371afc621add

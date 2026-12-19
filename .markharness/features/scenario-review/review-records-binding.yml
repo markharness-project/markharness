@@ -1,0 +1,9 @@
+uid: 01MA7R0QPHZ3X6E91YPNJ14DCS
+id: review-records-binding
+title: Scenario の確認で、検証手段と検証先の内容を記録する
+authored_by: ai
+steps:
+- 検証先を2件持つ automated の Binding がある Scenario を用意する
+- use: review-scenario
+results:
+- 確認記録に、Binding の mode と、各検証先の path、keyword、fingerprint が残る
