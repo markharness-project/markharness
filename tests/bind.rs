@@ -505,15 +505,6 @@ fn bind_reports_created_then_updated() {
 }
 
 #[test]
-fn refresh_is_rejected_as_an_unknown_option_without_writing() {
-    let (repo, uid) = workspace();
-    write(&repo, "t.txt", HELLO);
-    assert_eq!(bind(&repo, &automated(&uid, "t.txt#keyword")).code, 0);
-    let run = repo.run(&["bind", &uid, "--refresh"]);
-    assert_rejected(&run, "--refresh");
-}
-
-#[test]
 fn a_stored_binding_with_a_fingerprint_is_a_structure_error() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);

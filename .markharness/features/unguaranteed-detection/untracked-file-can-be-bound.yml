@@ -9,7 +9,7 @@ steps:
 - use: bind-automated
 results:
 - 1回目の bind は、Binding を書いて、終了コード0を返す
-- コミット後の bind は、Binding のファイルを変えずに、終了コード0を返す(fingerprint が変わらないので、binding_stale にならない)
+- コミット後の bind は、Binding のファイルを変えずに、終了コード0を返す
 reviewed:
   by: M.Yusuke
   case_revision: 89b5995e2286335ee230fd3d375b602e858765868338c089dacd8eb9f39c2a3b

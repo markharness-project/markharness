@@ -1,0 +1,9 @@
+uid: 01MA7Y0EAMYGNR1R45B91M7J6K
+id: binding-with-fingerprint-is-rejected
+title: fingerprint を持つ古い形の Binding は拒否する
+authored_by: ai
+steps:
+- 保存した Binding の target に、fingerprint を持たせる
+- use: build
+results:
+- build が、未知のフィールドとして、構造エラーで拒否する
