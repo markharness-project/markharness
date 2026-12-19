@@ -1,0 +1,6 @@
+case_uid: 01MA7R0QPH7APT7XXCAG0J4HVE
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn an_automated_scenario_is_not_reviewed_outside_git(
+  fingerprint: ad2cf4e20bef637a6d7826554a12cdff38ca48cebec5a088cea058859c3d8e38

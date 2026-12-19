@@ -1,0 +1,6 @@
+case_uid: 01MA7R0QPHG2S6H61KBJZ73VHY
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn review_rejects_a_scenario_whose_target_file_or_keyword_is_missing(
+  fingerprint: ad2cf4e20bef637a6d7826554a12cdff38ca48cebec5a088cea058859c3d8e38

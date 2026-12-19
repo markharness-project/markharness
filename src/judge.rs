@@ -229,7 +229,7 @@ fn judge_scenario(
                     targets
                         .as_slice()
                         .iter()
-                        .filter_map(|t| stale_target(t, &observed[&t.path]))
+                        .filter_map(|t| stale_target(t, observed.get(&t.path)?))
                         .collect()
                 }),
             },
