@@ -223,6 +223,8 @@ pub struct ScenarioReviewed {
     pub feature_uid: Uid,
     pub feature_description: String,
     pub authored_by: AuthoredBy,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding: Option<ReviewedBinding>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -322,6 +324,12 @@ impl fmt::Display for Keyword {
     }
 }
 
+/// `path` と `keyword` の組を持つ検証先。Binding の検証先と、確認記録に写した検証先が共通で持つ。
+pub trait Declared {
+    fn path(&self) -> &TargetPath;
+    fn keyword(&self) -> &Keyword;
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Target {
@@ -330,26 +338,54 @@ pub struct Target {
     pub fingerprint: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "Vec<Target>")]
-pub struct Targets(Vec<Target>);
+impl Declared for Target {
+    fn path(&self) -> &TargetPath {
+        &self.path
+    }
 
-impl TryFrom<Vec<Target>> for Targets {
+    fn keyword(&self) -> &Keyword {
+        &self.keyword
+    }
+}
+
+/// 確認時に写した検証先。`fingerprint` は、確認時の検証先ファイル全体のもの。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewedTarget {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub fingerprint: String,
+}
+
+impl Declared for ReviewedTarget {
+    fn path(&self) -> &TargetPath {
+        &self.path
+    }
+
+    fn keyword(&self) -> &Keyword {
+        &self.keyword
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Targets<T>(Vec<T>);
+
+impl<T: Declared> TryFrom<Vec<T>> for Targets<T> {
     type Error = String;
 
-    fn try_from(v: Vec<Target>) -> Result<Self, String> {
+    fn try_from(v: Vec<T>) -> Result<Self, String> {
         if v.is_empty() {
             return Err("`targets` must contain at least one target".to_string());
         }
         for (i, t) in v.iter().enumerate() {
             if v[..i]
                 .iter()
-                .any(|u| u.path == t.path && u.keyword == t.keyword)
+                .any(|u| u.path() == t.path() && u.keyword() == t.keyword())
             {
                 return Err(format!(
                     "the target {:?} with keyword {:?} appears more than once",
-                    t.path.as_str(),
-                    t.keyword.to_string()
+                    t.path().as_str(),
+                    t.keyword().to_string()
                 ));
             }
         }
@@ -357,16 +393,17 @@ impl TryFrom<Vec<Target>> for Targets {
     }
 }
 
-impl Targets {
-    pub fn as_slice(&self) -> &[Target] {
+impl<T> Targets<T> {
+    pub fn as_slice(&self) -> &[T] {
         &self.0
     }
 }
 
+/// 検証手段。Binding と、確認記録に写した Binding が、同じ制約で共有する。
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Mode {
+pub enum Mode<T> {
     Manual,
-    Automated(Targets),
+    Automated(Targets<T>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -374,6 +411,30 @@ pub enum Mode {
 enum ModeName {
     Automated,
     Manual,
+}
+
+impl<T: Declared> Mode<T> {
+    fn from_parts(mode: ModeName, targets: Option<Vec<T>>) -> Result<Self, String> {
+        match (mode, targets) {
+            (ModeName::Manual, None) => Ok(Mode::Manual),
+            (ModeName::Manual, Some(_)) => {
+                Err("`targets` is not allowed with `mode: manual`".to_string())
+            }
+            (ModeName::Automated, Some(targets)) => {
+                Ok(Mode::Automated(Targets::try_from(targets)?))
+            }
+            (ModeName::Automated, None) => Err("`mode: automated` requires `targets`".to_string()),
+        }
+    }
+}
+
+impl<T> Mode<T> {
+    fn into_parts(self) -> (ModeName, Option<Vec<T>>) {
+        match self {
+            Mode::Manual => (ModeName::Manual, None),
+            Mode::Automated(targets) => (ModeName::Automated, Some(targets.0)),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -389,44 +450,60 @@ struct RawBinding {
 #[serde(try_from = "RawBinding", into = "RawBinding")]
 pub struct Binding {
     pub case_uid: Uid,
-    pub mode: Mode,
+    pub mode: Mode<Target>,
 }
 
 impl TryFrom<RawBinding> for Binding {
     type Error = String;
 
     fn try_from(raw: RawBinding) -> Result<Self, String> {
-        let mode = match (raw.mode, raw.targets) {
-            (ModeName::Manual, None) => Mode::Manual,
-            (ModeName::Manual, Some(_)) => {
-                return Err("`targets` is not allowed with `mode: manual`".to_string());
-            }
-            (ModeName::Automated, Some(targets)) => Mode::Automated(Targets::try_from(targets)?),
-            (ModeName::Automated, None) => {
-                return Err("`mode: automated` requires `targets`".to_string());
-            }
-        };
         Ok(Binding {
             case_uid: raw.case_uid,
-            mode,
+            mode: Mode::from_parts(raw.mode, raw.targets)?,
         })
     }
 }
 
 impl From<Binding> for RawBinding {
     fn from(b: Binding) -> RawBinding {
-        match b.mode {
-            Mode::Manual => RawBinding {
-                case_uid: b.case_uid,
-                mode: ModeName::Manual,
-                targets: None,
-            },
-            Mode::Automated(targets) => RawBinding {
-                case_uid: b.case_uid,
-                mode: ModeName::Automated,
-                targets: Some(targets.0),
-            },
+        let (mode, targets) = b.mode.into_parts();
+        RawBinding {
+            case_uid: b.case_uid,
+            mode,
+            targets,
         }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct RawReviewedBinding {
+    mode: ModeName,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    targets: Option<Vec<ReviewedTarget>>,
+}
+
+/// 確認時の Binding の写し。
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(try_from = "RawReviewedBinding", into = "RawReviewedBinding")]
+pub struct ReviewedBinding {
+    pub mode: Mode<ReviewedTarget>,
+}
+
+impl TryFrom<RawReviewedBinding> for ReviewedBinding {
+    type Error = String;
+
+    fn try_from(raw: RawReviewedBinding) -> Result<Self, String> {
+        Ok(ReviewedBinding {
+            mode: Mode::from_parts(raw.mode, raw.targets)?,
+        })
+    }
+}
+
+impl From<ReviewedBinding> for RawReviewedBinding {
+    fn from(b: ReviewedBinding) -> RawReviewedBinding {
+        let (mode, targets) = b.mode.into_parts();
+        RawReviewedBinding { mode, targets }
     }
 }
 

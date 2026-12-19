@@ -757,3 +757,153 @@ fn a_scenario_review_is_recorded_for_the_current_expanded_steps() {
     let expected = "8e3356bb0eee56e27c037068d98c35f4f742ca31d0a419ddf9a7b93454df0ce0";
     assert!(read(&repo, SCENARIO_FILE).contains(&format!("case_revision: {expected}")));
 }
+
+// ---- 確認時の Binding の記録 ----
+
+const U6: &str = "01J8FFFFFFFFFFFFFFFFFFFFFF";
+const SCENARIO_FILE_B: &str = ".markharness/features/feat-a/sc-b.yml";
+// "a kw\n" と "b kw2\n" の SHA-256。
+const FP_A: &str = "af5c3091aaf0c60dead518386c352d0de070a8e96b57384ae3a459cdbc74a1f5";
+const FP_B: &str = "eeecba10b92c9926d2a09b2511926c7f160428eaf57d7353ffec5367c86d6858";
+
+fn bind_ok(repo: &Repo, args: &[&str]) {
+    let mut full = vec!["bind"];
+    full.extend(args);
+    let run = repo.run(&full);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+}
+
+fn with_second_scenario(repo: &Repo) {
+    write(repo, SCENARIO_FILE_B, &scenario(U6, "sc-b"));
+}
+
+fn bound_workspace() -> Repo {
+    let repo = workspace_with_scenario();
+    write(&repo, "a.txt", "a kw\n");
+    write(&repo, "b.txt", "b kw2\n");
+    bind_ok(
+        &repo,
+        &[
+            U5,
+            "--mode",
+            "automated",
+            "--target",
+            "a.txt#kw",
+            "--target",
+            "b.txt#kw2",
+        ],
+    );
+    repo
+}
+
+#[test]
+fn review_records_the_mode_and_the_fingerprint_of_each_target() {
+    let repo = bound_workspace();
+    let run = repo.run(&["review", U5]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let expected = format!(
+        "  binding:\n    mode: automated\n    targets:\n    - path: a.txt\n      keyword: kw\n      \
+         fingerprint: {FP_A}\n    - path: b.txt\n      keyword: kw2\n      fingerprint: {FP_B}\n"
+    );
+    assert!(
+        read(&repo, SCENARIO_FILE).ends_with(&expected),
+        "{}",
+        read(&repo, SCENARIO_FILE)
+    );
+}
+
+#[test]
+fn review_records_a_manual_binding_as_the_mode_only_and_no_binding_as_nothing() {
+    let repo = workspace_with_scenario();
+    with_second_scenario(&repo);
+    bind_ok(&repo, &[U5, "--mode", "manual"]);
+    assert_eq!(repo.run(&["review", U5, U6]).code, 0);
+    assert!(
+        read(&repo, SCENARIO_FILE)
+            .ends_with("  authored_by: human\n  binding:\n    mode: manual\n")
+    );
+    assert!(read(&repo, SCENARIO_FILE_B).ends_with("  authored_by: human\n"));
+}
+
+#[test]
+fn review_rejects_a_scenario_whose_target_file_or_keyword_is_missing() {
+    let repo = bound_workspace();
+    fs::remove_file(repo.path().join("b.txt")).unwrap();
+    let run = repo.run(&["review", U5]);
+    assert_rejected_without_writing(&run, "b.txt");
+    write(&repo, "b.txt", "other\n");
+    let run = repo.run(&["review", U5]);
+    assert_rejected_without_writing(&run, "kw2");
+}
+
+#[test]
+fn a_bulk_review_skips_a_scenario_whose_target_is_missing_and_reviews_the_rest() {
+    let repo = bound_workspace();
+    with_second_scenario(&repo);
+    fs::remove_file(repo.path().join("a.txt")).unwrap();
+    let run = repo.run(&["review", "--all-unreviewed"]);
+    assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+    assert!(
+        run.stdout.contains(U6) && !run.stdout.contains(U5),
+        "{}",
+        run.stdout
+    );
+    assert!(
+        run.stderr.contains(&format!("skipped {U5}")) && run.stderr.contains("a.txt"),
+        "{}",
+        run.stderr
+    );
+    assert_eq!(
+        run.diff(),
+        Diff {
+            changed: vec![PathBuf::from(FEATURE_FILE), PathBuf::from(SCENARIO_FILE_B)],
+            ..Diff::default()
+        }
+    );
+}
+
+#[test]
+fn a_manual_or_unbound_scenario_is_reviewed_outside_git() {
+    let repo = Repo::without_git();
+    assert_eq!(repo.run(&["init"]).code, 0);
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        &requirement("本文"),
+    );
+    write(&repo, FEATURE_FILE, &feature("human", "機能仕様"));
+    write(&repo, SCENARIO_FILE, &scenario(U5, "sc-a"));
+    with_second_scenario(&repo);
+    bind_ok(&repo, &[U5, "--mode", "manual"]);
+    let run = repo.run(&["review", U5, U6, "--by", "alice"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(
+        read(&repo, SCENARIO_FILE).contains("binding:\n    mode: manual\n"),
+        "{}",
+        read(&repo, SCENARIO_FILE)
+    );
+    assert!(read(&repo, SCENARIO_FILE_B).contains("authored_by: human\n"));
+}
+
+#[test]
+fn an_automated_scenario_is_not_reviewed_outside_git() {
+    let repo = Repo::without_git();
+    assert_eq!(repo.run(&["init"]).code, 0);
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        &requirement("本文"),
+    );
+    write(&repo, FEATURE_FILE, &feature("human", "機能仕様"));
+    write(&repo, SCENARIO_FILE, &scenario(U5, "sc-a"));
+    write(&repo, "a.txt", "a kw\n");
+    write(
+        &repo,
+        &format!(".markharness/bindings/{U5}.yml"),
+        &format!(
+            "case_uid: {U5}\nmode: automated\ntargets:\n- path: a.txt\n  keyword: kw\n  fingerprint: {FP_A}\n"
+        ),
+    );
+    let run = repo.run(&["review", U5, "--by", "alice"]);
+    assert_rejected_without_writing(&run, "Git");
+}

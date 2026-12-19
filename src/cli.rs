@@ -371,21 +371,38 @@ fn review(
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
+    // 検証先の内容を読むのは、確認する Scenario の検証先だけ。
+    // 内容の違いによる unreviewed を選ぶ `--all-unreviewed` だけは、すべての検証先を読む。
+    let suspects = review::selected(&judge::judge(&checked, None), false, all_suspect);
+    let paths = if all_unreviewed {
+        judge::automated_targets(&checked)
+    } else {
+        let wanted: Vec<Uid> = uids.iter().chain(&suspects).cloned().collect();
+        review::automated_targets_of(&checked, &wanted)
+    };
+    let observations = match observe_paths(root, paths) {
+        Ok(observations) => observations,
+        Err(e) => return fail(e),
+    };
     let requests: Vec<Request> = uids
         .iter()
         .cloned()
         .map(Request::Named)
         .chain(
-            review::selected(&judge::judge(&checked, None), all_unreviewed, all_suspect)
-                .into_iter()
-                .map(Request::Swept),
+            review::selected(
+                &judge::judge(&checked, Some(&observations)),
+                all_unreviewed,
+                all_suspect,
+            )
+            .into_iter()
+            .map(Request::Swept),
         )
         .collect();
     let reviewer = match review::reviewer_name(root, by) {
         Ok(name) => name,
         Err(e) => return fail(e),
     };
-    let reviewing = match review::plan(root, &checked, &requests, &reviewer) {
+    let reviewing = match review::plan(root, &checked, &requests, &reviewer, &observations) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
@@ -410,7 +427,7 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let observations = match observe_bindings(root, &checked) {
+    let observations = match observe_paths(root, judge::automated_targets(&checked)) {
         Ok(observations) => observations,
         Err(e) => return fail(e),
     };
@@ -423,11 +440,12 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
     }
 }
 
-fn observe_bindings(
+/// 検証先を1度だけ観測する。検証先が無ければ、Git を使わない。
+fn observe_paths(
     root: &std::path::Path,
-    checked: &Checked,
+    paths: BTreeSet<&TargetPath>,
 ) -> Result<judge::Observations, git::GitError> {
-    let paths: Vec<&TargetPath> = judge::automated_targets(checked).into_iter().collect();
+    let paths: Vec<&TargetPath> = paths.into_iter().collect();
     if paths.is_empty() {
         return Ok(judge::Observations::new());
     }

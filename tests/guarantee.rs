@@ -360,18 +360,6 @@ fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() 
         )),
         "{row}"
     );
-    let by = ["review", "--all-unreviewed", "--by", "tester"];
-    assert_eq!(repo.run(&by).code, 0);
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, mark);
-    assert!(
-        run.stdout.contains(&format!(
-            "  feature feat-a\n    scenario scn-a (automated) [{}]: {mark}\n",
-            uids[0]
-        )),
-        "{}",
-        run.stdout
-    );
 }
 
 #[test]
