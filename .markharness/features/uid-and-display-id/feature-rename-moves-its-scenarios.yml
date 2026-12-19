@@ -15,3 +15,9 @@ reviewed:
   feature_uid: 01M9ASS3P933G6X7JFNG6B1MM6
   feature_description: a2e1e02fd9a06efda6c79368d054c25b82165f94e6a9e42b1dd51266d8e9ef10
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn renaming_a_feature_moves_its_scenarios_and_keeps_uid_and_reviewed(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

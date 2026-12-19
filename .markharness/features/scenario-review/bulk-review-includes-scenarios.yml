@@ -14,3 +14,15 @@ reviewed:
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
   feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+    - path: tests/review.rs
+      keyword: fn all_suspect_also_reviews_scenarios_of_a_suspect_feature(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+    - path: tests/review.rs
+      keyword: fn a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

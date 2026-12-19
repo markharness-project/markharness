@@ -10,7 +10,16 @@ results:
 - 宣言した Scenario の UID を、1回目は作成、2回目は更新として、結果に出力する
 reviewed:
   by: M.Yusuke
-  case_revision: f24bfc62d7f4f414bc4c40a25d7d7e0df97607e57e4c6bf6ba4f148182ff93aa
+  case_revision: c79bb12a874e573dbb2e09a1532a5ea85023e129b74538b8cf785de9819eba2a
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn a_declared_automated_binding_records_only_the_declaration_and_writes_only_its_file(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+    - path: tests/bind.rs
+      keyword: fn bind_reports_created_then_updated(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937

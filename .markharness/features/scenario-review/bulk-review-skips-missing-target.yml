@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
   feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn a_bulk_review_skips_a_scenario_whose_target_is_missing_and_reviews_the_rest(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

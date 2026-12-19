@@ -13,3 +13,21 @@ reviewed:
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn requirement_id_differing_from_file_name(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn feature_id_differing_from_directory_name(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn same_display_id_in_two_files_is_a_structure_error(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn display_id_violating_the_format_in_a_requirement(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn display_id_violating_the_format_in_a_feature(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d

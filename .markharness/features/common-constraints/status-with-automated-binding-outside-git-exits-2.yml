@@ -10,7 +10,13 @@ results:
 - 検証先を読めず、binding_stale かどうかと、検証先の内容が確認時と同じかを判定できないので、入力不正として終了コード2を返す
 reviewed:
   by: M.Yusuke
-  case_revision: fb0b1d5c5bf8cbc1810819db3eb5e8d05eeb9f27b8aa2043651305c893a7fcde
+  case_revision: 688ed368d7d30ea7fa0e8f657e6094f09e8e8b262c1d9b7d28c91903dbe6e21c
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn an_automated_binding_outside_a_git_work_tree_stops_status_with_2(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
   feature_description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn a_missing_input_file_is_invalid_input(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

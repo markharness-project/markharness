@@ -14,3 +14,15 @@ reviewed:
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
   feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn source_mid_creates_a_requirement_without_a_statement(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+    - path: tests/apply.rs
+      keyword: fn a_mid_missing_from_strictdoc_is_rejected_without_writing(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+    - path: tests/apply.rs
+      keyword: fn statement_and_source_together_are_rejected(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

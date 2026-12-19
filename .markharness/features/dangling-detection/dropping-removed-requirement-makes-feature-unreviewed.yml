@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
   feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

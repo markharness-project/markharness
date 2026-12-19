@@ -12,7 +12,13 @@ results:
 - コミット後の bind は、Binding のファイルを変えずに、終了コード0を返す
 reviewed:
   by: M.Yusuke
-  case_revision: 89b5995e2286335ee230fd3d375b602e858765868338c089dacd8eb9f39c2a3b
+  case_revision: 8d565b8db91aec8ecc1f5250493605736f81ecb9a2e4937c9c6e3704911aeea3
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn an_untracked_file_can_be_bound_and_the_binding_survives_a_commit(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937

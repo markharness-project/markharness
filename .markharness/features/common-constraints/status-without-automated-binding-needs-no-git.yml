@@ -10,7 +10,13 @@ results:
 - 読む検証先が無いので、Git を使わずに判定状態を出す
 reviewed:
   by: M.Yusuke
-  case_revision: b8532dc14408c704b6a2338059418b47a89de584d35b78edda92474cf897a750
+  case_revision: 8173f26868818e16149cbb3465a39aa7e391688bdcad0997df31c75bee9dc8ab
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn status_without_an_automated_binding_does_not_use_git(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f
