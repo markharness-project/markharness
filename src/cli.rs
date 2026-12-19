@@ -595,7 +595,7 @@ fn change_reason(change: &judge::Change) -> String {
     use judge::Change::*;
     match change {
         CaseRevision => "the steps or results differ from the reviewed ones".to_string(),
-        Feature => "the feature differs from the reviewed one".to_string(),
+        Feature => "the scenario belongs to another feature than the reviewed one".to_string(),
         AuthoredBy => "authored_by differs from the reviewed one".to_string(),
         Verification { reviewed, now } => format!(
             "the verification changed from {} to {}",
