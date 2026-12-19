@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/build.rs
   keyword: fn a_feature_with_empty_satisfies_is_rejected_by_build(
-  fingerprint: 89091a67fb30edc6ba3368d31f42fda028bbb1f533fe53564a092be5f40ae1b7

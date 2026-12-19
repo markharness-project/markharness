@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn review_of_a_source_requirement_records_the_strictdoc_statement(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

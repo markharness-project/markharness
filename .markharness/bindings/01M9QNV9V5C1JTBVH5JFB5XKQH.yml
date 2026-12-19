@@ -3,16 +3,11 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn removing_only_the_requirement_leaves_the_feature_dangling(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/status.rs
   keyword: fn feature_referencing_a_missing_requirement_is_dangling(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn feature_referencing_a_rejected_requirement_is_dangling(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn dangling_does_not_stop_without_fail_on(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn only_the_missing_reference_is_dangling(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

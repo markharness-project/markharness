@@ -2,5 +2,10 @@ case_uid: 01M9QNV9V69ZW8P8P17FR3W375
 mode: automated
 targets:
 - path: tests/bind.rs
-  keyword: fn a_declared_automated_binding_records_the_stored_fingerprint_and_writes_only_its_file(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
+  keyword: fn a_declared_automated_binding_records_only_the_declaration_and_writes_only_its_file(
+- path: tests/bind.rs
+  keyword: fn bind_reports_created_then_updated(
+- path: tests/bind.rs
+  keyword: fn a_stored_binding_with_a_fingerprint_is_a_structure_error(
+- path: tests/bind.rs
+  keyword: fn refresh_is_rejected_as_an_unknown_option_without_writing(

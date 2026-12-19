@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn review_records_the_mode_and_the_fingerprint_of_each_target(
-  fingerprint: ad2cf4e20bef637a6d7826554a12cdff38ca48cebec5a088cea058859c3d8e38
 - path: tests/review.rs
   keyword: fn review_records_a_manual_binding_as_the_mode_only_and_no_binding_as_nothing(
-  fingerprint: ad2cf4e20bef637a6d7826554a12cdff38ca48cebec5a088cea058859c3d8e38

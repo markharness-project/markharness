@@ -3,13 +3,9 @@ mode: automated
 targets:
 - path: tests/status.rs
   keyword: fn status_without_managed_directory_asks_for_init(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn managed_directory_only_in_a_parent_does_not_count(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn unknown_schema_version_asks_for_init(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn missing_config_asks_for_init(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

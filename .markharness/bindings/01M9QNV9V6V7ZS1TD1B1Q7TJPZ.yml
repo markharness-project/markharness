@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn unguaranteed_is_judged_apart_from_the_other_states_of_the_feature(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

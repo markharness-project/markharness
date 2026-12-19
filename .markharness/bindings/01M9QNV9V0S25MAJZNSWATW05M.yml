@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn a_uid_that_is_not_a_feature_is_rejected_without_writing(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
 - path: tests/review.rs
   keyword: fn one_unreviewable_uid_stops_the_whole_command(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn a_bom_in_the_input_gives_the_same_result_as_no_bom(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

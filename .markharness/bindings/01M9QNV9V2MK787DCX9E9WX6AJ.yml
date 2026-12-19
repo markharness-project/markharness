@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn reviewing_a_file_before_committing_it_stays_clean_whatever_autocrlf_is(
-  fingerprint: 0b84b83415b6241fef51c0a5e058e8f4490d58476e4180f8b72a0c406eb4ad66

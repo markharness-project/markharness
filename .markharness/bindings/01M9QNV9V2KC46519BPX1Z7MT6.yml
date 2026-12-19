@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn changing_the_whitespace_runs_of_a_target_makes_the_scenario_unreviewed(
-  fingerprint: 0b84b83415b6241fef51c0a5e058e8f4490d58476e4180f8b72a0c406eb4ad66
