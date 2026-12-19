@@ -11,7 +11,7 @@ results:
 - 格納された内容で比べるため、その Scenario に判定状態が付かない
 reviewed:
   by: M.Yusuke
-  case_revision: b9c7952fde26a638788a662a2e0c03e4dd5e3fdb6302d515cbe190355f2cfe8c
+  case_revision: 3144f2a40a8b5cc7b01f6e7d5b71a133d9e89a5a917011c1025a67feb7b17138
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai

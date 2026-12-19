@@ -10,3 +10,9 @@ steps:
 results:
 - その Scenario が unreviewed になる
 - 理由に、Binding の有無が確認時と違うことが出る
+reviewed:
+  by: M.Yusuke
+  case_revision: 10237b38aec1fd74d295da4ebbb9eb105fe0c80674fc7443c5617c46bedac7a9
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai

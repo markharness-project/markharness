@@ -9,3 +9,9 @@ steps:
 - use: status
 results:
 - その Scenario に判定状態が付かない
+reviewed:
+  by: M.Yusuke
+  case_revision: 7604968118b709b5eee16c11602b79ffeaecee5cb0f0d3f075c2f6126d3d48dd
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai

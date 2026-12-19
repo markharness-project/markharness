@@ -8,3 +8,9 @@ steps:
 results:
 - 検証先が見つからない Scenario を飛ばして、ほかを確認し、終了コード1を返す
 - 飛ばした Scenario と理由を、標準エラーに出す
+reviewed:
+  by: M.Yusuke
+  case_revision: 71a84448c7e79449ce4a77d87245f733d9b81ba0117999e697e20d4bcf5b984a
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
+  authored_by: ai

@@ -12,7 +12,7 @@ results:
 - 検証先の内容は比べないので、検証先のテストの内容が違うという理由の unreviewed は出ない
 reviewed:
   by: M.Yusuke
-  case_revision: c986487d5afc796ebc9566d69e1299dfcac91fcf901be70836d31a64d73617ee
+  case_revision: c6a44bc1be940bd2359bd863f9ac27bec79254191460635caba1d73ab30643a0
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
