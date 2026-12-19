@@ -1,13 +1,13 @@
 uid: 01M9QNV9V3B4K72XTKE3EWACK2
 id: status-without-automated-binding-needs-no-git
-title: automated の Binding が無ければ、fingerprint を取る必要が無いので、status は Git を使わない
+title: automated の Binding が無ければ、読む検証先が無いので、status は Git を使わない
 authored_by: ai
 steps:
-- Binding を置かない、または mode manual の Binding だけを置く(mode manual の Binding は、検証先も fingerprint も持たない)
+- Binding を置かない、または mode manual の Binding だけを置く(mode manual の Binding は、検証先を持たない)
 - Git を使えない状態にする
 - use: status
 results:
-- 取り直す fingerprint が無いので、Git を使わずに判定状態を出す
+- 読む検証先が無いので、Git を使わずに判定状態を出す
 reviewed:
   by: M.Yusuke
   case_revision: b8532dc14408c704b6a2338059418b47a89de584d35b78edda92474cf897a750

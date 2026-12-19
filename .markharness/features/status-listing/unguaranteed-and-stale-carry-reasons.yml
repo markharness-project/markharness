@@ -7,7 +7,7 @@ steps:
 - use: status
 results:
 - unguaranteed には、Scenario が無い、または検証手段が未宣言の Scenario の UID を添える
-- binding_stale には、path が無い、keyword が見つからない、fingerprint が違う、のどれかを添える
+- binding_stale には、path が無い、keyword が見つからない、のどちらかを添える
 reviewed:
   by: M.Yusuke
   case_revision: 2ef09c46bc1e597d8af3cec79e12e830bccae51645d196f70d5510288366d650
