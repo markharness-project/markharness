@@ -8,7 +8,6 @@ description: |
   判定状態は、満たす機能の下に出る。`suspect` と `dangling` には、理由が付く。
 satisfies:
 - 01M9ASS3P8G5G6P635ZSAER119
-- 01M9ASS3P8HDRZT8RV9RWGJXV1
 - 01M9ASS3P8XVS22YXQ9EYEC0F1
 procedures:
   init:

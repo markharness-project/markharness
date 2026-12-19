@@ -7,7 +7,7 @@ use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
 use crate::model::{Keyword, TargetPath, Uid};
 use crate::review::Request;
-use crate::{bind, build, exec, git, init, review, validate, workspace};
+use crate::{bind, build, exec, git, init, review, status_json, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -63,6 +63,9 @@ enum Command {
         /// Exit with 1 if any of these states exist (comma-separated)
         #[arg(long, value_delimiter = ',', value_parser = parse_state)]
         fail_on: Vec<State>,
+        /// Print every requirement, feature, and scenario, with its judgment states, as JSON
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -123,7 +126,7 @@ pub fn run() -> Exit {
             targets,
         } => bind(&root, &case_uid, mode, targets),
         Command::Build { check } => build(&root, check),
-        Command::Status { fail_on } => status(&root, &fail_on),
+        Command::Status { fail_on, json } => status(&root, &fail_on, json),
     }
 }
 
@@ -409,8 +412,22 @@ fn review(
     }
 }
 
-fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
-    let checked = match load_checked(root) {
+fn load_checked_for_status(root: &std::path::Path, json: bool) -> Result<Checked, Exit> {
+    if !json {
+        return load_checked(root);
+    }
+    let ws = workspace::load(root).map_err(fail)?;
+    match check::check(root, ws) {
+        Err(CheckError::Structure(errors)) => {
+            println!("{}", status_json::render_errors(&errors));
+            Err(Exit::Findings)
+        }
+        other => report_check(other),
+    }
+}
+
+fn status(root: &std::path::Path, fail_on: &[State], json: bool) -> Exit {
+    let checked = match load_checked_for_status(root, json) {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
@@ -419,7 +436,11 @@ fn status(root: &std::path::Path, fail_on: &[State]) -> Exit {
         Err(e) => return fail(e),
     };
     let report = judge::judge(&checked, Some(&observations));
-    print_report(&report);
+    if json {
+        println!("{}", status_json::render(&checked, &report, &observations));
+    } else {
+        print_report(&report);
+    }
     if fail_on.iter().any(|s| report.present().contains(s)) {
         Exit::Findings
     } else {

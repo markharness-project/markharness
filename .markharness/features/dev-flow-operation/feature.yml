@@ -4,7 +4,7 @@ title: 通常の開発フローでの運用
 authored_by: ai
 description: |
   利用者は、`init` で、ツールを使い始める。
-  `apply --check` と `build --check` は、書き込まずに検証する。
+  `build --check` は、書き込まずに検証する。
   `status --fail-on` は、指定した状態があると、終了コード 1 を返す。CI を止められる。
   構造エラーがあると、`apply` と `build` は、何も書かずに拒否する。`status` は、報告して終了コード 1 を返す。
 satisfies:
@@ -16,7 +16,6 @@ satisfies:
 - 01M9ASS3P8C9NTR0RH1A9WRHPT
 - 01M9ASS3P8MX26K0Y18D5JEQEJ
 - 01M9ASS3P8PCS28EJGZH7EAK0S
-- 01M9ASS3P8VF4T69M7MN0XQXDH
 - 01M9ASS3P8AN245BW2HKN5Y8HN
 - 01M9ASS3P805HXCYVS13CHPASK
 - 01M9ASS3P85QK6MTPQGYXZQ4FF
@@ -36,7 +35,7 @@ procedures:
   - --fail-on に unguaranteed または binding_stale を指定して status を実行する
 reviewed:
   by: M.Yusuke
-  description: c2324e6160f0fb0836c38f67c417013587948d07cada461951c5cc81bf1d81bf
+  description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
   requirements:
     01M9ASS3P7146ZCKNJTDXC8B8A: b79db4df782eb6b390832e17496c62558163fcbbe5d4c618ef152cb411caeb71
     01M9ASS3P79PAFJ1W9CFPSQBD4: c7248fb2367934377383c9b0a17acbf731b3e061aaa327b007349ad633a06e4b
@@ -50,5 +49,4 @@ reviewed:
     01M9ASS3P8MFAE2N62Q3J46Q1X: c451f6316e49b941bdca736206ac515867e93a013f6bd9e2471f5384ef2a972d
     01M9ASS3P8MX26K0Y18D5JEQEJ: 607cf34462be252e291863c281896666898798e31fe480ebf4f44c36fee42b34
     01M9ASS3P8PCS28EJGZH7EAK0S: e0404790e4793bc9b5b5029ff7c0ea932495cf6dea35ef8176cd4fa677ce0990
-    01M9ASS3P8VF4T69M7MN0XQXDH: 838957b921f285299eb9b66c4f04af02b014acbc6741bc3cb4cf03fd9b4dd8ea
   authored_by: ai

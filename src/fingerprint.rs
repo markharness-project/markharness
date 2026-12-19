@@ -19,10 +19,10 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 pub fn case_revision(steps: &ExpandedSteps, results: &[String]) -> String {
-    sha256_hex(case_json(steps.as_slice(), results).as_bytes())
+    sha256_hex(case_json(&steps.texts(), results).as_bytes())
 }
 
-fn case_json(steps: &[String], results: &[String]) -> String {
+fn case_json(steps: &[&str], results: &[String]) -> String {
     let mut out = String::from("{\"steps\":");
     push_string_array(&mut out, steps);
     out.push_str(",\"results\":");
@@ -31,13 +31,13 @@ fn case_json(steps: &[String], results: &[String]) -> String {
     out
 }
 
-fn push_string_array(out: &mut String, items: &[String]) {
+fn push_string_array<S: AsRef<str>>(out: &mut String, items: &[S]) {
     out.push('[');
     for (i, item) in items.iter().enumerate() {
         if i > 0 {
             out.push(',');
         }
-        push_json_string(out, item);
+        push_json_string(out, item.as_ref());
     }
     out.push(']');
 }
@@ -76,7 +76,7 @@ mod tests {
     fn case_revision_hashes_the_fixed_json_form() {
         let (steps, results) = (expanded(&["a"]), strings(&["b"]));
         assert_eq!(
-            case_json(steps.as_slice(), &results),
+            case_json(&steps.texts(), &results),
             r#"{"steps":["a"],"results":["b"]}"#
         );
         assert_eq!(
@@ -90,7 +90,7 @@ mod tests {
         let steps = expanded(&["a\"\\\n\r\t\u{8}\u{c}\u{1}\u{1f} é 日本"]);
         let results = strings(&["x"]);
         assert_eq!(
-            case_json(steps.as_slice(), &results),
+            case_json(&steps.texts(), &results),
             "{\"steps\":[\"a\\\"\\\\\\n\\r\\t\\b\\f\\u0001\\u001f é 日本\"],\"results\":[\"x\"]}"
         );
         assert_eq!(

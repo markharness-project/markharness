@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA77S9WBQ51W3P6C9H0
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_lists_elements_without_states

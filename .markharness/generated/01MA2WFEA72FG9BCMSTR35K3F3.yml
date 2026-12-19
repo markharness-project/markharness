@@ -1,0 +1,11 @@
+case_uid: 01MA2WFEA72FG9BCMSTR35K3F3
+case_revision: a25b786aa1af291bc17bcf68d5f3003e4b2fd689f3fd2ce9027f6fc24c60f17d
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-elements-are-ordered-by-path
+title: 要素はファイルのパスの順に並ぶ
+steps:
+- 表示IDの順と作成の順が違う要求を3件用意する
+- status --json を実行する
+results:
+- requirements の要素は、path の順に並ぶ
+- path は、プロジェクトルートからの相対パスで、区切りは / である

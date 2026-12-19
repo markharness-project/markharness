@@ -1,0 +1,16 @@
+uid: 01MA2WFEA72H305XDP7EZ2E72Q
+id: json-suspect-is-given-per-requirement
+title: suspect は変わった要求ごとに出る
+authored_by: ai
+steps:
+- 2件の要求を満たす確認済みの Feature について、2件の要求の本文を書き換える
+- use: status-json
+results:
+- Feature の states に、state が suspect のオブジェクトが2件出る
+- それぞれの requirement は、書き換えた要求の UID である
+reviewed:
+  by: M.Yusuke
+  case_revision: c8f78f27c7c7dc7f398bba8915f684fb82aa7cd5b6600837be6bfa6a35ed8e62
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
+  authored_by: ai

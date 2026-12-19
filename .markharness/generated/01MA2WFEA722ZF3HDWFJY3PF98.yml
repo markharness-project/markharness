@@ -1,0 +1,12 @@
+case_uid: 01MA2WFEA722ZF3HDWFJY3PF98
+case_revision: db6740a15addb7f4251f808845dce0175eecbc7d90c12ad36989e993c2cb70b7
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-current-matches-reviewed-after-review
+title: 確認の直後は current が reviewed と同じになる
+steps:
+- Feature と Scenario を review する
+- status --json を実行する
+results:
+- Feature の current は、reviewed から by を除いたものと同じである
+- Scenario の current は、reviewed から by を除いたものと同じである
+- 確認していない Feature と Scenario の reviewed は null である

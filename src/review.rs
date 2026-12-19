@@ -1,13 +1,16 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
+
+use serde::Serialize;
 
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
 use crate::git::Observed;
 use crate::judge::{Observations, Report, State};
 use crate::model::{
-    Mode, Reviewed, ReviewedBinding, ReviewedTarget, ScenarioReviewed, TargetPath, Targets, Uid,
+    AuthoredBy, Keyword, Mode, Reviewed, ReviewedBinding, ReviewedTarget, ScenarioReviewed,
+    TargetPath, Targets, Uid,
 };
 use crate::plan::{Op, Plan};
 
@@ -122,6 +125,104 @@ fn record(
     Err(format!("{uid} is not the UID of a feature or a scenario"))
 }
 
+#[derive(Serialize)]
+pub struct FeatureCurrent {
+    pub description: String,
+    pub requirements: BTreeMap<Uid, Option<String>>,
+    pub authored_by: AuthoredBy,
+}
+
+pub fn feature_current(ck: &Checked, cf: &CheckedFeature) -> FeatureCurrent {
+    let feature = &cf.feature;
+    FeatureCurrent {
+        description: fingerprint::of_text(&feature.description),
+        requirements: feature
+            .satisfies
+            .as_slice()
+            .iter()
+            .map(|uid| {
+                let fingerprint = ck
+                    .requirement(uid)
+                    .map(|r| fingerprint::of_text(&r.statement));
+                (uid.clone(), fingerprint)
+            })
+            .collect(),
+        authored_by: feature.authored_by,
+    }
+}
+
+#[derive(Serialize)]
+pub struct ScenarioCurrent {
+    pub case_revision: String,
+    pub feature_uid: Uid,
+    pub feature_description: String,
+    pub authored_by: AuthoredBy,
+    pub binding: Option<BindingRecord>,
+}
+
+/// status --json で、確認記録と現在の値に共通して出す Binding の形。
+#[derive(Serialize)]
+pub struct BindingRecord {
+    pub mode: &'static str,
+    pub targets: Option<Vec<TargetRecord>>,
+}
+
+#[derive(Serialize)]
+pub struct TargetRecord {
+    pub path: TargetPath,
+    pub keyword: Keyword,
+    pub fingerprint: Option<String>,
+}
+
+impl BindingRecord {
+    fn of<T>(mode: &Mode<T>, target: impl Fn(&T) -> TargetRecord) -> BindingRecord {
+        match mode {
+            Mode::Manual => BindingRecord {
+                mode: "manual",
+                targets: None,
+            },
+            Mode::Automated(targets) => BindingRecord {
+                mode: "automated",
+                targets: Some(targets.as_slice().iter().map(target).collect()),
+            },
+        }
+    }
+
+    pub fn of_reviewed(b: &ReviewedBinding) -> BindingRecord {
+        BindingRecord::of(&b.mode, |t| TargetRecord {
+            path: t.path.clone(),
+            keyword: t.keyword.clone(),
+            fingerprint: Some(t.fingerprint.clone()),
+        })
+    }
+}
+
+fn current_binding(cs: &CheckedScenario, observations: &Observations) -> Option<BindingRecord> {
+    let binding = cs.binding.as_ref()?;
+    Some(BindingRecord::of(&binding.mode, |t| TargetRecord {
+        path: t.path.clone(),
+        keyword: t.keyword.clone(),
+        fingerprint: match &observations[&t.path] {
+            Observed::Stored(bytes) => Some(fingerprint::of_stored(bytes)),
+            Observed::NotRegularFile(_) => None,
+        },
+    }))
+}
+
+pub fn scenario_current(
+    cf: &CheckedFeature,
+    cs: &CheckedScenario,
+    observations: &Observations,
+) -> ScenarioCurrent {
+    ScenarioCurrent {
+        case_revision: fingerprint::case_revision(&cs.steps, &cs.scenario.results),
+        feature_uid: cf.feature.uid.clone(),
+        feature_description: fingerprint::of_text(&cf.feature.description),
+        authored_by: cs.scenario.authored_by,
+        binding: current_binding(cs, observations),
+    }
+}
+
 fn record_feature(
     root: &Path,
     ck: &Checked,
@@ -130,25 +231,23 @@ fn record_feature(
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
     let feature = &cf.feature;
-    let mut requirements = std::collections::BTreeMap::new();
+    let current = feature_current(ck, cf);
+    let mut requirements = BTreeMap::new();
     for req_uid in feature.satisfies.as_slice() {
-        let requirement = ck.requirement(req_uid).ok_or_else(|| {
+        let fingerprint = current.requirements[req_uid].clone().ok_or_else(|| {
             format!(
                 "cannot review {}: the requirement {req_uid} it satisfies does not exist",
                 feature.id
             )
         })?;
-        requirements.insert(
-            req_uid.clone(),
-            fingerprint::of_text(&requirement.statement),
-        );
+        requirements.insert(req_uid.clone(), fingerprint);
     }
     let mut reviewed = feature.clone();
     reviewed.reviewed = Some(Reviewed {
         by: reviewer.to_string(),
-        description: fingerprint::of_text(&feature.description),
+        description: current.description,
         requirements,
-        authored_by: feature.authored_by,
+        authored_by: current.authored_by,
     });
     reviewing.plan.ops.push(Op::WriteFile {
         path: cf.path.under(root),
@@ -168,7 +267,7 @@ fn record_scenario(
     observations: &Observations,
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
-    let (feature, scenario) = (&cf.feature, &cs.scenario);
+    let scenario = &cs.scenario;
     let binding = match cs.binding.as_ref().map(|b| &b.mode) {
         None => None,
         Some(Mode::Manual) => Some(ReviewedBinding { mode: Mode::Manual }),
@@ -204,13 +303,14 @@ fn record_scenario(
             })
         }
     };
+    let current = scenario_current(cf, cs, observations);
     let mut reviewed = scenario.clone();
     reviewed.reviewed = Some(ScenarioReviewed {
         by: reviewer.to_string(),
-        case_revision: fingerprint::case_revision(&cs.steps, &scenario.results),
-        feature_uid: feature.uid.clone(),
-        feature_description: fingerprint::of_text(&feature.description),
-        authored_by: scenario.authored_by,
+        case_revision: current.case_revision,
+        feature_uid: current.feature_uid,
+        feature_description: current.feature_description,
+        authored_by: current.authored_by,
         binding,
     });
     reviewing.plan.ops.push(Op::WriteFile {

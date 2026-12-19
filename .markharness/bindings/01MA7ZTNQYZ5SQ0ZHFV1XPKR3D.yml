@@ -1,0 +1,5 @@
+case_uid: 01MA7ZTNQYZ5SQ0ZHFV1XPKR3D
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_current_binding_of_missing_target_is_null

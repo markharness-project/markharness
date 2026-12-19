@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA72FG9BCMSTR35K3F3
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_elements_are_ordered_by_path

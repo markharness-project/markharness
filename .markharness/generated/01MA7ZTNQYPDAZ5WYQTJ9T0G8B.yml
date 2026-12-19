@@ -1,0 +1,12 @@
+case_uid: 01MA7ZTNQYPDAZ5WYQTJ9T0G8B
+case_revision: 7a23c840d930397694dee42907a7dd0decf5e32403c8a36a997021f82e282770
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-unreviewed-verification-carries-kinds
+title: 検証手段の種別が変わった unreviewed は確認時と現在の種別を出す
+steps:
+- Binding が無いまま確認した Scenario に、mode が manual の Binding を宣言する
+- status --json を実行する
+results:
+- Scenario の states に、reason が verification の unreviewed が出る
+- そのオブジェクトの reviewed は undeclared、now は manual である
+- Scenario の reviewed.binding は null で、current.binding の mode は manual である
