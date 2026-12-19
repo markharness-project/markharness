@@ -335,7 +335,6 @@ pub trait Declared {
 pub struct Target {
     pub path: TargetPath,
     pub keyword: Keyword,
-    pub fingerprint: String,
 }
 
 impl Declared for Target {

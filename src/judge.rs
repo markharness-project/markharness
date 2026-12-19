@@ -143,7 +143,6 @@ pub struct StaleTarget {
 pub enum StaleReason {
     NotRegularFile,
     KeywordNotFound,
-    FingerprintDiffers,
 }
 
 impl std::fmt::Display for StaleReason {
@@ -151,7 +150,6 @@ impl std::fmt::Display for StaleReason {
         f.write_str(match self {
             StaleReason::NotRegularFile => "not a regular file",
             StaleReason::KeywordNotFound => "keyword not found",
-            StaleReason::FingerprintDiffers => "fingerprint differs",
         })
     }
 }
@@ -353,9 +351,6 @@ fn stale_target(target: &Target, observed: &Observed) -> Option<StaleTarget> {
     let reason = match observed {
         Observed::NotRegularFile(_) => StaleReason::NotRegularFile,
         Observed::Stored(bytes) if !target.keyword.found_in(bytes) => StaleReason::KeywordNotFound,
-        Observed::Stored(bytes) if fingerprint::of_stored(bytes) != target.fingerprint => {
-            StaleReason::FingerprintDiffers
-        }
         Observed::Stored(_) => return None,
     };
     Some(StaleTarget {
@@ -761,40 +756,24 @@ mod tests {
         assert_eq!(unreviewed, vec![("sc-a", true), ("sc-b", false)]);
     }
 
-    fn stale_reason(
-        path_state: Observed,
-        keyword: &str,
-        fingerprint_of: &[u8],
-    ) -> Option<StaleReason> {
+    fn stale_reason(path_state: Observed, keyword: &str) -> Option<StaleReason> {
         let target = Target {
             path: TargetPath::try_from("t.txt".to_string()).unwrap(),
             keyword: Keyword::try_from(keyword.to_string()).unwrap(),
-            fingerprint: fingerprint::of_stored(fingerprint_of),
         };
         stale_target(&target, &path_state).map(|t| t.reason)
     }
 
     #[test]
-    fn a_target_has_one_reason_in_the_order_file_keyword_fingerprint() {
+    fn a_target_is_stale_for_the_file_or_the_keyword_only() {
         let gone = Observed::NotRegularFile(crate::git::Why::Missing);
-        assert_eq!(
-            stale_reason(gone, "kw", b"kw"),
-            Some(StaleReason::NotRegularFile)
-        );
+        assert_eq!(stale_reason(gone, "kw"), Some(StaleReason::NotRegularFile));
         let other = Observed::Stored(b"other".to_vec());
         assert_eq!(
-            stale_reason(other, "kw", b"kw"),
+            stale_reason(other, "kw"),
             Some(StaleReason::KeywordNotFound)
         );
-        let changed = Observed::Stored(b"kw!".to_vec());
-        assert_eq!(
-            stale_reason(changed, "kw", b"kw"),
-            Some(StaleReason::FingerprintDiffers)
-        );
-        assert_eq!(
-            stale_reason(Observed::Stored(b"kw".to_vec()), "kw", b"kw"),
-            None
-        );
+        assert_eq!(stale_reason(Observed::Stored(b"kw!".to_vec()), "kw"), None);
     }
 
     fn reviewed_binding(targets: &[(&str, &str, &[u8])]) -> ReviewedBinding {
@@ -813,12 +792,7 @@ mod tests {
     fn declared(targets: &[(&str, &str)]) -> Mode<Target> {
         let targets: String = targets
             .iter()
-            .map(|(path, keyword)| {
-                format!(
-                    "- path: {path}\n  keyword: {keyword}\n  fingerprint: {}\n",
-                    "0".repeat(64)
-                )
-            })
+            .map(|(path, keyword)| format!("- path: {path}\n  keyword: {keyword}\n"))
             .collect();
         let binding: crate::model::Binding = serde_yaml_ng::from_str(&format!(
             "case_uid: {U4}\nmode: automated\ntargets:\n{targets}"
