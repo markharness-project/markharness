@@ -16,3 +16,15 @@ reviewed:
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
   feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn apply_without_strictdoc_exits_with_2_and_writes_nothing(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+    - path: tests/status.rs
+      keyword: fn strictdoc_not_runnable_exits_with_2(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+    - path: tests/status.rs
+      keyword: fn strictdoc_is_not_run_without_source_requirements(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn moving_the_scenarios_away_lets_the_feature_go(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

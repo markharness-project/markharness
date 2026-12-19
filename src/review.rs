@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
 
@@ -6,8 +6,12 @@ use serde::Serialize;
 
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
-use crate::judge::{Report, State};
-use crate::model::{AuthoredBy, Reviewed, ScenarioReviewed, Uid};
+use crate::git::Observed;
+use crate::judge::{Observations, Report, State};
+use crate::model::{
+    AuthoredBy, Mode, Reviewed, ReviewedBinding, ReviewedTarget, ScenarioReviewed, TargetPath,
+    Targets, Uid,
+};
 use crate::plan::{Op, Plan};
 
 pub struct Reviewing {
@@ -44,11 +48,39 @@ pub enum Request {
     Swept(Uid),
 }
 
+pub fn targets_to_read<'a>(
+    ck: &'a Checked,
+    unobserved: &Report,
+    uids: &[Uid],
+    all_unreviewed: bool,
+    all_suspect: bool,
+) -> BTreeSet<&'a TargetPath> {
+    if all_unreviewed {
+        return crate::judge::automated_targets(ck);
+    }
+    let suspects = selected(unobserved, false, all_suspect);
+    let wanted: Vec<Uid> = uids.iter().chain(&suspects).cloned().collect();
+    automated_targets_of(ck, &wanted)
+}
+
+fn automated_targets_of<'a>(ck: &'a Checked, uids: &[Uid]) -> BTreeSet<&'a TargetPath> {
+    uids.iter()
+        .filter_map(|uid| ck.scenario(uid))
+        .filter_map(|(_, cs)| match cs.binding.as_ref().map(|b| &b.mode) {
+            Some(Mode::Automated(targets)) => Some(targets.as_slice()),
+            _ => None,
+        })
+        .flatten()
+        .map(|t| &t.path)
+        .collect()
+}
+
 pub fn plan(
     root: &Path,
     ck: &Checked,
     requests: &[Request],
     reviewer: &str,
+    observations: &Observations,
 ) -> Result<Reviewing, String> {
     let mut reviewing = Reviewing {
         plan: Plan { ops: Vec::new() },
@@ -64,7 +96,7 @@ pub fn plan(
             continue;
         }
         seen.push(uid);
-        let recorded = record(root, ck, uid, reviewer, &mut reviewing);
+        let recorded = record(root, ck, uid, reviewer, observations, &mut reviewing);
         match (request, recorded) {
             (_, Ok(())) => {}
             (Request::Named(_), Err(reason)) => return Err(reason),
@@ -81,14 +113,14 @@ fn record(
     ck: &Checked,
     uid: &Uid,
     reviewer: &str,
+    observations: &Observations,
     reviewing: &mut Reviewing,
 ) -> Result<(), String> {
     if let Some(cf) = ck.feature(uid) {
         return record_feature(root, ck, cf, reviewer, reviewing);
     }
     if let Some((cf, cs)) = ck.scenario(uid) {
-        record_scenario(root, cf, cs, reviewer, reviewing);
-        return Ok(());
+        return record_scenario(root, cf, cs, reviewer, observations, reviewing);
     }
     Err(format!("{uid} is not the UID of a feature or a scenario"))
 }
@@ -177,9 +209,45 @@ fn record_scenario(
     cf: &CheckedFeature,
     cs: &CheckedScenario,
     reviewer: &str,
+    observations: &Observations,
     reviewing: &mut Reviewing,
-) {
+) -> Result<(), String> {
     let scenario = &cs.scenario;
+    let binding = match cs.binding.as_ref().map(|b| &b.mode) {
+        None => None,
+        Some(Mode::Manual) => Some(ReviewedBinding { mode: Mode::Manual }),
+        Some(Mode::Automated(targets)) => {
+            let mut copied = Vec::new();
+            for t in targets.as_slice() {
+                let stored = match &observations[&t.path] {
+                    Observed::Stored(bytes) => bytes,
+                    Observed::NotRegularFile(why) => {
+                        return Err(format!(
+                            "cannot review {}: {} is not a regular file: {why}",
+                            scenario.id, t.path
+                        ));
+                    }
+                };
+                if !t.keyword.found_in(stored) {
+                    return Err(format!(
+                        "cannot review {}: the keyword {:?} is not found in {}",
+                        scenario.id,
+                        t.keyword.to_string(),
+                        t.path
+                    ));
+                }
+                copied.push(ReviewedTarget {
+                    path: t.path.clone(),
+                    keyword: t.keyword.clone(),
+                    fingerprint: fingerprint::of_stored(stored),
+                });
+            }
+            let targets = Targets::try_from(copied).expect("a binding's targets are already valid");
+            Some(ReviewedBinding {
+                mode: Mode::Automated(targets),
+            })
+        }
+    };
     let current = scenario_current(cf, cs);
     let mut reviewed = scenario.clone();
     reviewed.reviewed = Some(ScenarioReviewed {
@@ -188,6 +256,7 @@ fn record_scenario(
         feature_uid: current.feature_uid,
         feature_description: current.feature_description,
         authored_by: current.authored_by,
+        binding,
     });
     reviewing.plan.ops.push(Op::WriteFile {
         path: cs.path.under(root),
@@ -196,6 +265,7 @@ fn record_scenario(
     reviewing
         .reviewed
         .push(format!("reviewed {} ({})", scenario.id, scenario.uid));
+    Ok(())
 }
 
 pub fn reviewer_name(root: &Path, by: Option<&str>) -> Result<String, String> {

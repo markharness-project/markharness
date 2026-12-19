@@ -3,19 +3,13 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn reserved_display_ids_are_rejected_without_writing(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn reserved_display_ids_are_rejected_for_features_and_scenarios(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn a_display_id_that_only_contains_a_reserved_word_is_accepted(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn a_stored_requirement_with_a_reserved_id_is_a_structure_error(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn a_stored_feature_directory_with_a_reserved_name_is_a_structure_error_not_a_panic(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn a_scenario_whose_id_is_feature_is_rejected_without_overwriting_the_feature_file(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

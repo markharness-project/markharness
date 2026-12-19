@@ -3,13 +3,9 @@ mode: automated
 targets:
 - path: tests/build.rs
   keyword: fn removing_a_scenario_removes_its_binding_and_then_its_test_case(
-  fingerprint: 89091a67fb30edc6ba3368d31f42fda028bbb1f533fe53564a092be5f40ae1b7
 - path: tests/apply.rs
   keyword: fn removing_a_scenario_deletes_its_file(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/bind.rs
   keyword: fn removing_a_scenario_through_apply_removes_its_binding(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
 - path: tests/build.rs
   keyword: fn build_removes_a_generated_file_without_a_scenario(
-  fingerprint: 89091a67fb30edc6ba3368d31f42fda028bbb1f533fe53564a092be5f40ae1b7

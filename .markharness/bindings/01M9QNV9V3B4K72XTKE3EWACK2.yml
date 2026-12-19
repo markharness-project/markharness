@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn status_without_an_automated_binding_does_not_use_git(
-  fingerprint: 5cba275c0a310f5c63fd9d1860ad657ac17c11b2ff518d7421a2526d343a56a5

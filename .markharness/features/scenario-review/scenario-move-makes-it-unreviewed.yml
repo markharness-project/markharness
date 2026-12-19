@@ -12,5 +12,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 13c6b08a1533abd3c3230072ad256373258117578bbe0caf48ac9e518b964aa7
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
-  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

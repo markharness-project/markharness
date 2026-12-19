@@ -3,16 +3,11 @@ mode: automated
 targets:
 - path: tests/status.rs
   keyword: fn requirements_without_a_state_are_not_listed_and_the_footer_counts(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn the_footer_is_printed_when_nothing_is_listed(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn accepted_with_unknowns_is_listed(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn a_requirement_with_a_feature_to_list_is_listed_without_a_state(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56
 - path: tests/status.rs
   keyword: fn a_missing_requirement_is_in_neither_count(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

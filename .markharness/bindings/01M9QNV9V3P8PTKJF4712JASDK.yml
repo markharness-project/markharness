@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
 - path: tests/apply.rs
   keyword: fn a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error(
-  fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

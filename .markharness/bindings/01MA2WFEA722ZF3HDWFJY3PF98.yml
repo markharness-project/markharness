@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/status_json.rs
   keyword: json_current_matches_reviewed_after_review
-  fingerprint: 236f262134b6492ddad8fd009c1ea26363e5adac47fa0da390e7f499216e1f52

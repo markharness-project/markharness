@@ -1,0 +1,24 @@
+uid: 01MA7R0QPHKCQTKB69JG9CRAC9
+id: bind-after-review-makes-scenario-unreviewed
+title: Binding の無い Scenario を確認したあとに bind すると、unreviewed になる
+authored_by: ai
+steps:
+- Binding の無い Scenario を用意する
+- use: review
+- use: bind-automated
+- use: status
+results:
+- その Scenario が unreviewed になる
+- 理由に、Binding の有無が確認時と違うことが出る
+reviewed:
+  by: M.Yusuke
+  case_revision: 10237b38aec1fd74d295da4ebbb9eb105fe0c80674fc7443c5617c46bedac7a9
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn binding_after_the_review_makes_the_scenario_unreviewed(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

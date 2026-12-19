@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
   feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn review_of_a_source_requirement_records_the_strictdoc_statement(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

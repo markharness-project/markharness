@@ -1,0 +1,13 @@
+case_uid: 01MA7R0QPHKCQTKB69JG9CRAC9
+case_revision: 10237b38aec1fd74d295da4ebbb9eb105fe0c80674fc7443c5617c46bedac7a9
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: bind-after-review-makes-scenario-unreviewed
+title: Binding の無い Scenario を確認したあとに bind すると、unreviewed になる
+steps:
+- Binding の無い Scenario を用意する
+- その Scenario の UID を指定して review を実行する
+- bind --mode automated --target <path>#<keyword> を実行する
+- status を実行する
+results:
+- その Scenario が unreviewed になる
+- 理由に、Binding の有無が確認時と違うことが出る

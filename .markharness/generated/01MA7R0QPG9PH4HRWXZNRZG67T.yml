@@ -1,0 +1,13 @@
+case_uid: 01MA7R0QPG9PH4HRWXZNRZG67T
+case_revision: a7c29d6c5e6971227e6bdad585d462aaf9ca146c8f5542faac5df7204c177a40
+feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+id: mode-change-after-review-makes-scenario-unreviewed
+title: 確認のあとに検証手段を manual に変えると、unreviewed になる
+steps:
+- bind --mode automated --target <path>#<keyword> を実行する
+- その Scenario の UID を指定して review を実行する
+- bind --mode manual を実行する
+- status を実行する
+results:
+- その Scenario が unreviewed になる
+- 理由に、検証手段が確認時と違うことが出る

@@ -12,5 +12,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 3c6c296e00bc80b2d8583d02dec4cb9be1b1f68ee170f53c74caff2a3870840b
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

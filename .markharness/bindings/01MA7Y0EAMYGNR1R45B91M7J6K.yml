@@ -1,0 +1,5 @@
+case_uid: 01MA7Y0EAMYGNR1R45B91M7J6K
+mode: automated
+targets:
+- path: tests/bind.rs
+  keyword: fn a_stored_binding_with_a_fingerprint_is_a_structure_error(

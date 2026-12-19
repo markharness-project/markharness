@@ -40,20 +40,17 @@ enum Command {
         #[arg(long)]
         by: Option<String>,
     },
-    /// Declare how a scenario is verified, or refresh the fingerprints of its targets
+    /// Declare how a scenario is verified
     Bind {
         /// The UID of the scenario
         #[arg(value_parser = parse_uid)]
         case_uid: Uid,
         /// How the scenario is verified
-        #[arg(long, value_enum, required_unless_present = "refresh")]
-        mode: Option<ModeArg>,
+        #[arg(long, value_enum)]
+        mode: ModeArg,
         /// A test file and a keyword in it, as `<path>#<keyword>` (repeatable)
         #[arg(long = "target", value_parser = parse_target)]
         targets: Vec<(TargetPath, Keyword)>,
-        /// Update the fingerprints of the existing targets
-        #[arg(long, conflicts_with_all = ["mode", "targets"])]
-        refresh: bool,
     },
     /// Generate one test case file per scenario, and remove those without a scenario
     Build {
@@ -127,8 +124,7 @@ pub fn run() -> Exit {
             case_uid,
             mode,
             targets,
-            refresh,
-        } => bind(&root, &case_uid, mode, targets, refresh),
+        } => bind(&root, &case_uid, mode, targets),
         Command::Build { check } => build(&root, check),
         Command::Status { fail_on, json } => status(&root, &fail_on, json),
     }
@@ -245,25 +241,22 @@ fn parse_target(s: &str) -> Result<(TargetPath, Keyword), String> {
 fn bind(
     root: &std::path::Path,
     case_uid: &Uid,
-    mode: Option<ModeArg>,
+    mode: ModeArg,
     targets: Vec<(TargetPath, Keyword)>,
-    refresh: bool,
 ) -> Exit {
     let checked = match load_checked(root) {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let request = match (refresh, mode, targets.is_empty()) {
-        (true, ..) => bind::Request::Refresh,
-        (false, Some(ModeArg::Manual), true) => bind::Request::Manual,
-        (false, Some(ModeArg::Manual), false) => {
+    let request = match (mode, targets.is_empty()) {
+        (ModeArg::Manual, true) => bind::Request::Manual,
+        (ModeArg::Manual, false) => {
             return fail("`--target` cannot be used with `--mode manual`");
         }
-        (false, Some(ModeArg::Automated), true) => {
+        (ModeArg::Automated, true) => {
             return fail("`--mode automated` needs at least one `--target`");
         }
-        (false, Some(ModeArg::Automated), false) => bind::Request::Automated(targets),
-        (false, None, _) => unreachable!("clap requires `--mode` without `--refresh`"),
+        (ModeArg::Automated, false) => bind::Request::Automated(targets),
     };
     let declaration = match bind::declare(&checked, case_uid, request) {
         Ok(d) => d,
@@ -374,12 +367,23 @@ fn review(
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
+    let unobserved = judge::judge(&checked, None);
+    let paths = review::targets_to_read(&checked, &unobserved, uids, all_unreviewed, all_suspect);
+    let observations = match observe_paths(root, paths) {
+        Ok(observations) => observations,
+        Err(e) => return fail(e),
+    };
+    let report = if all_unreviewed {
+        judge::judge(&checked, Some(&observations))
+    } else {
+        unobserved
+    };
     let requests: Vec<Request> = uids
         .iter()
         .cloned()
         .map(Request::Named)
         .chain(
-            review::selected(&judge::judge(&checked, None), all_unreviewed, all_suspect)
+            review::selected(&report, all_unreviewed, all_suspect)
                 .into_iter()
                 .map(Request::Swept),
         )
@@ -388,7 +392,7 @@ fn review(
         Ok(name) => name,
         Err(e) => return fail(e),
     };
-    let reviewing = match review::plan(root, &checked, &requests, &reviewer) {
+    let reviewing = match review::plan(root, &checked, &requests, &reviewer, &observations) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
@@ -427,7 +431,7 @@ fn status(root: &std::path::Path, fail_on: &[State], json: bool) -> Exit {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
-    let observations = match observe_bindings(root, &checked) {
+    let observations = match observe_paths(root, judge::automated_targets(&checked)) {
         Ok(observations) => observations,
         Err(e) => return fail(e),
     };
@@ -444,11 +448,11 @@ fn status(root: &std::path::Path, fail_on: &[State], json: bool) -> Exit {
     }
 }
 
-fn observe_bindings(
+fn observe_paths(
     root: &std::path::Path,
-    checked: &Checked,
+    paths: BTreeSet<&TargetPath>,
 ) -> Result<judge::Observations, git::GitError> {
-    let paths: Vec<&TargetPath> = judge::automated_targets(checked).into_iter().collect();
+    let paths: Vec<&TargetPath> = paths.into_iter().collect();
     if paths.is_empty() {
         return Ok(judge::Observations::new());
     }
@@ -568,8 +572,8 @@ fn feature_rows_under(
         ));
         for s in scenarios.into_iter().filter(|s| s.has_state()) {
             let mut marks = Vec::new();
-            if s.unreviewed {
-                marks.push("unreviewed".to_string());
+            if let Some(unreviewed) = &s.unreviewed {
+                marks.push(format!("unreviewed ({})", unreviewed_reasons(unreviewed)));
             }
             if s.suspect {
                 marks.push(
@@ -596,6 +600,32 @@ fn feature_rows_under(
         }
     }
     rows
+}
+
+fn unreviewed_reasons(unreviewed: &judge::Unreviewed) -> String {
+    match unreviewed {
+        judge::Unreviewed::NotReviewed => "not reviewed".to_string(),
+        judge::Unreviewed::Changed(changes) => {
+            let reasons: Vec<String> = changes.iter().map(change_reason).collect();
+            reasons.join("; ")
+        }
+    }
+}
+
+fn change_reason(change: &judge::Change) -> String {
+    use judge::Change::*;
+    match change {
+        CaseRevision => "the steps or results differ from the reviewed ones".to_string(),
+        Feature => "the scenario belongs to another feature than the reviewed one".to_string(),
+        AuthoredBy => "authored_by differs from the reviewed one".to_string(),
+        Verification { reviewed, now } => format!(
+            "the verification changed from {} to {}",
+            reviewed.as_str(),
+            now.as_str()
+        ),
+        Targets => "the targets differ from the reviewed ones".to_string(),
+        Content(path) => format!("the content of {path} differs from the reviewed one"),
+    }
 }
 
 fn format_row(head: &str, uid: &Uid, with_uid: bool, marks: &[String]) -> String {

@@ -1,0 +1,23 @@
+uid: 01MA7R0QPGSA1WZ028RGT4EMCC
+id: target-reorder-keeps-review
+title: 確認のあとに検証先の並び順だけを変えても、unreviewed にならない
+authored_by: ai
+steps:
+- 検証先を2件指定して、bind --mode automated を実行する
+- use: review
+- 同じ2件を逆の順に指定して、bind --mode automated を実行する
+- use: status
+results:
+- その Scenario に判定状態が付かない
+reviewed:
+  by: M.Yusuke
+  case_revision: 7604968118b709b5eee16c11602b79ffeaecee5cb0f0d3f075c2f6126d3d48dd
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn reordering_the_targets_after_the_review_keeps_the_review(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

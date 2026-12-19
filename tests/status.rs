@@ -773,6 +773,7 @@ struct Sc<'a> {
     feature_uid: &'a str,
     feature_description: &'a str,
     reviewed_authored_by: &'a str,
+    reviewed_manual: bool,
 }
 
 impl<'a> Sc<'a> {
@@ -787,6 +788,7 @@ impl<'a> Sc<'a> {
             feature_uid: U2,
             feature_description: DESC_HASH,
             reviewed_authored_by: "human",
+            reviewed_manual: false,
         }
     }
 
@@ -801,6 +803,9 @@ impl<'a> Sc<'a> {
                  feature_description: {}\n  authored_by: {}\n",
                 self.feature_uid, self.feature_description, self.reviewed_authored_by
             );
+            if self.reviewed_manual {
+                out += "  binding:\n    mode: manual\n";
+            }
         }
         out
     }
@@ -833,6 +838,7 @@ fn scenario_workspace() -> Repo {
 fn guarantee(repo: &Repo, feature_id: &str, uid: &str, id: &str, feature_uid: &str) {
     let sc = Sc {
         feature_uid,
+        reviewed_manual: true,
         ..Sc::reviewed(uid, id)
     };
     sc.write_to(repo, feature_id);
@@ -860,6 +866,22 @@ fn without_kind(text: &str) -> String {
         })
 }
 
+fn without_reasons(text: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            ' ' if depth == 0 && chars.peek() == Some(&'(') => {}
+            '(' => depth += 1,
+            ')' if depth > 0 => depth -= 1,
+            c if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
 /// Feature の下に字下げして並ぶ Scenario の行を、`<feature>/<scenario>[: <状態>]` に直したもの(UID は除く)。
 /// 状態の理由(括弧書き)も除く。
 fn scenario_lines(run: &Run) -> Vec<String> {
@@ -868,7 +890,7 @@ fn scenario_lines(run: &Run) -> Vec<String> {
     for line in run.stdout.lines() {
         if let Some(rest) = line.strip_prefix("    scenario ") {
             let row = without_kind(&without_uid(rest));
-            let row = row.split(" (").next().unwrap_or(&row).to_string();
+            let row = without_reasons(&row);
             out.push(format!("{feature}/{row}"));
         } else if let Some(rest) = line.strip_prefix("  feature ") {
             let row = without_uid(rest);
@@ -949,6 +971,12 @@ fn changing_steps_or_results_makes_the_scenario_unreviewed() {
             "{}",
             run.stdout
         );
+        assert!(
+            run.stdout
+                .contains("unreviewed (the steps or results differ from the reviewed ones)"),
+            "{}",
+            run.stdout
+        );
     }
 }
 
@@ -977,6 +1005,12 @@ fn moving_a_scenario_to_a_feature_with_the_same_description_makes_it_unreviewed(
     let run = repo.run(&["status"]);
     assert!(
         has_scenario(&run, "feat-b/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
+    assert!(
+        run.stdout
+            .contains("unreviewed (the scenario belongs to another feature than the reviewed one)"),
         "{}",
         run.stdout
     );
@@ -1085,7 +1119,7 @@ fn rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid() {
     assert!(
         has_line(
             &run,
-            &format!("    scenario sc-a (undeclared) [{U4}]: unreviewed")
+            &format!("    scenario sc-a (undeclared) [{U4}]: unreviewed (not reviewed)")
         ),
         "{}",
         run.stdout
@@ -1119,7 +1153,7 @@ fn a_feature_with_only_scenario_states_is_listed_without_uid() {
     assert!(
         has_line(
             &run,
-            &format!("    scenario sc-a (manual) [{U4}]: unreviewed")
+            &format!("    scenario sc-a (manual) [{U4}]: unreviewed (not reviewed)")
         ),
         "{}",
         run.stdout
@@ -1183,6 +1217,12 @@ fn rewriting_authored_by_of_a_scenario_makes_it_unreviewed() {
     assert_eq!(run.code, 1, "{}", run.stdout);
     assert!(
         has_scenario(&run, "feat-a/sc-a: unreviewed"),
+        "{}",
+        run.stdout
+    );
+    assert!(
+        run.stdout
+            .contains("unreviewed (authored_by differs from the reviewed one)"),
         "{}",
         run.stdout
     );

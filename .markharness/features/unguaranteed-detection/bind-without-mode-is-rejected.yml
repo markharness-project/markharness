@@ -12,3 +12,9 @@ reviewed:
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn a_missing_mode_is_rejected_without_writing(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937

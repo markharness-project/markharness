@@ -1,0 +1,23 @@
+uid: 01M9QNV9V26XK2S8FNXHY2C2RG
+id: autocrlf-work-tree-keeps-review
+title: 確認のあとに作業ツリーだけが autocrlf で CRLF になっても、unreviewed にならない
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 検証先の作業ツリーだけを、core.autocrlf で CRLF にする
+- use: status
+results:
+- 格納された内容で比べるため、その Scenario に判定状態が付かない
+reviewed:
+  by: M.Yusuke
+  case_revision: 3144f2a40a8b5cc7b01f6e7d5b71a133d9e89a5a917011c1025a67feb7b17138
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn a_work_tree_made_crlf_only_by_autocrlf_keeps_the_review(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

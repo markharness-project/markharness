@@ -1,0 +1,23 @@
+uid: 01M9QNV9V2KC46519BPX1Z7MT6
+id: consecutive-spaces-in-target-make-scenario-unreviewed
+title: 確認のあとに検証先ファイルの連続空白を変えると、unreviewed になる
+authored_by: ai
+steps:
+- use: bind-automated
+- use: review
+- 検証先ファイルの連続空白を変更する("A  B" → "A B")
+- use: status
+results:
+- テストデータや期待値の文字列の空白も内容として比べ、その Scenario が unreviewed になる
+reviewed:
+  by: M.Yusuke
+  case_revision: 035cabc2bab56ecd2544e4fdc910333ec881cdf9c758490f27a2b97ebea38038
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn changing_the_whitespace_runs_of_a_target_makes_the_scenario_unreviewed(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P8XM2X9DK79G124RH4
   feature_description: 9cae85210e16bf4045e01d316f276bb6c3413063f6e38cbcf59abfa8a408ba31
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn updating_by_uid_changes_only_the_written_fields(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

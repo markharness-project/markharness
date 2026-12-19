@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn by_is_recorded_as_the_reviewer_when_git_user_name_is_unset(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820
 - path: tests/review.rs
   keyword: fn by_wins_over_a_different_git_user_name(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

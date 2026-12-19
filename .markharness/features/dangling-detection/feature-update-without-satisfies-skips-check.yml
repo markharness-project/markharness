@@ -15,3 +15,9 @@ reviewed:
   feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
   feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn updating_a_feature_without_satisfies_does_not_check_the_stored_references(
+      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a

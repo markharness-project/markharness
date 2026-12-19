@@ -12,3 +12,5 @@ reviewed:
   feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
   feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
   authored_by: ai
+  binding:
+    mode: manual

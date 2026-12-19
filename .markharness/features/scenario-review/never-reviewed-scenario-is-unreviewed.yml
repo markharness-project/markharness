@@ -12,5 +12,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 526c64ed66ae9760bf6a2089336aec4965cc20666fa1a65ee0e7e405ad5b07e1
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
-  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn a_scenario_never_reviewed_is_unreviewed_and_stops_fail_on(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
