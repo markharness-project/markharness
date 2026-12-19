@@ -20,4 +20,4 @@ reviewed:
     targets:
     - path: tests/status.rs
       keyword: fn rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
