@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn a_work_tree_made_crlf_only_by_autocrlf_keeps_the_review(
-  fingerprint: 0b84b83415b6241fef51c0a5e058e8f4490d58476e4180f8b72a0c406eb4ad66

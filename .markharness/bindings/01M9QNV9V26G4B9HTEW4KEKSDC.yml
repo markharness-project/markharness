@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/guarantee.rs
   keyword: fn deleting_the_keyword_makes_the_binding_stale_and_the_scenario_unreviewed(
-  fingerprint: 0b84b83415b6241fef51c0a5e058e8f4490d58476e4180f8b72a0c406eb4ad66
