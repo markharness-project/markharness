@@ -160,7 +160,7 @@ pub struct ScenarioCurrent {
     pub binding: Option<BindingRecord>,
 }
 
-/// status --json で、確認記録と現在の値に共通して出す Binding の形。
+/// status --json の `reviewed.binding` と `current.binding` に使う、Binding の形。
 #[derive(Serialize)]
 pub struct BindingRecord {
     pub mode: &'static str,
