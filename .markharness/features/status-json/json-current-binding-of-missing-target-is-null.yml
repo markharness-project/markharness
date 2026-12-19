@@ -1,0 +1,10 @@
+uid: 01MA7ZTNQYZ5SQ0ZHFV1XPKR3D
+id: json-current-binding-of-missing-target-is-null
+title: 通常のファイルでない検証先の現在の fingerprint は null である
+authored_by: ai
+steps:
+- 検証先を1つ持つ Binding がある、確認済みの Scenario について、検証先を削除する
+- use: status-json
+results:
+- Scenario の current.binding の検証先は、path と keyword を持ち、fingerprint が null である
+- Scenario の reviewed.binding の検証先は、確認時の fingerprint を持つ

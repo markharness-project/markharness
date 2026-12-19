@@ -267,7 +267,17 @@ remove: [01J8...]                    # 削除する要素の UID
         "case_revision": "3a1e...",
         "feature_uid": "01J8...",
         "feature_description": "5d1a...",
-        "authored_by": "ai"
+        "authored_by": "ai",
+        "binding": {
+          "mode": "automated",
+          "targets": [
+            {
+              "path": "features/docs/cli/retry_failing_tests.feature",
+              "keyword": "Report which attempts are retried",
+              "fingerprint": "7b0e..."
+            }
+          ]
+        }
       },
       "binding": {
         "path": ".markharness/bindings/01J8....yml",
@@ -276,18 +286,17 @@ remove: [01J8...]                    # 削除する要素の UID
         "targets": [
           {
             "path": "features/docs/cli/retry_failing_tests.feature",
-            "keyword": "Report which attempts are retried",
-            "fingerprint": "7b0e..."
+            "keyword": "Report which attempts are retried"
           }
         ]
       },
       "states": [
-        { "state": "unreviewed" },
+        { "state": "unreviewed", "reason": "not_reviewed", "path": null, "reviewed": null, "now": null },
         {
           "state": "binding_stale",
           "path": "features/docs/cli/retry_failing_tests.feature",
           "keyword": "Report which attempts are retried",
-          "reason": "fingerprint_differs"
+          "reason": "keyword_not_found"
         }
       ]
     }
@@ -316,12 +325,12 @@ remove: [01J8...]                    # 削除する要素の UID
 | Feature     | `current`        | `reviewed` から `by` を除いた形の、現在の値。`requirements` は、現在の `satisfies` の要求ごとの fingerprint で、存在しない要求の値は `null` である |
 | Scenario    | `feature`        | 所属する Feature の UID                                                                                                                 |
 | Scenario    | `expanded_steps` | 共通手順を展開した手順の配列。各手順は、文(`text`)と、共通手順から来たときはその名前(`procedure`)を持つ。来ていなければ `null` である |
-| Scenario    | `current`        | `reviewed` から `by` を除いた形の、現在の値。`case_revision` は、`expanded_steps` の文と `results` から計算する                                    |
+| Scenario    | `current`        | `reviewed` から `by` を除いた形の、現在の値。`case_revision` は、`expanded_steps` の文と `results` から計算する。`binding` は、現在の Binding の `mode` と、検証先ごとの `path`、`keyword`、現在の検証先ファイルの fingerprint である。通常のファイルとして存在しない検証先の fingerprint は `null` である。Binding が無ければ、`binding` は `null` である |
 | Scenario    | `binding`        | Binding ファイルの項目と、その `path`。Binding が無ければ `null` である                                                                  |
 
 - Requirement の `statement` と `source` は、両方とも出す。ファイルに無いほうは、`source` なら `null` になり、`statement` なら上の値になる。
 - Scenario の `steps` は、ファイルのまま(展開前)出す。文の手順は文字列、共通手順の参照は `{"use": <名前>}` である。
-- 要求と Feature の fingerprint の規則は、確認記録(`reviewed`)と同じである。
+- 要求、Feature、検証先の fingerprint の規則は、確認記録(`reviewed`)と同じである。
 
 ### 判定状態
 
@@ -336,15 +345,29 @@ remove: [01J8...]                    # 削除する要素の UID
 | Feature     | `dangling`               | `requirement`: `rejected` の要求、または存在しない要求の UID                                        |
 | Feature     | `unguaranteed`           | `reason`: `no_scenario`(Scenario が無い)、または `undeclared`(検証手段の宣言が無い Scenario がある) |
 |             |                          | `scenario`: `reason` が `undeclared` のとき、宣言が無い Scenario の UID。それ以外は `null`          |
-| Scenario    | `unreviewed`             | なし                                                                                                |
+| Scenario    | `unreviewed`             | `reason`: 確認時と違う項目。下の「Scenario の unreviewed の理由」を参照                              |
+|             |                          | `path`: `reason` が `content` のとき、内容が違う検証先の `path`。それ以外は `null`                  |
+|             |                          | `reviewed`、`now`: `reason` が `verification` のとき、確認時と現在の検証手段の種別。それ以外は `null` |
 | Scenario    | `suspect`                | なし                                                                                                |
 | Scenario    | `binding_stale`          | `path`、`keyword`: 検証先                                                                           |
-|             |                          | `reason`: `not_regular_file`、`keyword_not_found`、`fingerprint_differs` のいずれか                 |
+|             |                          | `reason`: `not_regular_file`、`keyword_not_found` のどちらか                                        |
 
 - `dangling` の `requirement` が `requirements` に無いとき、その要求は存在しない。
 - `accepted_with_unknowns` は参考情報だが、同じ配列に出す。`--fail-on` には指定できない。
-- `states` は、表の順に並べる。同じ状態のオブジェクトは、`requirement` または `scenario` の UID の順、検証先は Binding の `targets` の順に並べる。
+- `states` は、表の順に並べる。同じ状態のオブジェクトは、`requirement` または `scenario` の UID の順、検証先は Binding の `targets` の順に並べる。Scenario の `unreviewed` は、下の表の `reason` の順に並べ、`content` どうしは Binding の `targets` の順に並べる。
 - `binding_stale` の `reason` は、検証先ごとに1つで、テキストの出力と同じ順に優先する。
+
+Scenario の `unreviewed` の `reason` は、次のどれかである。確認したことがないときは、`not_reviewed` を1つだけ出す。それ以外は、確認時と違う項目ごとに1つ出す。
+
+| `reason`        | 意味                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `not_reviewed`  | 確認したことがない                                                                            |
+| `case_revision` | 展開後の手順か `results` が、確認時と違う                                                     |
+| `feature`       | 所属する Feature が、確認時と違う                                                             |
+| `authored_by`   | `authored_by` が、確認時と違う                                                                |
+| `verification`  | 検証手段の種別が、確認時と違う。種別は `undeclared`(Binding が無い)、`manual`、`automated` のどれか |
+| `targets`       | 検証先の `path` と `keyword` の組の集合が、確認時と違う                                       |
+| `content`       | 検証先ファイルの fingerprint が、確認時と違う                                                 |
 
 ### 構造エラーのとき
 

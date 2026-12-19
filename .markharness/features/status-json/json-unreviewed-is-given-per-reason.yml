@@ -1,0 +1,12 @@
+uid: 01MA7ZTNQYTBB0Y5X2ZK404MBM
+id: json-unreviewed-is-given-per-reason
+title: Scenario の unreviewed は理由ごとに出す
+authored_by: ai
+steps:
+- 検証先を1つ持つ Binding がある、確認済みの Scenario について、手順と、検証先の中身を書き換える
+- use: status-json
+results:
+- Scenario の states に、state が unreviewed のオブジェクトが2件出る
+- 1件目は reason が case_revision で、path は null である
+- 2件目は reason が content で、path が検証先の path である
+- Scenario の current.binding の検証先の fingerprint が、reviewed.binding の検証先の fingerprint と違う
