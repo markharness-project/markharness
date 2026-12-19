@@ -877,7 +877,10 @@ STATUS: Draft
 TAGS: command
 TITLE: Gitの要否
 STATEMENT: >>>
-Gitを要する処理は、検証先を読む処理( ``git add`` が格納する形での読み込みと、Gitの除外設定の確認)と、 ``--by`` を指定しない ``review`` が確認者名を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。 ``mode: automated`` のBindingが無いときは、 ``status`` もGitを使わないこと。 ``review`` は、 ``mode: automated`` のBindingを持つScenarioを確認するときだけ、検証先を読むこと。
+Gitを要する処理は、検証先を読む処理( ``git add`` が格納する形での読み込みと、Gitの除外設定の確認)と、 ``--by`` を指定しない ``review`` が確認者名を取る処理だけとすること。それ以外の処理は、Gitの有無を問わず動くこと。 ``mode: automated`` のBindingが無いときは、 ``status`` もGitを使わないこと。 ``review`` は、次のときだけ、検証先を読むこと。
+
+- ``mode: automated`` のBindingを持つScenarioを確認するとき
+- ``--all-unreviewed`` を指定し、 ``mode: automated`` のBindingがあるとき。 ``unreviewed`` の要素を選ぶために、検証先の内容を比べる
 
 検証先を読めないとき(Gitを実行できない、またはプロジェクトルートがGitの作業ツリーの外にある)は、 ``bind`` 、検証先を読む ``review`` 、 ``mode: automated`` のBindingがある ``status`` は、入力不正として終了コード2を返すこと。
 <<<
