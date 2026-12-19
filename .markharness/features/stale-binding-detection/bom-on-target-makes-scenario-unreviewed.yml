@@ -1,12 +1,15 @@
 uid: 01M9QNV9V2H9EMKGYPH4JBDTTA
-id: bom-on-target-makes-binding-stale
-title: 検証先ファイルに BOM を付けると、binding_stale になる
+id: bom-on-target-makes-scenario-unreviewed
+title: 確認のあとに検証先ファイルに BOM を付けると、unreviewed になる
 authored_by: ai
 steps:
+- use: bind-automated
+- use: review
 - 検証先ファイルの先頭に、BOM だけを付ける
 - use: status
 results:
-- Binding の fingerprint が変わり、binding_stale になる
+- 検証先のテストの内容が確認時と違うので、その Scenario が unreviewed になる
+- 理由に、検証先のテストの内容が違うことと、その path が出る
 reviewed:
   by: M.Yusuke
   case_revision: 6c927613abca0ab708c824c2f03260c29db560a294546f75c678237da90ae19e

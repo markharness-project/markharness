@@ -1,0 +1,9 @@
+uid: 01MA7R0QPHG2S6H61KBJZ73VHY
+id: review-rejects-missing-target
+title: 検証先が見つからない Scenario の確認を拒否する
+authored_by: ai
+steps:
+- 検証先のファイルを消した Scenario と、検証先から keyword を消した Scenario を用意する
+- それぞれの UID を指定して review を実行する
+results:
+- どちらも、何も書かずに終了コード2で拒否する

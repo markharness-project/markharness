@@ -1,12 +1,15 @@
 uid: 01M9QNV9V26G4B9HTEW4KEKSDC
 id: deleting-target-section-makes-binding-stale
-title: 検証先ファイルから keyword を含む箇所を削除すると、binding_stale になる
+title: 確認のあとに検証先ファイルから keyword を含む箇所を削除すると、binding_stale と unreviewed になる
 authored_by: ai
 steps:
+- use: bind-automated
+- use: review
 - 検証先ファイルから、keyword を含む箇所を削除する
 - use: status
 results:
 - binding_stale になる(keyword が見つからない)
+- 検証先のテストの内容が確認時と違うので、その Scenario は unreviewed にもなる
 reviewed:
   by: M.Yusuke
   case_revision: 6c8a046ce01b7367b96035ec9aeb35dad5c7d3996206d3da5c5b75145d7f2bcb

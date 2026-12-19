@@ -1,13 +1,14 @@
 uid: 01M9QNV9V2NKC8Z9X3NFASZZNY
-id: unchanged-target-is-not-stale
-title: 変わっていない検証先は、binding_stale にならない
+id: unchanged-target-keeps-review
+title: 確認のあとに検証先を変えなければ、判定状態が付かない
 authored_by: ai
 steps:
 - use: bind-automated
+- use: review
 - 検証先を変えない
 - use: status
 results:
-- binding_stale にならない
+- binding_stale にも unreviewed にもならない
 - 判定状態の付かない Scenario は出さない
 reviewed:
   by: M.Yusuke

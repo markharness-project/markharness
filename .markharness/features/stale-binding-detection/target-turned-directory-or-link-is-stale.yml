@@ -1,13 +1,15 @@
 uid: 01M9QNV9V2KT9WF70NBWYYYRGT
 id: target-turned-directory-or-link-is-stale
-title: 検証先があとからディレクトリやリンクになると、binding_stale になる
+title: 確認のあとに検証先がディレクトリやリンクになると、binding_stale になる
 authored_by: ai
 steps:
 - use: bind-automated
+- use: review
 - 検証先のパスを、ディレクトリまたはシンボリックリンクにする
 - use: status
 results:
 - binding_stale になる(path が通常のファイルとして存在しない)
+- 検証先の内容は比べないので、検証先のテストの内容が違うという理由の unreviewed は出ない
 reviewed:
   by: M.Yusuke
   case_revision: c986487d5afc796ebc9566d69e1299dfcac91fcf901be70836d31a64d73617ee

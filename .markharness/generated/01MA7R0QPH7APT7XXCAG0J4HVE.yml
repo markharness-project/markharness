@@ -1,0 +1,10 @@
+case_uid: 01MA7R0QPH7APT7XXCAG0J4HVE
+case_revision: ac63432129f0f8c8688c6c642b59eb8c65ec7dc11d7de8ebc73e55dbe631c922
+feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+id: automated-scenario-review-needs-git
+title: automated の Binding がある Scenario は、Git の作業ツリーの外では確認できない
+steps:
+- Git の作業ツリーの外に、automated の Binding がある Scenario を用意する
+- その UID と --by を指定して review を実行する
+results:
+- 何も書かずに、終了コード2で拒否する
