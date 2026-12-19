@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/build.rs
   keyword: fn a_description_change_of_the_feature_does_not_change_the_test_case(
-  fingerprint: 89091a67fb30edc6ba3368d31f42fda028bbb1f533fe53564a092be5f40ae1b7

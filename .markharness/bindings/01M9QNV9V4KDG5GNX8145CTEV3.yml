@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn review_with_a_structure_error_exits_one_without_writing(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

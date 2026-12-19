@@ -1,0 +1,25 @@
+uid: 01M9QNV9V2MK787DCX9E9WX6AJ
+id: review-before-commit-stays-clean
+title: コミット前の検証先で確認しても、コミット後に unreviewed にならない
+authored_by: ai
+steps:
+- コミット前の検証先ファイルを用意する
+- use: bind-automated
+- use: review
+- そのままコミットする
+- use: status
+results:
+- コミット後も unreviewed にならない
+- 作業ツリーだけが core.autocrlf で CRLF になっても同じである
+reviewed:
+  by: M.Yusuke
+  case_revision: 443233708de57398c059e19e20fa22e05ab08163e3bbf3ad8df3c3651e19e67d
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn reviewing_a_file_before_committing_it_stays_clean_whatever_autocrlf_is(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

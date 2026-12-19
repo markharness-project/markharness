@@ -1,0 +1,5 @@
+case_uid: 01MA7R0QPGSA1WZ028RGT4EMCC
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn reordering_the_targets_after_the_review_keeps_the_review(

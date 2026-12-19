@@ -128,7 +128,6 @@ enum ScenarioState<'a> {
 enum StaleReasonName {
     NotRegularFile,
     KeywordNotFound,
-    FingerprintDiffers,
 }
 
 impl From<StaleReason> for StaleReasonName {
@@ -136,7 +135,6 @@ impl From<StaleReason> for StaleReasonName {
         match reason {
             StaleReason::NotRegularFile => StaleReasonName::NotRegularFile,
             StaleReason::KeywordNotFound => StaleReasonName::KeywordNotFound,
-            StaleReason::FingerprintDiffers => StaleReasonName::FingerprintDiffers,
         }
     }
 }
@@ -331,7 +329,7 @@ fn feature_states(j: &FeatureJudgment) -> Vec<FeatureState<'_>> {
 
 fn scenario_states(j: &ScenarioJudgment) -> Vec<ScenarioState<'_>> {
     let mut states = Vec::new();
-    if j.unreviewed {
+    if j.unreviewed.is_some() {
         states.push(ScenarioState::Unreviewed);
     }
     if j.suspect {

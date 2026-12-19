@@ -1,0 +1,5 @@
+case_uid: 01MA7R0QPHG2S6H61KBJZ73VHY
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn review_rejects_a_scenario_whose_target_file_or_keyword_is_missing(

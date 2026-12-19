@@ -90,7 +90,7 @@ STATEMENT: >>>
            O-->>R: 要求を accepted にする判断を伝える
            R->>M: apply(要求を accepted にする)
            R->>M: review(Feature。機能仕様が要求を満たすか)
-           R->>M: review(Scenario。TestCase が機能仕様を保証するか)
+           R->>M: review(Scenario。TestCase が機能仕様を保証し、検証先のテストがそれを検証するか)
          end
          R->>G: push(確認の記録)
          CI->>M: status
@@ -110,6 +110,7 @@ STATEMENT: >>>
 
 - 確定できない点は、要求の ``unknowns`` に書く。
 - AI が書いた機能と Scenario は、``authored_by: ai`` とする。``authored_by`` を書き換えると、再確認が必要になる。
+- 確認の後にテストを変えると、そのテストを検証先にする Scenario が ``unreviewed`` になる。同じファイルの別のテストを変えたときも同じである。レビュアーがテストを見て、``review`` で確認を記録し直す。
 - 確認の記録を push する前の CI は、``unreviewed`` や ``suspect`` で止まる。これは確認待ちを示し、開発者の修正は要らない。確認の記録を push すると、CI は通る。
 - accepted の要求、確認記録、Binding は、``apply``、``review``、``bind`` を実行した時点でファイルに記録される。マージは、それらをマージ先のブランチに取り込む。
 - approve の後は、誰も push しない。修正が出たら、修正と ``review`` を push してから、approve し直す。
@@ -170,7 +171,7 @@ TITLE: status
 [TEXT]
 MID: a40d3f9fc5074fd1b36a9363944d1569
 STATEMENT: >>>
-判定状態が付く要求と機能と Scenario を一覧し、判定状態を出す。要求は、``unsatisfied`` か ``accepted_with_unknowns`` が付くとき、または下に並べる機能があるときだけ並べる。末尾に、要求の総数と並べた要求の数、Scenario の総数と ``mode: manual`` の Scenario の数を出す。判定状態が付く機能は、満たす要求の下に並べる。判定状態が付く Scenario は、所属する機能の下に並べる(Scenario だけに判定状態が付くときも、その機能を並べる)。判定状態が付かない機能と Scenario は、並べない。行には ``feature``、``scenario`` を添える。``unreviewed`` と ``suspect`` の機能の行には ``review`` に指定できる UID を、Scenario の行には ``review`` と ``bind`` に指定できる UID と検証手段の種別を添える。``suspect``、``dangling``、``unguaranteed``、``binding_stale`` には理由を添える。``binding_stale`` の理由は、検証先ごとに1つで、ファイルが無い、キーワードが無い、``fingerprint`` が違う、の順に優先する。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` を付けると、判定状態の有無にかかわらず、すべての要求と機能と Scenario を、判定状態と、判定に使った内容(要求の本文、展開後の手順など)とともに JSON で出す。形は ``spec/Formatting.md`` に書く。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。``--json`` のときは、構造エラーも JSON で出す。
+判定状態が付く要求と機能と Scenario を一覧し、判定状態を出す。要求は、``unsatisfied`` か ``accepted_with_unknowns`` が付くとき、または下に並べる機能があるときだけ並べる。末尾に、要求の総数と並べた要求の数、Scenario の総数と ``mode: manual`` の Scenario の数を出す。判定状態が付く機能は、満たす要求の下に並べる。判定状態が付く Scenario は、所属する機能の下に並べる(Scenario だけに判定状態が付くときも、その機能を並べる)。判定状態が付かない機能と Scenario は、並べない。行には ``feature``、``scenario`` を添える。``unreviewed`` と ``suspect`` の機能の行には ``review`` に指定できる UID を、Scenario の行には ``review`` と ``bind`` に指定できる UID と検証手段の種別を添える。Scenario の ``unreviewed``、``suspect``、``dangling``、``unguaranteed``、``binding_stale`` には理由を添える。Scenario の ``unreviewed`` の理由は、確認時と違う項目ごとに1つで、検証先のテストの内容が違うときは、そのパスも添える。``binding_stale`` の理由は、検証先ごとに1つで、ファイルが無い、キーワードが無い、の順に優先する。``--fail-on <状態,...>`` で、指定した状態があれば終了コード1を返す。``--json`` を付けると、判定状態の有無にかかわらず、すべての要求と機能と Scenario を、判定状態と、判定に使った内容(要求の本文、展開後の手順など)とともに JSON で出す。形は ``spec/Formatting.md`` に書く。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。``--json`` のときは、構造エラーも JSON で出す。
 <<<
 
 [[/SECTION]]
@@ -184,11 +185,11 @@ MID: d538685b9eaf464eb8dde0cdf6b1cc5f
 STATEMENT: >>>
 Feature や Scenario の確認を記録する。複数の UID を指定できる。``--all-unreviewed`` で ``unreviewed`` の要素を、``--all-suspect`` で ``suspect`` の要素を、それぞれすべて確認する。UID とこれらの指定で同じ要素を何度選んでも、1回だけ確認する。
 
-確認者には、``--by <name>`` で指定した名前を記録する。``--by`` を指定しないときは、git の ``user.name`` を記録する。UID も一括の指定も無い、Feature にも Scenario にも当たらない UID、満たす要求が存在しない Feature、空の確認者名(``--by`` が空または空白だけ、または ``--by`` が無く ``user.name`` が未設定)のどれかがあると、何も書かずに終了コード2で拒否する。``rejected`` の要求を満たす Feature も確認できる。確認しても、その Feature は ``dangling`` のままである。
+Scenario では、Binding と、検証先のファイルの fingerprint も記録する。確認者には、``--by <name>`` で指定した名前を記録する。``--by`` を指定しないときは、git の ``user.name`` を記録する。UID も一括の指定も無い、Feature にも Scenario にも当たらない UID、満たす要求が存在しない Feature、検証先のファイルかキーワードが見つからない Scenario、Git で検証先を読めない(``automated`` の Binding がある Scenario を確認するとき、または ``--all-unreviewed`` を指定し、``automated`` の Binding があるとき)、空の確認者名(``--by`` が空または空白だけ、または ``--by`` が無く ``user.name`` が未設定)のどれかがあると、何も書かずに終了コード2で拒否する。``rejected`` の要求を満たす Feature も確認できる。確認しても、その Feature は ``dangling`` のままである。
 
-UID を指定したときは、確認できない UID が1件でもあれば、何も書かずに終了コード2で拒否する。``--all-unreviewed`` と ``--all-suspect`` が選んだ要素のうち、確認できないもの(満たす要求が存在しない Feature)は、飛ばして、ほかを確認する。飛ばした要素があると、終了コード1を返す。終了コード1でも、確認した分の記録は書かれている。確認した要素は標準出力に、飛ばした要素と理由は標準エラーに出す。保存されたファイルに構造エラーがあれば、何も書かずに終了コード1を返す。
+UID を指定したときは、確認できない UID が1件でもあれば、何も書かずに終了コード2で拒否する。``--all-unreviewed`` と ``--all-suspect`` が選んだ要素のうち、確認できないもの(満たす要求が存在しない Feature、検証先のファイルかキーワードが見つからない Scenario)は、飛ばして、ほかを確認する。飛ばした要素があると、終了コード1を返す。終了コード1でも、確認した分の記録は書かれている。確認した要素は標準出力に、飛ばした要素と理由は標準エラーに出す。保存されたファイルに構造エラーがあれば、何も書かずに終了コード1を返す。
 
-- ``review --all-unreviewed``: 確認できない Feature があれば、それを飛ばして、ほかを確認し、終了コード1を返す
+- ``review --all-unreviewed``: 確認できない Feature や Scenario があれば、それを飛ばして、ほかを確認し、終了コード1を返す
 - ``review <uid> --all-suspect``: ``<uid>`` が確認できなければ、何も書かずに終了コード2を返す
 <<<
 
@@ -201,7 +202,7 @@ TITLE: bind <case_uid>
 [TEXT]
 MID: 592ed80ea97745b0add0d48c722ec72e
 STATEMENT: >>>
-Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。``--refresh`` で、``automated`` の既存の Binding の検証先の fingerprint を、現在の内容で更新する。宣言した Scenario の表示IDと UID を、作成・更新・fingerprint の更新の別とともに、標準出力に出す。
+Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。``bind`` は宣言だけを書き、検証先の内容は記録しない。検証先の内容は、Scenario の ``review`` のときに記録する。宣言した Scenario の表示IDと UID を、作成と更新の別とともに、標準出力に出す。
 
 次のときは、何も書かずに終了コード2で拒否する。
 
@@ -209,8 +210,7 @@ Scenario を検証する手段を宣言する。``--mode`` で検証手段(``aut
 - ``automated`` で ``--target`` が無い、または ``manual`` で ``--target`` がある
 - 検証先が、通常のファイルでない(存在しない、ディレクトリ、シンボリックリンク)、または ``.gitignore`` などで除外されている
 - 検証先のファイルに、キーワードが見つからない
-- ``--refresh`` を、``automated`` の既存の Binding が無い Scenario に使う、または ``--mode`` や ``--target`` と併用する
-- Git で fingerprint を取れない(プロジェクトルートが Git の作業ツリーの外にある、など)
+- Git で検証先を読めない(プロジェクトルートが Git の作業ツリーの外にある、など)
 
 保存されたファイルに構造エラーがあれば、何も書かずに終了コード1を返す。
 <<<
@@ -251,7 +251,7 @@ STATEMENT: >>>
      - ``--fail-on``
    * - ``unreviewed``
      - Feature、Scenario
-     - Feature: ``reviewed`` が無い、または ``description``、``satisfies`` の要求、``authored_by`` のどれかが確認時と違う。Scenario: ``reviewed`` が無い、または ``case_revision``、所属 Feature、``authored_by`` のどれかが確認時と違う
+     - Feature: ``reviewed`` が無い、または ``description``、``satisfies`` の要求、``authored_by`` のどれかが確認時と違う。Scenario: ``reviewed`` が無い、または ``case_revision``、所属 Feature、``authored_by``、Binding(``mode``、検証先、検証先のテストの内容)のどれかが確認時と違う
      - 指定できる
    * - ``suspect``
      - Feature、Scenario
@@ -271,7 +271,7 @@ STATEMENT: >>>
      - 指定できる
    * - ``binding_stale``
      - Binding
-     - 検証先のテストが、宣言したときから変わった、または見つからない。``mode: manual`` の Binding は対象外
+     - 検証先のテストのファイルか、キーワードが見つからない。``mode: manual`` の Binding は対象外
      - 指定できる
    * - ``accepted_with_unknowns`` (参考)
      - 要求

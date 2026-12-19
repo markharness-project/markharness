@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9SSZT8YDG929454FA
   feature_description: 8a6aecdf60b90b8ca9d55e0b5e11e76eb23b9943560f7e44a715cedea26c41ed
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn rewriting_authored_by_of_a_scenario_makes_it_unreviewed(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

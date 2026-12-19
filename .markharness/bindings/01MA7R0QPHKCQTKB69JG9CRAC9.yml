@@ -1,0 +1,5 @@
+case_uid: 01MA7R0QPHKCQTKB69JG9CRAC9
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn binding_after_the_review_makes_the_scenario_unreviewed(

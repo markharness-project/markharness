@@ -15,3 +15,15 @@ reviewed:
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
   feature_description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755
+    - path: tests/status.rs
+      keyword: fn fail_on_with_unknown_state_name_is_rejected_with_2(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+    - path: tests/status.rs
+      keyword: fn rejection_takes_precedence_over_structure_errors(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

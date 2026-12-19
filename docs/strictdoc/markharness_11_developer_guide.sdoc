@@ -203,17 +203,3 @@ CI は、 ``markharness status --fail-on`` で、確認漏れを止めること�
 <<<
 
 [[/SECTION]]
-
-[[SECTION]]
-MID: 0bf0513aa78b47e69d2ab34933347ba7
-TITLE: bind --refresh の使い方
-
-[TEXT]
-MID: d27886ee5b7f478c964bb112138a3fad
-STATEMENT: >>>
-``bind --refresh`` は、変更したテストが Scenario を引き続き検証していることを、責任者が差分で確認できるときだけ使うこと。確認できない大きな変更は、Scenario の確認からやり直すこと。
-
-理由: ``bind --refresh`` は、 ``fingerprint`` の基準値を更新するだけで、変更後のテストが Scenario を検証しているかは確かめない。確認できないまま使うと、 ``binding_stale`` が示す変更の見逃しになる。
-<<<
-
-[[/SECTION]]

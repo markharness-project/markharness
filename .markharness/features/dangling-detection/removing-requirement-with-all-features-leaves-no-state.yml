@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
   feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn deleting_requirement_and_all_its_features_leaves_no_judgment(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

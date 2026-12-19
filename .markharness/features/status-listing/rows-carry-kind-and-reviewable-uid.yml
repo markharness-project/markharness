@@ -15,3 +15,9 @@ reviewed:
   feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
   feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn rows_carry_a_kind_and_only_reviewable_rows_carry_a_uid(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

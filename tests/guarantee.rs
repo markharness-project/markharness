@@ -176,8 +176,6 @@ fn unguaranteed_is_judged_apart_from_the_other_states_of_the_feature() {
     assert_eq!(run.code, 1);
 }
 
-const HEX: &str = "0000000000000000000000000000000000000000000000000000000000000000";
-
 fn write(repo: &Repo, rel: &str, content: impl AsRef<[u8]>) {
     fs::write(repo.path().join(rel), content).unwrap();
 }
@@ -206,35 +204,75 @@ fn stale_mark(run: &Run) -> Option<&str> {
         .and_then(|l| l.find("binding_stale").map(|i| &l[i..]))
 }
 
-fn bound(content: impl AsRef<[u8]>) -> (Repo, String) {
-    let (repo, uids) = workspace(&["scn-a"]);
-    write(&repo, "t.txt", content);
-    bind(&repo, &uids[0], &["t.txt#kw"]);
-    (repo, uids[0].clone())
-}
-
-fn assert_clean(run: &Run) {
-    assert_eq!(run.code, 0, "stdout: {} stderr: {}", run.stdout, run.stderr);
-    assert!(!run.stdout.contains("binding_stale"), "{}", run.stdout);
-}
-
 fn assert_stale(run: &Run, mark: &str) {
     assert_eq!(run.code, 1, "stdout: {} stderr: {}", run.stdout, run.stderr);
     assert_eq!(stale_mark(run), Some(mark), "{}", run.stdout);
 }
 
+const CONTENT: &str = "unreviewed (the content of t.txt differs from the reviewed one)";
+
+fn review_all(repo: &Repo, autocrlf: &str) {
+    let by = ["review", "--all-unreviewed", "--by", "tester"];
+    let run = repo.run_with_autocrlf(&by, autocrlf);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+}
+
+fn reviewed(content: impl AsRef<[u8]>) -> Repo {
+    let (repo, uids) = workspace(&["scn-a"]);
+    write(&repo, "t.txt", content);
+    bind(&repo, &uids[0], &["t.txt#kw"]);
+    review_all(&repo, "false");
+    repo
+}
+
+fn unreviewed_status(repo: &Repo, autocrlf: &str) -> Run {
+    repo.run_with_autocrlf(&["status", "--fail-on", "unreviewed"], autocrlf)
+}
+
+fn scenario_row(run: &Run) -> Option<&str> {
+    run.stdout
+        .lines()
+        .find(|l| l.starts_with("    scenario scn-a"))
+}
+
+fn unreviewed_mark(run: &Run) -> Option<&str> {
+    let row = scenario_row(run)?;
+    let start = row.find("unreviewed (")?;
+    let mut depth = 0;
+    for (i, c) in row[start..].char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(&row[start..start + i + 1]);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn assert_unreviewed_for_content(run: &Run) {
+    assert_eq!(run.code, 1, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert_eq!(unreviewed_mark(run), Some(CONTENT), "{}", run.stdout);
+}
+
+fn assert_no_scenario_state(run: &Run) {
+    assert_eq!(run.code, 0, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert_eq!(scenario_row(run), None, "{}", run.stdout);
+}
+
 #[test]
-fn an_unchanged_target_is_not_stale_and_its_scenario_is_not_listed() {
-    let (repo, _) = bound("a kw\n");
-    assert_eq!(
-        repo.run(&["review", "--all-unreviewed", "--by", "tester"])
-            .code,
-        0
+fn an_unchanged_target_keeps_the_review_and_the_scenario_is_not_listed() {
+    let repo = reviewed("a kw\n");
+    let run = repo.run_with_autocrlf(
+        &["status", "--fail-on", "unreviewed,binding_stale"],
+        "false",
     );
-    let run = stale_status(&repo, "false");
-    assert_clean(&run);
+    assert_no_scenario_state(&run);
     assert_eq!(run.diff(), Diff::default());
-    let run = repo.run(&["status"]);
     assert!(
         !run.stdout.contains("    scenario"),
         "判定なしの Scenario は出さない: {}",
@@ -243,135 +281,199 @@ fn an_unchanged_target_is_not_stale_and_its_scenario_is_not_listed() {
 }
 
 #[test]
-fn changing_the_whitespace_runs_of_a_target_makes_the_binding_stale() {
-    let (repo, _) = bound("a  kw\n");
+fn changing_the_whitespace_runs_of_a_target_makes_the_scenario_unreviewed() {
+    let repo = reviewed("a  kw\n");
     write(&repo, "t.txt", "a kw\n");
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, "binding_stale (t.txt#kw: fingerprint differs)");
+    let run = unreviewed_status(&repo, "false");
+    assert_unreviewed_for_content(&run);
     assert_eq!(run.diff(), Diff::default());
 }
 
 #[test]
-fn changing_only_the_line_endings_of_the_stored_content_makes_the_binding_stale() {
-    let (repo, _) = bound("a\nkw\n");
+fn changing_only_the_line_endings_of_the_stored_content_makes_the_scenario_unreviewed() {
+    let repo = reviewed("a\nkw\n");
     write(&repo, "t.txt", "a\r\nkw\r\n");
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, "binding_stale (t.txt#kw: fingerprint differs)");
+    assert_unreviewed_for_content(&unreviewed_status(&repo, "false"));
 }
 
 #[test]
-fn a_work_tree_made_crlf_only_by_autocrlf_is_not_stale() {
+fn a_work_tree_made_crlf_only_by_autocrlf_keeps_the_review() {
     let (repo, uids) = workspace(&["scn-a"]);
     write(&repo, "t.txt", "a\nkw\n");
     bind_with(&repo, &uids[0], &["t.txt#kw"], "true");
+    review_all(&repo, "true");
     write(&repo, "t.txt", "a\r\nkw\r\n");
     let bytes = fs::read(repo.path().join("t.txt")).unwrap();
     assert!(bytes.windows(2).any(|w| w == b"\r\n"));
-    assert_clean(&stale_status(&repo, "true"));
-    assert_stale(
-        &stale_status(&repo, "false"),
-        "binding_stale (t.txt#kw: fingerprint differs)",
+    assert_no_scenario_state(&unreviewed_status(&repo, "true"));
+    assert_unreviewed_for_content(&unreviewed_status(&repo, "false"));
+}
+
+#[test]
+fn deleting_the_keyword_makes_the_binding_stale_and_the_scenario_unreviewed() {
+    let repo = reviewed("a kw\n");
+    write(&repo, "t.txt", "a\n");
+    let run = repo.run_with_autocrlf(
+        &["status", "--fail-on", "binding_stale,unreviewed"],
+        "false",
+    );
+    assert_eq!(run.code, 1, "stdout: {}", run.stdout);
+    assert_eq!(unreviewed_mark(&run), Some(CONTENT), "{}", run.stdout);
+    assert_eq!(
+        stale_mark(&run),
+        Some("binding_stale (t.txt#kw: keyword not found)"),
+        "{}",
+        run.stdout
     );
 }
 
 #[test]
-fn deleting_the_keyword_from_a_target_makes_the_binding_stale() {
-    let (repo, _) = bound("a kw\n");
-    write(&repo, "t.txt", "a\n");
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, "binding_stale (t.txt#kw: keyword not found)");
-}
-
-#[test]
-fn binding_a_file_before_committing_it_stays_clean_whatever_autocrlf_is() {
+fn reviewing_a_file_before_committing_it_stays_clean_whatever_autocrlf_is() {
     for autocrlf in ["true", "false", "input"] {
         let (repo, uids) = workspace(&["scn-a"]);
         repo.set_git_config("core.autocrlf", autocrlf);
         write(&repo, "t.txt", "a\r\nkw\r\n");
         bind_with(&repo, &uids[0], &["t.txt#kw"], autocrlf);
+        review_all(&repo, autocrlf);
         repo.commit_all_and_tag("commit", "v1");
-        let run = stale_status(&repo, autocrlf);
-        assert_clean(&run);
+        let run = unreviewed_status(&repo, autocrlf);
+        assert_no_scenario_state(&run);
         assert_eq!(run.diff(), Diff::default(), "autocrlf={autocrlf}");
     }
 }
 
 #[test]
-fn adding_only_a_bom_to_a_target_makes_the_binding_stale() {
-    let (repo, _) = bound("a kw\n");
+fn adding_only_a_bom_to_a_target_makes_the_scenario_unreviewed() {
+    let repo = reviewed("a kw\n");
     write(&repo, "t.txt", "\u{feff}a kw\n");
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, "binding_stale (t.txt#kw: fingerprint differs)");
+    assert_unreviewed_for_content(&unreviewed_status(&repo, "false"));
+}
+
+fn assert_stale_without_a_content_reason(repo: &Repo) {
+    let run = repo.run_with_autocrlf(&["status", "--fail-on", "binding_stale"], "false");
+    assert_stale(&run, "binding_stale (t.txt#kw: not a regular file)");
+    assert_eq!(unreviewed_mark(&run), None, "{}", run.stdout);
+    assert_eq!(unreviewed_status(repo, "false").code, 0);
 }
 
 #[test]
-fn a_target_that_is_gone_or_a_directory_is_not_a_regular_file() {
-    let (repo, _) = bound("a kw\n");
+fn a_target_that_is_gone_or_a_directory_is_stale_without_a_content_reason() {
+    let repo = reviewed("a kw\n");
     fs::remove_file(repo.path().join("t.txt")).unwrap();
-    let mark = "binding_stale (t.txt#kw: not a regular file)";
-    assert_stale(&stale_status(&repo, "false"), mark);
+    assert_stale_without_a_content_reason(&repo);
     // あとからディレクトリになる。
     fs::create_dir(repo.path().join("t.txt")).unwrap();
-    assert_stale(&stale_status(&repo, "false"), mark);
+    assert_stale_without_a_content_reason(&repo);
 }
 
 #[test]
-fn a_target_that_becomes_a_symbolic_link_is_not_a_regular_file() {
-    let (repo, _) = bound("a kw\n");
+fn a_target_that_becomes_a_symbolic_link_is_stale_without_a_content_reason() {
+    let repo = reviewed("a kw\n");
     write(&repo, "other.txt", "a kw\n");
     fs::remove_file(repo.path().join("t.txt")).unwrap();
     if repo.symlink("t.txt", "other.txt") {
-        assert_stale(
-            &stale_status(&repo, "false"),
-            "binding_stale (t.txt#kw: not a regular file)",
-        );
+        assert_stale_without_a_content_reason(&repo);
     } else {
         eprintln!("symbolic links cannot be created here; the symlink case is skipped");
     }
 }
 
-#[test]
-fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
-    let (repo, uids) = workspace(&["scn-a"]);
-    write(&repo, "ok.txt", "kw\n");
-    write(&repo, "moved.txt", "kw\n");
-    write(&repo, "edited.txt", "kw\n");
-    write(&repo, "gone.txt", "kw\n");
-    bind(
-        &repo,
-        &uids[0],
-        &["ok.txt#kw", "moved.txt#kw", "edited.txt#kw", "gone.txt#kw"],
-    );
-    fs::remove_file(repo.path().join("moved.txt")).unwrap();
-    write(&repo, "edited.txt", "kw!\n");
-    write(&repo, "gone.txt", "other\n");
-    let mark = "binding_stale (moved.txt#kw: not a regular file; edited.txt#kw: fingerprint differs; gone.txt#kw: keyword not found)";
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, mark);
-    let row = run
-        .stdout
-        .lines()
-        .find(|l| l.starts_with("    scenario scn-a"))
-        .unwrap();
-    assert!(
-        row.starts_with(&format!(
-            "    scenario scn-a (automated) [{}]: unreviewed, ",
-            uids[0]
-        )),
-        "{row}"
-    );
-    let by = ["review", "--all-unreviewed", "--by", "tester"];
-    assert_eq!(repo.run(&by).code, 0);
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, mark);
-    assert!(
-        run.stdout.contains(&format!(
-            "  feature feat-a\n    scenario scn-a (automated) [{}]: {mark}\n",
-            uids[0]
-        )),
+fn assert_unreviewed_for(run: &Run, reason: &str) {
+    assert_eq!(run.code, 1, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert_eq!(
+        unreviewed_mark(run),
+        Some(format!("unreviewed ({reason})").as_str()),
         "{}",
         run.stdout
     );
+}
+
+#[test]
+fn changing_the_mode_after_the_review_makes_the_scenario_unreviewed() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    write(&repo, "t.txt", "a kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw"]);
+    review_all(&repo, "false");
+    manual(&repo, &uids[0]);
+    let run = unreviewed_status(&repo, "false");
+    assert_unreviewed_for(&run, "the verification changed from automated to manual");
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn changing_the_targets_after_the_review_makes_the_scenario_unreviewed() {
+    let changes: [(&[&str], &[&str]); 4] = [
+        (&["t.txt#kw"], &["t.txt#kw2"]),
+        (&["t.txt#kw"], &["u.txt#kw"]),
+        (&["t.txt#kw"], &["t.txt#kw", "u.txt#kw"]),
+        (&["t.txt#kw", "u.txt#kw"], &["t.txt#kw"]),
+    ];
+    for (before, after) in changes {
+        let (repo, uids) = workspace(&["scn-a"]);
+        write(&repo, "t.txt", "a kw kw2\n");
+        write(&repo, "u.txt", "b kw\n");
+        bind(&repo, &uids[0], before);
+        review_all(&repo, "false");
+        bind(&repo, &uids[0], after);
+        let run = unreviewed_status(&repo, "false");
+        assert_unreviewed_for(&run, "the targets differ from the reviewed ones");
+    }
+}
+
+#[test]
+fn reordering_the_targets_after_the_review_keeps_the_review() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    write(&repo, "t.txt", "a kw\n");
+    write(&repo, "u.txt", "b kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw", "u.txt#kw"]);
+    review_all(&repo, "false");
+    bind(&repo, &uids[0], &["u.txt#kw", "t.txt#kw"]);
+    assert_no_scenario_state(&unreviewed_status(&repo, "false"));
+}
+
+#[test]
+fn binding_after_the_review_makes_the_scenario_unreviewed() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    review_all(&repo, "false");
+    write(&repo, "t.txt", "a kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw"]);
+    assert_unreviewed_for(
+        &unreviewed_status(&repo, "false"),
+        "the verification changed from undeclared to automated",
+    );
+}
+
+#[test]
+fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
+    let mark = "binding_stale (moved.txt#kw: not a regular file; gone.txt#kw: keyword not found)";
+    for review_first in [false, true] {
+        let (repo, uids) = workspace(&["scn-a"]);
+        for name in ["ok.txt", "moved.txt", "gone.txt"] {
+            write(&repo, name, "kw\n");
+        }
+        bind(
+            &repo,
+            &uids[0],
+            &["ok.txt#kw", "moved.txt#kw", "gone.txt#kw"],
+        );
+        if review_first {
+            review_all(&repo, "false");
+            let feature = repo.path().join(".markharness/features/feat-a/feature.yml");
+            let text = fs::read_to_string(&feature).unwrap();
+            fs::write(&feature, text.replacen("仕様", "変えた仕様", 1)).unwrap();
+        }
+        fs::remove_file(repo.path().join("moved.txt")).unwrap();
+        write(&repo, "gone.txt", "other\n");
+        let run = stale_status(&repo, "false");
+        assert_stale(&run, mark);
+        let row = scenario_row(&run).unwrap();
+        assert!(
+            row.starts_with(&format!("    scenario scn-a (automated) [{}]: ", uids[0])),
+            "{row}"
+        );
+        assert!(unreviewed_mark(&run).is_some(), "{row}");
+        assert_eq!(row.contains(", suspect ("), review_first, "{row}");
+    }
 }
 
 #[test]
@@ -385,7 +487,7 @@ fn an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
         &repo,
         &format!(".markharness/bindings/{}.yml", uids[0]),
         format!(
-            "case_uid: {}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: kw\n  fingerprint: {HEX}\n",
+            "case_uid: {}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: kw\n",
             uids[0]
         ),
     );

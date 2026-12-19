@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/review.rs
   keyword: fn review_needs_a_uid_or_a_bulk_option(
-  fingerprint: 28cbe7a5037a5e1bd968812b883cce0071a556692b51d96c2d2b60c7c5a02820

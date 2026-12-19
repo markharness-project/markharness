@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/status.rs
   keyword: fn renaming_only_the_display_id_of_a_scenario_leaves_no_state(
-  fingerprint: a4946331ad6a6956ac90a56ce7d6871518935581a15b10b7c11f2926d4f67e56

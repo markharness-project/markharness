@@ -1,13 +1,14 @@
 case_uid: 01M9QNV9V2MK787DCX9E9WX6AJ
-case_revision: 5e620ff9b1104f97da06ace6a99ce4790212cd098dc375a68ac166f2435505e7
+case_revision: 443233708de57398c059e19e20fa22e05ab08163e3bbf3ad8df3c3651e19e67d
 feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-id: binding-before-commit-stays-clean
-title: コミット前のファイルに bind しても、コミット後に binding_stale にならない
+id: review-before-commit-stays-clean
+title: コミット前の検証先で確認しても、コミット後に unreviewed にならない
 steps:
 - コミット前の検証先ファイルを用意する
 - bind --mode automated --target <path>#<keyword> を実行する
+- その Scenario の UID を指定して review を実行する
 - そのままコミットする
 - status を実行する
 results:
-- コミット後も binding_stale にならない
+- コミット後も unreviewed にならない
 - 作業ツリーだけが core.autocrlf で CRLF になっても同じである

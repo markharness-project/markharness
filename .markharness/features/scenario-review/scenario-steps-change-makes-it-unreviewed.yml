@@ -11,5 +11,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 3902f13f24fd1055a7517cc68015f002eec308110d026a8c03046f0f9d028056
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
-  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn changing_steps_or_results_makes_the_scenario_unreviewed(
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968

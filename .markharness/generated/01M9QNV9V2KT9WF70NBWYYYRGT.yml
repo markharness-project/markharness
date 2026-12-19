@@ -1,11 +1,13 @@
 case_uid: 01M9QNV9V2KT9WF70NBWYYYRGT
-case_revision: c986487d5afc796ebc9566d69e1299dfcac91fcf901be70836d31a64d73617ee
+case_revision: c6a44bc1be940bd2359bd863f9ac27bec79254191460635caba1d73ab30643a0
 feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
 id: target-turned-directory-or-link-is-stale
-title: 検証先があとからディレクトリやリンクになると、binding_stale になる
+title: 確認のあとに検証先がディレクトリやリンクになると、binding_stale になる
 steps:
 - bind --mode automated --target <path>#<keyword> を実行する
+- その Scenario の UID を指定して review を実行する
 - 検証先のパスを、ディレクトリまたはシンボリックリンクにする
 - status を実行する
 results:
 - binding_stale になる(path が通常のファイルとして存在しない)
+- 検証先の内容は比べないので、検証先のテストの内容が違うという理由の unreviewed は出ない

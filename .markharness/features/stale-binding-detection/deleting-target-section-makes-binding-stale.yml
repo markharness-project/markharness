@@ -1,15 +1,24 @@
 uid: 01M9QNV9V26G4B9HTEW4KEKSDC
 id: deleting-target-section-makes-binding-stale
-title: 検証先ファイルから keyword を含む箇所を削除すると、binding_stale になる
+title: 確認のあとに検証先ファイルから keyword を含む箇所を削除すると、binding_stale と unreviewed になる
 authored_by: ai
 steps:
+- use: bind-automated
+- use: review
 - 検証先ファイルから、keyword を含む箇所を削除する
 - use: status
 results:
 - binding_stale になる(keyword が見つからない)
+- 検証先のテストの内容が確認時と違うので、その Scenario は unreviewed にもなる
 reviewed:
   by: M.Yusuke
-  case_revision: 6c8a046ce01b7367b96035ec9aeb35dad5c7d3996206d3da5c5b75145d7f2bcb
+  case_revision: 4246286a16f9a42ab09139c5578eba9924298668ff4636d8029da3ebead853c8
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn deleting_the_keyword_makes_the_binding_stale_and_the_scenario_unreviewed(
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755

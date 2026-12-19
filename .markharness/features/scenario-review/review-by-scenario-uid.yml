@@ -10,5 +10,11 @@ reviewed:
   by: M.Yusuke
   case_revision: fc627facb858ee00eddd38ef845e9a70611986445713cb7c5a15210b8e1fa9ee
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
-  feature_description: a490c3c18ac499b962e89429cfc9e1d1c7457c2eab95307b6749bbfa53c8b727
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn review_by_the_uid_of_a_scenario_records_the_review(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

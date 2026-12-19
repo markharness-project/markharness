@@ -142,8 +142,8 @@ TITLE: 書き込みコマンド
 MID: 74f4febcc3de4928842eac091025c902
 STATEMENT: >>>
 - **apply:** 入力ファイルの宣言を、UID で既存の要素と照合して反映する。表示IDや所属Featureが変わった場合は、旧ファイルを削除して新しいパスに書く。反映後に構造エラーがあれば、何も書かずに失敗する。
-- **review:** 現在の内容の fingerprint を、確認記録として書く。確認者は git の ``user.name`` を使う。
-- **bind:** 検証先を宣言し、検証先ファイルの fingerprint を記録する。検証先のパスとキーワードを、書き込む前に確かめ、誤りがあれば何も書かずに入力不正で拒否する。
+- **review:** 現在の内容の fingerprint を、確認記録として書く。Scenario では、Binding と検証先ファイルの fingerprint も書く。確認者は git の ``user.name`` を使う。
+- **bind:** 検証先を宣言する。fingerprint は取らない。検証先のパスとキーワードを、書き込む前に確かめ、誤りがあれば何も書かずに入力不正で拒否する。
 <<<
 
 [[/SECTION]]
@@ -216,7 +216,7 @@ TITLE: fingerprint
 [TEXT]
 MID: d21258689b1643078fbcfd03f4b7c35f
 STATEMENT: >>>
-要求本文と機能仕様は、YAML として解釈した後の文字列値から fingerprint を取る。正規化は改行コードだけで、空白は保持する。Binding の fingerprint は、検証先ファイル全体を、``git add`` が格納する形にしたバイト列から取る。コミット前の ``bind`` でも、コミット後の ``status`` でも同じ規則で取り、作業ツリーの改行変換設定には左右されない。
+要求本文と機能仕様は、YAML として解釈した後の文字列値から fingerprint を取る。正規化は改行コードだけで、空白は保持する。検証先の fingerprint は、検証先ファイル全体を、``git add`` が格納する形にしたバイト列から取る。コミット前の ``review`` でも、コミット後の ``status`` でも同じ規則で取り、作業ツリーの改行変換設定には左右されない。
 
 実装メモ: ``status`` は読み取り専用なので、リポジトリの ``.git/objects`` に何も書かずに、格納する形のバイト列を取る。環境変数 ``GIT_OBJECT_DIRECTORY`` に一時ディレクトリを指定して ``git hash-object -w <path>`` を実行し、返った ID を ``git cat-file blob`` に渡してバイト列を取り出し、SHA-256 を計算する。 ``git hash-object`` が返す ID は、そのまま fingerprint にしない。SHA-1 の ID になり、要求本文や機能仕様の fingerprint と形式が揃わないためである。一時 index に ``git add`` する方法は、 ``.git/objects`` に loose object が残るので使わない。
 <<<
@@ -304,6 +304,7 @@ STATEMENT: >>>
 - ADR 0007: Binding の fingerprint を ``git add`` が格納する形で取る
 - ADR 0008: 要件定義書を一次資料とし、旧設計書を置かない
 - ADR 0009: ``status --json`` に、判定状態と、判定に使った内容をまとめて出す
+- ADR 0010: テストの変更の解消に、人の確認を要する
 
 <<<
 

@@ -3,4 +3,3 @@ mode: automated
 targets:
 - path: tests/bind.rs
   keyword: fn a_binding_whose_case_uid_differs_from_its_file_name_is_a_structure_error(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

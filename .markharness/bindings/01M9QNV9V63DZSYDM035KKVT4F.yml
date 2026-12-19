@@ -3,7 +3,5 @@ mode: automated
 targets:
 - path: tests/bind.rs
   keyword: fn malformed_paths_are_rejected_by_bind_without_writing(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
 - path: tests/bind.rs
   keyword: fn malformed_paths_in_a_stored_binding_are_structure_errors(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5
