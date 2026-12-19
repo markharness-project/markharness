@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
   feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status_json.rs
+      keyword: json_suspect_is_given_per_requirement
+      fingerprint: 34f8ed61f956b7a0785a73dba7a38bf85c6875c8a510889c45b3ae2d22c2fbe2
