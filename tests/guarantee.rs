@@ -382,6 +382,74 @@ fn a_target_that_becomes_a_symbolic_link_is_stale_without_a_content_reason() {
     }
 }
 
+fn assert_unreviewed_for(run: &Run, reason: &str) {
+    assert_eq!(run.code, 1, "stdout: {} stderr: {}", run.stdout, run.stderr);
+    assert_eq!(
+        unreviewed_mark(run),
+        Some(format!("unreviewed ({reason})").as_str()),
+        "{}",
+        run.stdout
+    );
+}
+
+#[test]
+fn changing_the_mode_after_the_review_makes_the_scenario_unreviewed() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    write(&repo, "t.txt", "a kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw"]);
+    review_all(&repo, "false");
+    manual(&repo, &uids[0]);
+    let run = unreviewed_status(&repo, "false");
+    assert_unreviewed_for(
+        &run,
+        "the verification differs from the reviewed one (reviewed: automated, now: manual)",
+    );
+    assert_eq!(run.diff(), Diff::default());
+}
+
+#[test]
+fn changing_the_targets_after_the_review_makes_the_scenario_unreviewed() {
+    let changes: [(&[&str], &[&str]); 4] = [
+        (&["t.txt#kw"], &["t.txt#kw2"]),
+        (&["t.txt#kw"], &["u.txt#kw"]),
+        (&["t.txt#kw"], &["t.txt#kw", "u.txt#kw"]),
+        (&["t.txt#kw", "u.txt#kw"], &["t.txt#kw"]),
+    ];
+    for (before, after) in changes {
+        let (repo, uids) = workspace(&["scn-a"]);
+        write(&repo, "t.txt", "a kw kw2\n");
+        write(&repo, "u.txt", "b kw\n");
+        bind(&repo, &uids[0], before);
+        review_all(&repo, "false");
+        bind(&repo, &uids[0], after);
+        let run = unreviewed_status(&repo, "false");
+        assert_unreviewed_for(&run, "the targets differ from the reviewed ones");
+    }
+}
+
+#[test]
+fn reordering_the_targets_after_the_review_keeps_the_review() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    write(&repo, "t.txt", "a kw\n");
+    write(&repo, "u.txt", "b kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw", "u.txt#kw"]);
+    review_all(&repo, "false");
+    bind(&repo, &uids[0], &["u.txt#kw", "t.txt#kw"]);
+    assert_no_scenario_state(&unreviewed_status(&repo, "false"));
+}
+
+#[test]
+fn binding_after_the_review_makes_the_scenario_unreviewed() {
+    let (repo, uids) = workspace(&["scn-a"]);
+    review_all(&repo, "false");
+    write(&repo, "t.txt", "a kw\n");
+    bind(&repo, &uids[0], &["t.txt#kw"]);
+    assert_unreviewed_for(
+        &unreviewed_status(&repo, "false"),
+        "the verification differs from the reviewed one (reviewed: none, now: automated)",
+    );
+}
+
 #[test]
 fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
     let (repo, uids) = workspace(&["scn-a"]);

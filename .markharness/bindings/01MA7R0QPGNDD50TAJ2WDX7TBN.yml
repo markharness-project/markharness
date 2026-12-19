@@ -1,0 +1,6 @@
+case_uid: 01MA7R0QPGNDD50TAJ2WDX7TBN
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn changing_the_targets_after_the_review_makes_the_scenario_unreviewed(
+  fingerprint: 8124e226b17b5366ad81a7c34a9baac2ea6e3f1d888ca3c77e624ae69bf2b05a

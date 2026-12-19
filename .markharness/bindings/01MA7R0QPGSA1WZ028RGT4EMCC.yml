@@ -1,0 +1,6 @@
+case_uid: 01MA7R0QPGSA1WZ028RGT4EMCC
+mode: automated
+targets:
+- path: tests/guarantee.rs
+  keyword: fn reordering_the_targets_after_the_review_keeps_the_review(
+  fingerprint: 8124e226b17b5366ad81a7c34a9baac2ea6e3f1d888ca3c77e624ae69bf2b05a
