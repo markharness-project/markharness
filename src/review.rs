@@ -175,55 +175,38 @@ pub struct TargetRecord {
 }
 
 impl BindingRecord {
-    pub fn of_reviewed(b: &ReviewedBinding) -> BindingRecord {
-        match &b.mode {
+    fn of<T>(mode: &Mode<T>, target: impl Fn(&T) -> TargetRecord) -> BindingRecord {
+        match mode {
             Mode::Manual => BindingRecord {
                 mode: "manual",
                 targets: None,
             },
             Mode::Automated(targets) => BindingRecord {
                 mode: "automated",
-                targets: Some(
-                    targets
-                        .as_slice()
-                        .iter()
-                        .map(|t| TargetRecord {
-                            path: t.path.clone(),
-                            keyword: t.keyword.clone(),
-                            fingerprint: Some(t.fingerprint.clone()),
-                        })
-                        .collect(),
-                ),
+                targets: Some(targets.as_slice().iter().map(target).collect()),
             },
         }
+    }
+
+    pub fn of_reviewed(b: &ReviewedBinding) -> BindingRecord {
+        BindingRecord::of(&b.mode, |t| TargetRecord {
+            path: t.path.clone(),
+            keyword: t.keyword.clone(),
+            fingerprint: Some(t.fingerprint.clone()),
+        })
     }
 }
 
 fn current_binding(cs: &CheckedScenario, observations: &Observations) -> Option<BindingRecord> {
     let binding = cs.binding.as_ref()?;
-    Some(match &binding.mode {
-        Mode::Manual => BindingRecord {
-            mode: "manual",
-            targets: None,
+    Some(BindingRecord::of(&binding.mode, |t| TargetRecord {
+        path: t.path.clone(),
+        keyword: t.keyword.clone(),
+        fingerprint: match &observations[&t.path] {
+            Observed::Stored(bytes) => Some(fingerprint::of_stored(bytes)),
+            Observed::NotRegularFile(_) => None,
         },
-        Mode::Automated(targets) => BindingRecord {
-            mode: "automated",
-            targets: Some(
-                targets
-                    .as_slice()
-                    .iter()
-                    .map(|t| TargetRecord {
-                        path: t.path.clone(),
-                        keyword: t.keyword.clone(),
-                        fingerprint: match &observations[&t.path] {
-                            Observed::Stored(bytes) => Some(fingerprint::of_stored(bytes)),
-                            Observed::NotRegularFile(_) => None,
-                        },
-                    })
-                    .collect(),
-            ),
-        },
-    })
+    }))
 }
 
 pub fn scenario_current(
