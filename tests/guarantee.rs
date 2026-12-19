@@ -176,8 +176,6 @@ fn unguaranteed_is_judged_apart_from_the_other_states_of_the_feature() {
     assert_eq!(run.code, 1);
 }
 
-const HEX: &str = "0000000000000000000000000000000000000000000000000000000000000000";
-
 fn write(repo: &Repo, rel: &str, content: impl AsRef<[u8]>) {
     fs::write(repo.path().join(rel), content).unwrap();
 }
@@ -452,34 +450,31 @@ fn binding_after_the_review_makes_the_scenario_unreviewed() {
 
 #[test]
 fn every_target_gets_its_own_reason_whatever_the_review_state_of_the_scenario() {
-    let (repo, uids) = workspace(&["scn-a"]);
-    write(&repo, "ok.txt", "kw\n");
-    write(&repo, "moved.txt", "kw\n");
-    write(&repo, "edited.txt", "kw\n");
-    write(&repo, "gone.txt", "kw\n");
-    bind(
-        &repo,
-        &uids[0],
-        &["ok.txt#kw", "moved.txt#kw", "edited.txt#kw", "gone.txt#kw"],
-    );
-    fs::remove_file(repo.path().join("moved.txt")).unwrap();
-    write(&repo, "edited.txt", "kw!\n");
-    write(&repo, "gone.txt", "other\n");
-    let mark = "binding_stale (moved.txt#kw: not a regular file; edited.txt#kw: fingerprint differs; gone.txt#kw: keyword not found)";
-    let run = stale_status(&repo, "false");
-    assert_stale(&run, mark);
-    let row = run
-        .stdout
-        .lines()
-        .find(|l| l.starts_with("    scenario scn-a"))
-        .unwrap();
-    assert!(
-        row.starts_with(&format!(
-            "    scenario scn-a (automated) [{}]: unreviewed (not reviewed), ",
-            uids[0]
-        )),
-        "{row}"
-    );
+    let mark = "binding_stale (moved.txt#kw: not a regular file; gone.txt#kw: keyword not found)";
+    for review_first in [false, true] {
+        let (repo, uids) = workspace(&["scn-a"]);
+        for name in ["ok.txt", "moved.txt", "gone.txt"] {
+            write(&repo, name, "kw\n");
+        }
+        bind(
+            &repo,
+            &uids[0],
+            &["ok.txt#kw", "moved.txt#kw", "gone.txt#kw"],
+        );
+        if review_first {
+            review_all(&repo, "false");
+        }
+        fs::remove_file(repo.path().join("moved.txt")).unwrap();
+        write(&repo, "gone.txt", "other\n");
+        let run = stale_status(&repo, "false");
+        assert_stale(&run, mark);
+        let row = scenario_row(&run).unwrap();
+        assert!(
+            row.starts_with(&format!("    scenario scn-a (automated) [{}]: ", uids[0])),
+            "{row}"
+        );
+        assert!(unreviewed_mark(&run).is_some(), "{row}");
+    }
 }
 
 #[test]
@@ -493,7 +488,7 @@ fn an_automated_binding_outside_a_git_work_tree_stops_status_with_2() {
         &repo,
         &format!(".markharness/bindings/{}.yml", uids[0]),
         format!(
-            "case_uid: {}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: kw\n  fingerprint: {HEX}\n",
+            "case_uid: {}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: kw\n",
             uids[0]
         ),
     );

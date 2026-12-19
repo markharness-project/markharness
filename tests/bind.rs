@@ -26,11 +26,7 @@ features:
 ";
 
 const HELLO: &str = "hello keyword\n";
-const HELLO_SHA: &str = "c6f482faaf07bbaa54bf6dcc1812a922733ab1f0441444a5254f2adee5fa0b2e";
-const LF_SHA: &str = "953168eb2964e8d2c29bcd1e40d96c6f22835819653dbd5e2eb6752fdeefbf95";
 const BINARY: &[u8] = b"a\xff\xfekw\x00";
-const BINARY_SHA: &str = "8e387de5ab8adc97ea795e44a27983c637c32ff59393a11cfe32aa1bc2617a73";
-const MORE_SHA: &str = "f7799fbdbf03898007f82f13d29d99d0afc36e64c1ac45aa91e92e6c351c9635";
 
 fn workspace() -> (Repo, String) {
     let repo = Repo::new();
@@ -118,15 +114,12 @@ fn stored(uid: &str, body: &str) -> String {
     format!("case_uid: {uid}\n{body}")
 }
 
-fn automated_content(uid: &str, fingerprint: &str) -> String {
-    format!(
-        "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: keyword\n  \
-         fingerprint: {fingerprint}\n"
-    )
+fn automated_content(uid: &str) -> String {
+    format!("case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: keyword\n")
 }
 
 #[test]
-fn a_declared_automated_binding_records_the_stored_fingerprint_and_writes_only_its_file() {
+fn a_declared_automated_binding_records_only_the_declaration_and_writes_only_its_file() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     let run = bind(&repo, &automated(&uid, "t.txt#keyword"));
@@ -139,10 +132,7 @@ fn a_declared_automated_binding_records_the_stored_fingerprint_and_writes_only_i
             ..Diff::default()
         }
     );
-    assert_eq!(
-        read(&repo, &binding_file(&uid)),
-        automated_content(&uid, HELLO_SHA)
-    );
+    assert_eq!(read(&repo, &binding_file(&uid)), automated_content(&uid));
     assert_eq!(repo.run(&["status"]).code, 0);
 }
 
@@ -221,10 +211,7 @@ fn manual_with_a_target_is_rejected_without_writing() {
 #[test]
 fn a_stored_manual_binding_with_targets_is_a_structure_error() {
     let (repo, uid) = workspace();
-    for targets in [
-        "targets: []\n",
-        "targets:\n- path: t.txt\n  keyword: k\n  fingerprint: f\n",
-    ] {
+    for targets in ["targets: []\n", "targets:\n- path: t.txt\n  keyword: k\n"] {
         assert_stored_binding_is_a_structure_error(
             &repo,
             &uid,
@@ -299,20 +286,6 @@ fn an_untracked_file_can_be_bound_and_the_binding_survives_a_commit() {
 }
 
 #[test]
-fn the_fingerprint_follows_the_stored_form_not_the_work_tree_bytes() {
-    let (repo, uid) = workspace();
-    write(&repo, ".gitattributes", "t.txt text\n");
-    write(&repo, "t.txt", "a\r\nkw\r\n");
-    let run = bind(&repo, &automated(&uid, "t.txt#kw"));
-    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
-    assert!(
-        read(&repo, &binding_file(&uid)).contains(&format!("fingerprint: {LF_SHA}\n")),
-        "{}",
-        read(&repo, &binding_file(&uid))
-    );
-}
-
-#[test]
 fn an_ignored_file_is_rejected_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, ".gitignore", "t.txt\n");
@@ -382,10 +355,8 @@ fn malformed_paths_are_rejected_by_bind_without_writing() {
 fn malformed_paths_in_a_stored_binding_are_structure_errors() {
     let (repo, uid) = workspace();
     for path in BAD_PATHS {
-        let content = format!(
-            "case_uid: {uid}\nmode: automated\ntargets:\n- path: {path:?}\n  keyword: k\n  \
-             fingerprint: f\n"
-        );
+        let content =
+            format!("case_uid: {uid}\nmode: automated\ntargets:\n- path: {path:?}\n  keyword: k\n");
         assert_stored_binding_is_a_structure_error(&repo, &uid, &content, "invalid target path");
     }
 }
@@ -403,13 +374,11 @@ fn an_empty_keyword_and_a_repeated_pair_are_rejected_by_bind_without_writing() {
 #[test]
 fn an_empty_keyword_and_a_repeated_pair_in_a_stored_binding_are_structure_errors() {
     let (repo, uid) = workspace();
-    let empty = format!(
-        "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: ''\n  fingerprint: f\n"
-    );
+    let empty =
+        format!("case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: ''\n");
     assert_stored_binding_is_a_structure_error(&repo, &uid, &empty, "empty");
     let twice = format!(
-        "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: k\n  \
-         fingerprint: f\n- path: t.txt\n  keyword: k\n  fingerprint: g\n"
+        "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: k\n- path: t.txt\n  keyword: k\n"
     );
     assert_stored_binding_is_a_structure_error(&repo, &uid, &twice, "more than once");
 }
@@ -465,7 +434,7 @@ fn keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes() {
     let run = bind(&repo, &automated(&uid, "b.bin#kw"));
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
     assert!(
-        read(&repo, &binding_file(&uid)).contains(&format!("fingerprint: {BINARY_SHA}\n")),
+        read(&repo, &binding_file(&uid)).contains("path: b.bin\n"),
         "{}",
         read(&repo, &binding_file(&uid))
     );
@@ -517,69 +486,40 @@ fn renaming_a_scenario_through_apply_keeps_its_binding() {
     assert_eq!(repo.run(&["status"]).code, 0);
 }
 
-fn refresh(uid: &str) -> Vec<String> {
-    ["bind", uid, "--refresh"].map(String::from).to_vec()
-}
-
 #[test]
-fn refresh_without_a_binding_is_rejected_without_writing() {
+fn bind_reports_created_then_updated() {
     let (repo, uid) = workspace();
-    assert_rejected(&bind(&repo, &refresh(&uid)), "no binding");
+    write(&repo, "t.txt", HELLO);
+    let run = bind(&repo, &automated(&uid, "t.txt#keyword"));
+    assert!(
+        run.stdout.starts_with("created binding of scenario scn-a"),
+        "{}",
+        run.stdout
+    );
+    let run = bind(&repo, &automated(&uid, "t.txt#keyword"));
+    assert!(
+        run.stdout.starts_with("updated binding of scenario scn-a"),
+        "{}",
+        run.stdout
+    );
 }
 
 #[test]
-fn refresh_of_a_manual_binding_is_rejected_without_writing() {
-    let (repo, uid) = workspace();
-    assert_eq!(repo.run(&["bind", &uid, "--mode", "manual"]).code, 0);
-    assert_rejected(&bind(&repo, &refresh(&uid)), "manual");
-}
-
-#[test]
-fn refresh_with_mode_or_target_is_rejected_without_writing() {
+fn refresh_is_rejected_as_an_unknown_option_without_writing() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
     assert_eq!(bind(&repo, &automated(&uid, "t.txt#keyword")).code, 0);
-    for extra in [&["--mode", "automated"][..], &["--target", "t.txt#keyword"]] {
-        let mut args = refresh(&uid);
-        args.extend(extra.iter().map(|s| s.to_string()));
-        let run = bind(&repo, &args);
-        assert_eq!(run.code, 2, "{extra:?}: {}", run.stderr);
-        assert_eq!(run.diff(), Diff::default());
-    }
+    let run = repo.run(&["bind", &uid, "--refresh"]);
+    assert_rejected(&run, "--refresh");
 }
 
 #[test]
-fn one_missing_keyword_or_path_updates_no_target() {
+fn a_stored_binding_with_a_fingerprint_is_a_structure_error() {
     let (repo, uid) = workspace();
     write(&repo, "t.txt", HELLO);
-    write(&repo, "u.txt", "other keyword\n");
-    let mut args = automated(&uid, "t.txt#keyword");
-    args.extend(["--target".into(), "u.txt#other".into()]);
-    assert_eq!(bind(&repo, &args).code, 0);
-    write(&repo, "t.txt", "hello keyword\nmore\n");
-    write(&repo, "u.txt", "no longer\n");
-    assert_rejected(&bind(&repo, &refresh(&uid)), "not found");
-    fs::remove_file(repo.path().join("u.txt")).unwrap();
-    assert_rejected(&bind(&repo, &refresh(&uid)), "not exist");
-}
-
-#[test]
-fn refresh_updates_only_the_fingerprints() {
-    let (repo, uid) = workspace();
-    write(&repo, "t.txt", HELLO);
-    assert_eq!(bind(&repo, &automated(&uid, "t.txt#keyword")).code, 0);
-    write(&repo, "t.txt", "hello keyword\nmore\n");
-    let run = bind(&repo, &refresh(&uid));
-    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
-    assert_eq!(
-        run.diff(),
-        Diff {
-            changed: vec![p(&binding_file(&uid))],
-            ..Diff::default()
-        }
+    let old = format!(
+        "case_uid: {uid}\nmode: automated\ntargets:\n- path: t.txt\n  keyword: keyword\n  fingerprint: {}\n",
+        "0".repeat(64)
     );
-    assert_eq!(
-        read(&repo, &binding_file(&uid)),
-        automated_content(&uid, MORE_SHA)
-    );
+    assert_stored_binding_is_a_structure_error(&repo, &uid, &old, "fingerprint");
 }

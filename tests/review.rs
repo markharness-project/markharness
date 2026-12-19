@@ -900,9 +900,7 @@ fn an_automated_scenario_is_not_reviewed_outside_git() {
     write(
         &repo,
         &format!(".markharness/bindings/{U5}.yml"),
-        &format!(
-            "case_uid: {U5}\nmode: automated\ntargets:\n- path: a.txt\n  keyword: kw\n  fingerprint: {FP_A}\n"
-        ),
+        &format!("case_uid: {U5}\nmode: automated\ntargets:\n- path: a.txt\n  keyword: kw\n"),
     );
     let run = repo.run(&["review", U5, "--by", "alice"]);
     assert_rejected_without_writing(&run, "Git");
