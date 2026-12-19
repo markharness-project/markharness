@@ -3,7 +3,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::check::{Checked, CheckedFeature, CheckedScenario};
 use crate::fingerprint;
 use crate::git::Observed;
-use crate::model::{DisplayId, Keyword, Mode, RequirementStatus, Target, TargetPath, Uid};
+use crate::model::{
+    DisplayId, Keyword, Mode, RequirementStatus, ReviewedBinding, Target, TargetPath, Uid,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum State {
@@ -67,12 +69,25 @@ impl FeatureJudgment {
     }
 }
 
+/// Scenario が unreviewed である理由。
+#[derive(Debug, PartialEq, Eq)]
+pub enum UnreviewedReason {
+    /// 確認記録が無い。この理由だけを持つ。
+    NotReviewed,
+    CaseRevision,
+    Feature,
+    AuthoredBy,
+    /// 確認時と今で、検証先の内容(fingerprint)が違う。
+    Content(TargetPath),
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct ScenarioJudgment {
     pub uid: Uid,
     pub id: DisplayId,
     pub feature: DisplayId,
-    pub unreviewed: bool,
+    /// 空なら unreviewed ではない。
+    pub unreviewed: Vec<UnreviewedReason>,
     pub suspect: bool,
     pub verification: Verification,
 }
@@ -119,12 +134,12 @@ impl Verification {
 
 impl ScenarioJudgment {
     pub fn has_state(&self) -> bool {
-        self.unreviewed || self.suspect || self.has(State::BindingStale)
+        !self.unreviewed.is_empty() || self.suspect || self.has(State::BindingStale)
     }
 
     pub fn has(&self, state: State) -> bool {
         match state {
-            State::Unreviewed => self.unreviewed,
+            State::Unreviewed => !self.unreviewed.is_empty(),
             State::Suspect => self.suspect,
             State::BindingStale => !self.verification.stale().is_empty(),
             State::Dangling | State::Unsatisfied | State::Unguaranteed => false,
@@ -204,11 +219,24 @@ fn judge_scenario(
 ) -> ScenarioJudgment {
     let (feature, scenario) = (&cf.feature, &cs.scenario);
     let unreviewed = match &scenario.reviewed {
-        None => true,
+        None => vec![UnreviewedReason::NotReviewed],
         Some(r) => {
-            fingerprint::case_revision(&cs.steps, &scenario.results) != r.case_revision
-                || r.feature_uid != feature.uid
-                || r.authored_by != scenario.authored_by
+            let mut reasons = Vec::new();
+            if fingerprint::case_revision(&cs.steps, &scenario.results) != r.case_revision {
+                reasons.push(UnreviewedReason::CaseRevision);
+            }
+            if r.feature_uid != feature.uid {
+                reasons.push(UnreviewedReason::Feature);
+            }
+            if r.authored_by != scenario.authored_by {
+                reasons.push(UnreviewedReason::AuthoredBy);
+            }
+            reasons.extend(binding_reasons(
+                r.binding.as_ref(),
+                cs.binding.as_ref().map(|b| &b.mode),
+                observations,
+            ));
+            reasons
         }
     };
     let suspect = scenario
@@ -235,6 +263,40 @@ fn judge_scenario(
             },
         },
     }
+}
+
+/// 確認時の Binding の写しと、今の Binding・検証先の内容を比べる。
+fn binding_reasons(
+    reviewed: Option<&ReviewedBinding>,
+    now: Option<&Mode<Target>>,
+    observations: Option<&Observations>,
+) -> Vec<UnreviewedReason> {
+    let (
+        Some(ReviewedBinding {
+            mode: Mode::Automated(then),
+        }),
+        Some(Mode::Automated(now)),
+        Some(observations),
+    ) = (reviewed, now, observations)
+    else {
+        return Vec::new();
+    };
+    let mut reasons: Vec<UnreviewedReason> = Vec::new();
+    for t in now.as_slice() {
+        let recorded = then
+            .as_slice()
+            .iter()
+            .find(|r| r.path == t.path && r.keyword == t.keyword);
+        let (Some(recorded), Some(Observed::Stored(bytes))) = (recorded, observations.get(&t.path))
+        else {
+            continue;
+        };
+        let reason = UnreviewedReason::Content(t.path.clone());
+        if fingerprint::of_stored(bytes) != recorded.fingerprint && !reasons.contains(&reason) {
+            reasons.push(reason);
+        }
+    }
+    reasons
 }
 
 fn stale_target(target: &Target, observed: &Observed) -> Option<StaleTarget> {
@@ -644,7 +706,7 @@ mod tests {
         let unreviewed: Vec<_> = report
             .scenarios
             .iter()
-            .map(|s| (s.id.as_str(), s.unreviewed))
+            .map(|s| (s.id.as_str(), !s.unreviewed.is_empty()))
             .collect();
         assert_eq!(unreviewed, vec![("sc-a", true), ("sc-b", false)]);
     }
@@ -682,6 +744,126 @@ mod tests {
         assert_eq!(
             stale_reason(Observed::Stored(b"kw".to_vec()), "kw", b"kw"),
             None
+        );
+    }
+
+    fn reviewed_binding(targets: &[(&str, &str, &[u8])]) -> ReviewedBinding {
+        let targets: String = targets
+            .iter()
+            .map(|(path, keyword, stored)| {
+                format!(
+                    "- path: {path}\n  keyword: {keyword}\n  fingerprint: {}\n",
+                    fingerprint::of_stored(stored)
+                )
+            })
+            .collect();
+        serde_yaml_ng::from_str(&format!("mode: automated\ntargets:\n{targets}")).unwrap()
+    }
+
+    fn declared(targets: &[(&str, &str)]) -> Mode<Target> {
+        let targets: String = targets
+            .iter()
+            .map(|(path, keyword)| {
+                format!(
+                    "- path: {path}\n  keyword: {keyword}\n  fingerprint: {}\n",
+                    "0".repeat(64)
+                )
+            })
+            .collect();
+        let binding: crate::model::Binding = serde_yaml_ng::from_str(&format!(
+            "case_uid: {U4}\nmode: automated\ntargets:\n{targets}"
+        ))
+        .unwrap();
+        binding.mode
+    }
+
+    fn observations(files: Vec<(&str, Observed)>) -> Observations {
+        files
+            .into_iter()
+            .map(|(path, o)| (TargetPath::try_from(path.to_string()).unwrap(), o))
+            .collect()
+    }
+
+    fn content(path: &str) -> UnreviewedReason {
+        UnreviewedReason::Content(TargetPath::try_from(path.to_string()).unwrap())
+    }
+
+    fn stored(bytes: &[u8]) -> Observed {
+        Observed::Stored(bytes.to_vec())
+    }
+
+    #[test]
+    fn a_content_reason_is_given_per_changed_target_in_the_declared_order() {
+        let then = reviewed_binding(&[
+            ("a.txt", "k", b"old a"),
+            ("b.txt", "k", b"b"),
+            ("c.txt", "k", b"old c"),
+        ]);
+        let now = declared(&[("c.txt", "k"), ("b.txt", "k"), ("a.txt", "k")]);
+        let seen = observations(vec![
+            ("a.txt", stored(b"a")),
+            ("b.txt", stored(b"b")),
+            ("c.txt", stored(b"c")),
+        ]);
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&now), Some(&seen)),
+            vec![content("c.txt"), content("a.txt")]
+        );
+    }
+
+    #[test]
+    fn a_target_that_is_not_a_regular_file_has_no_content_reason() {
+        let then = reviewed_binding(&[("a.txt", "k", b"a")]);
+        let now = declared(&[("a.txt", "k")]);
+        let gone = observations(vec![(
+            "a.txt",
+            Observed::NotRegularFile(crate::git::Why::Missing),
+        )]);
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&now), Some(&gone)),
+            vec![]
+        );
+    }
+
+    #[test]
+    fn the_content_is_compared_even_when_the_keyword_is_gone() {
+        let then = reviewed_binding(&[("a.txt", "k", b"a k")]);
+        let now = declared(&[("a.txt", "k")]);
+        let seen = observations(vec![("a.txt", stored(b"a"))]);
+        assert_eq!(
+            binding_reasons(Some(&then), Some(&now), Some(&seen)),
+            vec![content("a.txt")]
+        );
+    }
+
+    #[test]
+    fn the_content_is_not_compared_without_observations() {
+        let then = reviewed_binding(&[("a.txt", "k", b"old")]);
+        let now = declared(&[("a.txt", "k")]);
+        assert_eq!(binding_reasons(Some(&then), Some(&now), None), vec![]);
+    }
+
+    #[test]
+    fn the_reasons_of_a_scenario_follow_a_fixed_order() {
+        let s = scenario("[{use: prep}, other]", "ai", Some(review_of_scenario()));
+        let moved = feat_with_procedure(U3, "d", "p1");
+        let report = scenario_report(moved, vec![s]);
+        assert_eq!(
+            report.scenarios[0].unreviewed,
+            vec![
+                UnreviewedReason::CaseRevision,
+                UnreviewedReason::Feature,
+                UnreviewedReason::AuthoredBy
+            ]
+        );
+    }
+
+    #[test]
+    fn a_scenario_without_a_review_has_only_that_reason() {
+        let report = scenario_report(feature_d(), vec![scenario("[do]", "ai", None)]);
+        assert_eq!(
+            report.scenarios[0].unreviewed,
+            vec![UnreviewedReason::NotReviewed]
         );
     }
 }

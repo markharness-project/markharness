@@ -655,7 +655,7 @@ fn review_by_the_uid_of_a_scenario_records_the_review() {
     let repo = workspace_with_scenario();
     assert_eq!(
         scenario_line(&repo).as_deref(),
-        Some(format!("    scenario sc-a (undeclared) [{U5}]: unreviewed").as_str())
+        Some(format!("    scenario sc-a (undeclared) [{U5}]: unreviewed (not reviewed)").as_str())
     );
     let run = repo.run(&["review", U5]);
     assert_eq!(run.code, 0, "stderr: {}", run.stderr);
