@@ -5,15 +5,17 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 
 use crate::check::{Checked, CheckedFeature, CheckedRequirement, CheckedScenario};
+use crate::fingerprint;
+use crate::git::Observed;
 use crate::judge::{
     self, BindingKind, Change, FeatureJudgment, Observations, Report, RequirementEntry,
     ScenarioJudgment, StaleReason, Unreviewed, Verification,
 };
 use crate::model::{
     AuthoredBy, Binding, Body, DisplayId, Keyword, Mode, RequirementStatus, Reviewed,
-    ScenarioReviewed, Source, Step, Target, TargetPath, Uid,
+    ReviewedBinding, ScenarioReviewed, Source, Step, Target, TargetPath, Uid,
 };
-use crate::review::{self, BindingRecord, FeatureCurrent, ScenarioCurrent};
+use crate::review::{self, FeatureCurrent, ScenarioCurrent};
 use crate::workspace::{RelPath, StructureError};
 
 #[derive(Serialize)]
@@ -63,7 +65,7 @@ struct ScenarioView<'a> {
     results: &'a [String],
     reviewed: Option<ScenarioReviewedView<'a>>,
     expanded_steps: Vec<ExpandedStepView<'a>>,
-    current: ScenarioCurrent,
+    current: ScenarioCurrentView,
     binding: Option<BindingView<'a>>,
     states: Vec<ScenarioState<'a>>,
 }
@@ -89,6 +91,61 @@ impl<'a> ScenarioReviewedView<'a> {
             binding: r.binding.as_ref().map(BindingRecord::of_reviewed),
         }
     }
+}
+
+#[derive(Serialize)]
+struct ScenarioCurrentView {
+    #[serde(flatten)]
+    recorded: ScenarioCurrent,
+    binding: Option<BindingRecord>,
+}
+
+#[derive(Serialize)]
+struct BindingRecord {
+    mode: &'static str,
+    targets: Option<Vec<TargetRecord>>,
+}
+
+#[derive(Serialize)]
+struct TargetRecord {
+    path: TargetPath,
+    keyword: Keyword,
+    fingerprint: Option<String>,
+}
+
+impl BindingRecord {
+    fn of<T>(mode: &Mode<T>, target: impl Fn(&T) -> TargetRecord) -> BindingRecord {
+        match mode {
+            Mode::Manual => BindingRecord {
+                mode: "manual",
+                targets: None,
+            },
+            Mode::Automated(targets) => BindingRecord {
+                mode: "automated",
+                targets: Some(targets.as_slice().iter().map(target).collect()),
+            },
+        }
+    }
+
+    fn of_reviewed(b: &ReviewedBinding) -> BindingRecord {
+        BindingRecord::of(&b.mode, |t| TargetRecord {
+            path: t.path.clone(),
+            keyword: t.keyword.clone(),
+            fingerprint: Some(t.fingerprint.clone()),
+        })
+    }
+}
+
+fn current_binding(cs: &CheckedScenario, observations: &Observations) -> Option<BindingRecord> {
+    let binding = cs.binding.as_ref()?;
+    Some(BindingRecord::of(&binding.mode, |t| TargetRecord {
+        path: t.path.clone(),
+        keyword: t.keyword.clone(),
+        fingerprint: match &observations[&t.path] {
+            Observed::Stored(bytes) => Some(fingerprint::of_stored(bytes)),
+            Observed::NotRegularFile(_) => None,
+        },
+    }))
 }
 
 #[derive(Serialize)]
@@ -304,7 +361,10 @@ fn scenario_view<'a>(
                 procedure: step.procedure.as_deref(),
             })
             .collect(),
-        current: review::scenario_current(cf, cs, observations),
+        current: ScenarioCurrentView {
+            recorded: review::scenario_current(cf, cs),
+            binding: current_binding(cs, observations),
+        },
         binding: cs.binding.as_ref().map(binding_view),
         states: scenario_states(j),
     }
