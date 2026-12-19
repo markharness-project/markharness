@@ -3,12 +3,10 @@ id: stale-binding-detection
 title: 検証先テストの存在・変更の検知
 authored_by: ai
 description: |
-  利用者は、`bind --refresh` で、検証先テストの基準値を更新する。
-  `status` は、検証先のテストが無くなったとき、または内容が変わったとき、`binding_stale` と判定する。キーワードが見つからない場合も同じである。
+  `status` は、検証先のテストが無くなったとき、`binding_stale` と判定する。キーワードが見つからない場合も同じである。
   手動の検証手段は、検証先が無いので、対象外である。
 satisfies:
 - 01M9ASS3P7HYTW9BNDX6S1EJDT
-- 01M9ASS3P8W4A0HS9N59VSKE84
 - 01M9ASS3P79EKEB3295FG2Q8GF
 - 01M9N7FTKQ3EQG6RNZEFYS7S57
 - 01M9N7FTKQJJYAAHZJT8X45XHA
@@ -16,8 +14,6 @@ satisfies:
 procedures:
   bind-automated:
   - bind --mode automated --target <path>#<keyword> を実行する
-  bind-refresh:
-  - bind --refresh を実行する
   status:
   - status を実行する
 reviewed:
