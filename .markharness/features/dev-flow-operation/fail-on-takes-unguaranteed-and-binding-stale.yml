@@ -20,10 +20,10 @@ reviewed:
     targets:
     - path: tests/guarantee.rs
       keyword: fn fail_on_takes_unguaranteed_and_binding_stale_and_all_six_states(
-      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f
+      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755
     - path: tests/status.rs
       keyword: fn fail_on_with_unknown_state_name_is_rejected_with_2(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
     - path: tests/status.rs
       keyword: fn rejection_takes_precedence_over_structure_errors(
-      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
