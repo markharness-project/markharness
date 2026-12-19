@@ -1,0 +1,5 @@
+case_uid: 01MA7ZTNQYTBB0Y5X2ZK404MBM
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_unreviewed_is_given_per_reason

@@ -1,0 +1,11 @@
+case_uid: 01MA2WFEA8K3MCC9GRQ2JWYZHW
+case_revision: ca0e2c0310a1819e266c1d09273de4e6deab9b2a2850eac2886fef3f21285f2b
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-fail-on-keeps-exit-code
+title: --fail-on と組み合わせても終了コードは変わらない
+steps:
+- unreviewed の Feature を用意する
+- status --json --fail-on unreviewed を実行する
+results:
+- 要素と判定状態が JSON で出る
+- 終了コードは1である

@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA7R7NSW3N9EGTJTJH6
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_binding_stale_is_given_per_target

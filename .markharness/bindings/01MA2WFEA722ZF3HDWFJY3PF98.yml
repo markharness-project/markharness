@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA722ZF3HDWFJY3PF98
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_current_matches_reviewed_after_review

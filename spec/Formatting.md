@@ -1,6 +1,6 @@
 # 書式設定仕様
 
-markharness が扱う入力ファイルの書式を定める。保存するのは、Requirement、Feature、Scenario、Binding の4種類の YAML ファイルだけである。TestCase は生成物、確認状態は計算値であり、手で編集しない。`apply` の入力ファイルは、これらを一括で宣言する一時的なファイルで、保存はしない。
+markharness が扱う入力ファイルの書式と、`status --json` の出力の形を定める。保存するのは、Requirement、Feature、Scenario、Binding の4種類の YAML ファイルだけである。TestCase は生成物、確認状態は計算値であり、手で編集しない。`apply` の入力ファイルは、これらを一括で宣言する一時的なファイルで、保存はしない。
 
 すべての参照は不変の UID で行う。表示ID(`id`)は人が読むための識別子で、変更できる。表示IDは、`^[a-z0-9]+(-[a-z0-9]+)*$` に合い、予約語でないものに限る。UID は、26文字の大文字の ULID である。UID は、要素の種類をまたいで一意でなければならない。重複があれば、構造エラーとして拒否する。未知のフィールドは構造エラーとして拒否する。
 
@@ -201,3 +201,184 @@ remove: [01J8...]                    # 削除する要素の UID
 - 入力に書かなかった要素は、変更しない。削除するのは `remove` に書いた要素だけである。Scenario を削除すると、その Binding も削除する。
 - `reviewed` は書けない。書いてあれば、構造エラーとして拒否する。
 - 未知のキーは、構造エラーとして拒否する。
+
+## status --json の出力
+
+`status --json` は、1つの JSON の値を、標準出力に出す。要求、Feature、Scenario を、判定状態の有無にかかわらず、すべて出す。テキストの出力の絞り込みと集計は、適用しない。
+
+```json
+{
+  "requirements": [
+    {
+      "path": ".markharness/requirements/retry-total-limit.yml",
+      "uid": "01J8...",
+      "id": "retry-total-limit",
+      "status": "accepted",
+      "origin": "https://github.com/.../issues/1905",
+      "source": null,
+      "statement": "--retry-total に達したら、以降の失敗シナリオは再試行しない。\n",
+      "unknowns": ["閾値の比較が >= か >"],
+      "states": [{ "state": "accepted_with_unknowns" }]
+    }
+  ],
+  "features": [
+    {
+      "path": ".markharness/features/retry-failing-scenarios/feature.yml",
+      "uid": "01J8...",
+      "id": "retry-failing-scenarios",
+      "title": "失敗シナリオの再試行",
+      "authored_by": "human",
+      "description": "失敗したシナリオを --retry 回まで再実行し、--retry-total に達したら打ち切る。\n",
+      "satisfies": ["01J8..."],
+      "procedures": { "prepare-failing-project": ["常に失敗するシナリオを3つ用意する"] },
+      "reviewed": {
+        "by": "alice",
+        "description": "5d1a...",
+        "requirements": { "01J8...": "9f2c..." },
+        "authored_by": "human"
+      },
+      "current": {
+        "description": "5d1a...",
+        "requirements": { "01J8...": "77b0..." },
+        "authored_by": "human"
+      },
+      "states": [{ "state": "suspect", "requirement": "01J8..." }]
+    }
+  ],
+  "scenarios": [
+    {
+      "path": ".markharness/features/retry-failing-scenarios/will-be-retried-matches.yml",
+      "uid": "01J8...",
+      "id": "will-be-retried-matches",
+      "title": "willBeRetried が実際の再試行と一致する",
+      "authored_by": "ai",
+      "feature": "01J8...",
+      "steps": [
+        { "use": "prepare-failing-project" },
+        "cucumber --retry 1 --retry-total 2 --format message を実行する"
+      ],
+      "results": ["各シナリオ最後の試行の TestCaseFinished は willBeRetried=false"],
+      "reviewed": null,
+      "expanded_steps": [
+        { "text": "常に失敗するシナリオを3つ用意する", "procedure": "prepare-failing-project" },
+        { "text": "cucumber --retry 1 --retry-total 2 --format message を実行する", "procedure": null }
+      ],
+      "current": {
+        "case_revision": "3a1e...",
+        "feature_uid": "01J8...",
+        "feature_description": "5d1a...",
+        "authored_by": "ai",
+        "binding": {
+          "mode": "automated",
+          "targets": [
+            {
+              "path": "features/docs/cli/retry_failing_tests.feature",
+              "keyword": "Report which attempts are retried",
+              "fingerprint": "7b0e..."
+            }
+          ]
+        }
+      },
+      "binding": {
+        "path": ".markharness/bindings/01J8....yml",
+        "case_uid": "01J8...",
+        "mode": "automated",
+        "targets": [
+          {
+            "path": "features/docs/cli/retry_failing_tests.feature",
+            "keyword": "Report which attempts are retried"
+          }
+        ]
+      },
+      "states": [
+        { "state": "unreviewed", "reason": "not_reviewed", "path": null, "reviewed": null, "now": null },
+        {
+          "state": "binding_stale",
+          "path": "features/docs/cli/retry_failing_tests.feature",
+          "keyword": "Report which attempts are retried",
+          "reason": "keyword_not_found"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### 全体
+
+- 最上位は、`requirements`、`features`、`scenarios` の3つの配列を持つオブジェクトである。
+- 各配列は、要素の `path` の順に並べる。
+- `path` は、要素を保存したファイルの、プロジェクトルートからの相対パスである。区切りは `/` とする。Binding の `targets` の `path` と、同じ基準である。
+- キーは、保存するファイルの項目名と同じにする。
+- 値が無い項目は、キーを省かず、`null` にする。省略できるリストとマップは、空のリストとマップにする。
+- 整形(インデントと改行)は、約束しない。
+
+### 要素の項目
+
+要素は、保存したファイルの項目をすべて持ち、次の項目を足す。
+
+| 要素        | 足す項目         | 値                                                                                                                                      |
+| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| すべて      | `path`           | 上の「全体」を参照                                                                                                                      |
+| すべて      | `states`         | 判定状態の配列。下の「判定状態」を参照                                                                                                  |
+| Requirement | `statement`      | 照合に使う本文。`source` を持つ要求では、MID で引いた STATEMENT である。`statement` を持つ要求では、ファイルの値と同じである              |
+| Feature     | `current`        | `reviewed` から `by` を除いた形の、現在の値。`requirements` は、現在の `satisfies` の要求ごとの fingerprint で、存在しない要求の値は `null` である |
+| Scenario    | `feature`        | 所属する Feature の UID                                                                                                                 |
+| Scenario    | `expanded_steps` | 共通手順を展開した手順の配列。各手順は、文(`text`)と、共通手順から来たときはその名前(`procedure`)を持つ。来ていなければ `null` である |
+| Scenario    | `current`        | `reviewed` から `by` を除いた形の、現在の値。`case_revision` は、`expanded_steps` の文と `results` から計算する。`binding` は、現在の Binding の `mode` と、検証先ごとの `path`、`keyword`、現在の検証先ファイルの fingerprint である。通常のファイルとして存在しない検証先の fingerprint は `null` である。Binding が無ければ、`binding` は `null` である |
+| Scenario    | `binding`        | Binding ファイルの項目と、その `path`。Binding が無ければ `null` である                                                                  |
+
+- Requirement の `statement` と `source` は、両方とも出す。ファイルに無いほうは、`source` なら `null` になり、`statement` なら上の値になる。
+- Scenario の `steps` は、ファイルのまま(展開前)出す。文の手順は文字列、共通手順の参照は `{"use": <名前>}` である。
+- 要求、Feature、検証先の fingerprint の規則は、確認記録(`reviewed`)と同じである。
+
+### 判定状態
+
+各要素の `states` は、判定状態のオブジェクトの配列である。オブジェクトは、状態名(`state`)と、状態ごとに決まった項目を持つ。1つの原因に、1つのオブジェクトを出す。たとえば、2つの要求が変わった Feature には、`suspect` を2つ出す。
+
+| 要素        | `state`                  | 項目                                                                                                |
+| ----------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| Requirement | `unsatisfied`            | なし                                                                                                |
+| Requirement | `accepted_with_unknowns` | なし                                                                                                |
+| Feature     | `unreviewed`             | なし                                                                                                |
+| Feature     | `suspect`                | `requirement`: 本文が確認時と違う要求の UID                                                         |
+| Feature     | `dangling`               | `requirement`: `rejected` の要求、または存在しない要求の UID                                        |
+| Feature     | `unguaranteed`           | `reason`: `no_scenario`(Scenario が無い)、または `undeclared`(検証手段の宣言が無い Scenario がある) |
+|             |                          | `scenario`: `reason` が `undeclared` のとき、宣言が無い Scenario の UID。それ以外は `null`          |
+| Scenario    | `unreviewed`             | `reason`: 確認時と違う項目。下の「Scenario の unreviewed の理由」を参照                              |
+|             |                          | `path`: `reason` が `content` のとき、内容が違う検証先の `path`。それ以外は `null`                  |
+|             |                          | `reviewed`、`now`: `reason` が `verification` のとき、確認時と現在の検証手段の種別。それ以外は `null` |
+| Scenario    | `suspect`                | なし                                                                                                |
+| Scenario    | `binding_stale`          | `path`、`keyword`: 検証先                                                                           |
+|             |                          | `reason`: `not_regular_file`、`keyword_not_found` のどちらか                                        |
+
+- `dangling` の `requirement` が `requirements` に無いとき、その要求は存在しない。
+- `accepted_with_unknowns` は参考情報だが、同じ配列に出す。`--fail-on` には指定できない。
+- `states` は、表の順に並べる。同じ状態のオブジェクトは、`requirement` または `scenario` の UID の順、検証先は Binding の `targets` の順に並べる。Scenario の `unreviewed` は、下の表の `reason` の順に並べ、`content` どうしは Binding の `targets` の順に並べる。
+- `binding_stale` の `reason` は、検証先ごとに1つで、テキストの出力と同じ順に優先する。
+
+Scenario の `unreviewed` の `reason` は、次のどれかである。確認したことがないときは、`not_reviewed` を1つだけ出す。それ以外は、確認時と違う項目ごとに1つ出す。
+
+| `reason`        | 意味                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `not_reviewed`  | 確認したことがない                                                                            |
+| `case_revision` | 展開後の手順か `results` が、確認時と違う                                                     |
+| `feature`       | 所属する Feature が、確認時と違う                                                             |
+| `authored_by`   | `authored_by` が、確認時と違う                                                                |
+| `verification`  | 検証手段の種別が、確認時と違う。種別は `undeclared`(Binding が無い)、`manual`、`automated` のどれか |
+| `targets`       | 検証先の `path` と `keyword` の組の集合が、確認時と違う                                       |
+| `content`       | 検証先ファイルの fingerprint が、確認時と違う                                                 |
+
+### 構造エラーのとき
+
+保存されたファイルに構造エラーがあるときは、要素を出さず、次の形だけを出す。終了コードは1である。MID が見つからない場合も、同じである。
+
+```json
+{
+  "errors": [{ "path": ".markharness/requirements/retry-total-limit.yml", "message": "..." }]
+}
+```
+
+- `path` は、要素の `path` と同じ形である。
+- 配列は、`path` の順に並べる。
+- 終了コード2で終わるとき(StrictDoc を実行できないなど)は、標準出力に何も出さず、標準エラーに理由を出す。

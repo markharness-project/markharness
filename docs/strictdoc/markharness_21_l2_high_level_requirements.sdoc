@@ -769,7 +769,7 @@ STATUS: Draft
 TAGS: structure-error
 TITLE: 構造エラーの種類
 STATEMENT: >>>
-ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` (どちらも ``--check`` を含む)が拒否すること。
+ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` ( ``build --check`` を含む)が拒否すること。
 
 - ``satisfies`` が空のFeature
 - 未解決の ``use:`` (所属Featureに参照先の共通手順が無い)
@@ -980,19 +980,6 @@ RELATIONS:
   VALUE: TKT-L1-007
 
 [REQUIREMENT]
-MID: 67da0521da0c405ea23067237f830427
-UID: TKT-CMD-APPLY-005
-STATUS: Draft
-TAGS: command, apply
-TITLE: apply --check
-STATEMENT: >>>
-``apply --check`` は、 ``apply`` と同じ検証を行い、ファイルを書き込まないこと。
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: TKT-L1-007
-
-[REQUIREMENT]
 MID: 2f435f511bab4b978223899c3aafa72d
 UID: TKT-CMD-APPLY-006
 STATUS: Draft
@@ -1111,7 +1098,18 @@ STATUS: Draft
 TAGS: command, status
 TITLE: status --json
 STATEMENT: >>>
-``status --json`` は、一覧と判定状態をJSONで出力し、要素間の関係グラフも含めること。
+``status --json`` は、要素と判定状態を、JSONで標準出力に出すこと。出力は次を満たし、形は ``spec/Formatting.md`` の「status --json の出力」に従うこと。
+
+- 要求、Feature、Scenario を、判定状態の有無にかかわらず、すべて1件ずつ出す。Bindingは、それが検証するScenarioの中に出す。
+- 各要素は、保存したファイルの項目、判定に使った値、判定状態を持つ。判定に使った値は、要求の本文( ``source`` を持つ要求では、MIDで引いたSTATEMENT)、Scenarioの展開後の手順、現在のfingerprintである。
+- 要素間の関係は、UIDで表す。
+- 判定状態は、理由を、決まった語の項目として持つ。
+- 構造エラーがあるときは、要素を出さず、構造エラーごとに、ファイルのパスとメッセージを出す。
+
+``--json`` は、 ``--fail-on`` の終了コードと、構造エラーのときの終了コードを変えないこと。
+<<<
+RATIONALE: >>>
+外の道具が、判定状態と、判定に使った内容を、1回の読み込みから得られるようにする。道具の側でStrictDocの書き出しや共通手順の展開を繰り返すと、時間がかかり、判定に使った内容と表示する内容がずれる。
 <<<
 RELATIONS:
 - TYPE: Parent

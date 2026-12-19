@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA72QN5G1NWEVXM4SMY
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_scenario_carries_expanded_steps

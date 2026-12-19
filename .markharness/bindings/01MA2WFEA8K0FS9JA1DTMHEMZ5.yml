@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA8K0FS9JA1DTMHEMZ5
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_read_failure_outputs_nothing

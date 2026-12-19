@@ -15,6 +15,7 @@ pub struct Checked {
 
 #[derive(Debug)]
 pub struct CheckedRequirement {
+    pub path: RelPath,
     pub requirement: Requirement,
     pub statement: String,
 }
@@ -103,6 +104,7 @@ fn assemble(
             },
         };
         requirements.push(CheckedRequirement {
+            path,
             requirement,
             statement,
         });

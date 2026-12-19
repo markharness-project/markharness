@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA7Z89CKY3PX2WRG5T7
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_unguaranteed_carries_reason

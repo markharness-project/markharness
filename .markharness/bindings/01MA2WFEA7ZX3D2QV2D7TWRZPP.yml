@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA7ZX3D2QV2D7TWRZPP
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_lists_each_element_once

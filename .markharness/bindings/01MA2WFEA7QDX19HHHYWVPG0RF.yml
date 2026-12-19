@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA7QDX19HHHYWVPG0RF
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_current_shows_what_changed

@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA8K3MCC9GRQ2JWYZHW
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_fail_on_keeps_exit_code

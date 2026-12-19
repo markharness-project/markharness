@@ -1,0 +1,5 @@
+case_uid: 01MA2WFEA7JSRZ8YWAKE2BCGBF
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_requirement_carries_its_states

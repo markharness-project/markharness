@@ -12,6 +12,7 @@ mod judge;
 mod model;
 mod plan;
 mod review;
+mod status_json;
 mod strictdoc;
 mod validate;
 mod workspace;
