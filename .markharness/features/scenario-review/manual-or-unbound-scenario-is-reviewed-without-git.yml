@@ -7,3 +7,9 @@ steps:
 - それぞれの UID と --by を指定して review を実行する
 results:
 - どちらも確認できる
+reviewed:
+  by: M.Yusuke
+  case_revision: d4286f3879df0e861d662c864ab68548a146cd462c2a8f600e2a9e8dc16fec19
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
+  authored_by: ai

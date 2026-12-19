@@ -11,7 +11,7 @@ results:
 - テストデータや期待値の文字列の空白も内容として比べ、その Scenario が unreviewed になる
 reviewed:
   by: M.Yusuke
-  case_revision: 6ce055054c3f6f23c7a5837249d63d05384c9267029ba162f7d2f79078647e30
+  case_revision: 035cabc2bab56ecd2544e4fdc910333ec881cdf9c758490f27a2b97ebea38038
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai

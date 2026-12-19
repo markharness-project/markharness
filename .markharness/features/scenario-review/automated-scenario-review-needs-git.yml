@@ -7,3 +7,9 @@ steps:
 - その UID と --by を指定して review を実行する
 results:
 - 何も書かずに、終了コード2で拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: ac63432129f0f8c8688c6c642b59eb8c65ec7dc11d7de8ebc73e55dbe631c922
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
+  authored_by: ai

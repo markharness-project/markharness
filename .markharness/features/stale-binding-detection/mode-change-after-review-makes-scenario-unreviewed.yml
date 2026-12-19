@@ -10,3 +10,9 @@ steps:
 results:
 - その Scenario が unreviewed になる
 - 理由に、検証手段が確認時と違うことが出る
+reviewed:
+  by: M.Yusuke
+  case_revision: a7c29d6c5e6971227e6bdad585d462aaf9ca146c8f5542faac5df7204c177a40
+  feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
+  authored_by: ai

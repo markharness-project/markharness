@@ -7,3 +7,9 @@ steps:
 - use: review-scenario
 results:
 - 確認記録に、Binding の mode と、各検証先の path、keyword、fingerprint が残る
+reviewed:
+  by: M.Yusuke
+  case_revision: 96db2d8646cc583ce30b41aa0b9f423089b3855130b2e4785065bfab70d444da
+  feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
+  feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
+  authored_by: ai

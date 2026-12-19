@@ -12,7 +12,7 @@ results:
 - 判定状態の付かない Scenario は出さない
 reviewed:
   by: M.Yusuke
-  case_revision: 643b2110a2ff7691522ed83110080a4f04a1821b4076da006a5729f63640ed12
+  case_revision: 6a4f5134cee7123d6896e0fc29dd7fa864884dd0b03a761471ecdd4828d02f8a
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
-  feature_description: a93534c1d569f6e2122e068ebe3166ef14a7e3bd33aad26ce777662d23238c71
+  feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
