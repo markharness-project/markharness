@@ -202,7 +202,7 @@ TITLE: bind <case_uid>
 [TEXT]
 MID: 592ed80ea97745b0add0d48c722ec72e
 STATEMENT: >>>
-Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。宣言した Scenario の表示IDと UID を、作成と更新の別とともに、標準出力に出す。
+Scenario を検証する手段を宣言する。``--mode`` で検証手段(``automated`` か ``manual``)を、``--target <path>#<keyword>`` で検証先を指定する(最初の ``#`` で、パスとキーワードに分ける)。``--target`` を指定すると、既存の検証先をすべて置き換える。複数のファイルを検証先にするときは、``--target`` を繰り返す。``bind`` は宣言だけを書き、検証先の内容は記録しない。検証先の内容は、Scenario の ``review`` のときに記録する。宣言した Scenario の表示IDと UID を、作成と更新の別とともに、標準出力に出す。
 
 次のときは、何も書かずに終了コード2で拒否する。
 
