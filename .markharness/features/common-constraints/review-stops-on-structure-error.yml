@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn review_with_a_structure_error_exits_one_without_writing(
+      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05

@@ -15,3 +15,9 @@ reviewed:
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
   feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/guarantee.rs
+      keyword: fn reordering_the_targets_after_the_review_keeps_the_review(
+      fingerprint: a5db71502603179f7b3767028a0fd59ab37e8289bc4a7e92b1a35a35f8923e1f

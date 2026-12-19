@@ -15,3 +15,15 @@ reviewed:
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn manual_with_a_target_is_rejected_without_writing(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+    - path: tests/bind.rs
+      keyword: fn a_stored_manual_binding_with_targets_is_a_structure_error(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+    - path: tests/build.rs
+      keyword: fn a_stored_manual_binding_with_targets_is_rejected_by_build(
+      fingerprint: ae8eb8eb2502365f2ecd18246ddd89de1dc0b44ada051f5def1cf2dda754d9c1

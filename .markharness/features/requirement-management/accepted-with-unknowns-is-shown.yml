@@ -13,3 +13,15 @@ reviewed:
   feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
   feature_description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn accepted_with_unknowns_is_shown_and_never_stops(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn proposed_requirement_with_unknowns_is_not_shown(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d
+    - path: tests/status.rs
+      keyword: fn accepted_with_unknowns_cannot_be_a_fail_on_state(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d

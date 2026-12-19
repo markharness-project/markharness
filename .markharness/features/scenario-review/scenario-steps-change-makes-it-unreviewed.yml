@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
   feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn changing_steps_or_results_makes_the_scenario_unreviewed(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d

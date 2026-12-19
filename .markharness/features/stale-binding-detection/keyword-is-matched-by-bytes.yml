@@ -16,3 +16,9 @@ reviewed:
   feature_uid: 01M9ASS3P9C4WS8A2GPQ1C7YZ5
   feature_description: a64d8d37b53cdd7b0159dadf6ab153938bde8b3239f26cec87d5ddad5f29bc23
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/bind.rs
+      keyword: fn keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes(
+      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937

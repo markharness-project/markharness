@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P9K87ANR722PD9X5TR
   feature_description: d8847ccec684ec3d5bb0fce5592d23197a6caa6841a3b0eff99e471603b6d4c2
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status.rs
+      keyword: fn status_of_valid_workspace_exits_zero_and_writes_nothing(
+      fingerprint: 3b5d7330b15319607e50a2942d12b97ba97a6c84ec62c02d774e650f12a7791d

@@ -14,3 +14,5 @@ reviewed:
   feature_uid: 01M9ASS3P9SZ8YJ66PBH6TVMS2
   feature_description: 1d1b9b88dbf2fec9b5e09cf239687ac1e0e044cdd8e4e958aac5fce961361f2e
   authored_by: ai
+  binding:
+    mode: manual
