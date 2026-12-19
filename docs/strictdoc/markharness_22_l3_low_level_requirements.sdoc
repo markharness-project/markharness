@@ -115,9 +115,9 @@ MID: 7c1ae902c004406f8913f9e63ee1a3df
 UID: TKT-L3-004
 STATUS: Draft
 TAGS: l3
-TITLE: Bindingのfingerprintのアルゴリズム
+TITLE: 検証先のfingerprintのアルゴリズム
 STATEMENT: >>>
-Bindingの ``fingerprint`` は、検証先ファイル全体の内容を ``git add`` が格納する形にしたバイト列のSHA-256とし、小文字16進数64文字で表すこと。
+検証先のfingerprintは、検証先ファイル全体の内容を ``git add`` が格納する形にしたバイト列のSHA-256とし、小文字16進数64文字で表すこと。
 <<<
 RELATIONS:
 - TYPE: Parent

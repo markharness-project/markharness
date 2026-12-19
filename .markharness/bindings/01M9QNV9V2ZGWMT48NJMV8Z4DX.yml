@@ -1,6 +1,0 @@
-case_uid: 01M9QNV9V2ZGWMT48NJMV8Z4DX
-mode: automated
-targets:
-- path: tests/bind.rs
-  keyword: fn refresh_updates_only_the_fingerprints(
-  fingerprint: d0e1a6e59d6e26d7ccaf9c34faf83a59015bc0357658462c9b0c044c07ebd0f5

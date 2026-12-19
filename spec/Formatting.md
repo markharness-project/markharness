@@ -27,7 +27,7 @@ markharness が読む YAML(保存する4種類のファイルと、`apply` の�
 - ファイルの先頭以外に BOM(U+FEFF)があれば、構造エラーとして拒否する。
 - UTF-8 でない入力は、構造エラーとして拒否する。UTF-16・UTF-32 の BOM があるファイルと、UTF-8 として不正なバイト列を含むファイルが当たる。エラーには、UTF-8 ではないことを示す。
 - markharness が書くファイルは、BOM なしの UTF-8 とする。
-- 検証先ファイル(Binding の `targets`)は、この節の対象外とする。Binding の fingerprint は、`git add` が格納する形のバイト列から取り、正規化しないので、BOM の有無も変える。
+- 検証先ファイル(Binding の `targets`)は、この節の対象外とする。検証先の fingerprint は、`git add` が格納する形のバイト列から取り、正規化しないので、BOM の有無も変える。
 
 ## Requirement — `requirements/<id>.yml`
 
@@ -102,6 +102,12 @@ reviewed:                   # review だけが書く
   feature_uid: 01J8...      # 確認時に保証していた機能
   feature_description: 5d1a...   # 確認時のその機能の機能仕様の fingerprint
   authored_by: ai           # 確認時の authored_by
+  binding:                  # 確認時の Binding。確認時に Binding が無ければ持たない
+    mode: automated
+    targets:
+      - path: features/docs/cli/retry_failing_tests.feature
+        keyword: "Report which attempts are retried"
+        fingerprint: 7b0e...  # 確認時の検証先ファイル全体の fingerprint
 ```
 
 - 所属する Feature は、置かれたディレクトリで決まる。`feature` フィールドは持たない。
@@ -117,14 +123,13 @@ mode: automated             # automated | manual
 targets:                    # 複数可(単体テストと E2E など)
   - path: features/docs/cli/retry_failing_tests.feature   # プロジェクトルートからの相対。区切りは /
     keyword: "Report which attempts are retried"   # ファイル内に存在すること
-    fingerprint: 7b0e...    # ファイル全体から取る
 ```
 
 - `mode: manual` は宣言だけで成立し、`targets` を持たない。持っていれば構造エラーとして拒否する。
 - `mode: automated` は `targets` を1件以上必要とする。空なら構造エラーとして拒否する。
 - `path` は、`/` 区切りの、プロジェクトルートからの相対パスで書く。正規化はしない。絶対パス、`\` を含むパス、`.` または `..` の要素を含むパス、`/` で終わるパスは、構造エラーとして拒否する。プロジェクトルートの外を指す `path` も同じである。
 - `keyword` は、空でない文字列とする。同じ Binding に、同じ `path` と `keyword` の組を2回書くと、構造エラーとして拒否する。
-- `keyword` は文字列の存在確認だけに使う。テストの言語には依存しない。`fingerprint` を取るときと同じ、`git add` が格納する形のバイト列の中で、大文字と小文字を区別する部分一致で照合する。
+- `keyword` は文字列の存在確認だけに使う。テストの言語には依存しない。検証先の fingerprint を取るときと同じ、`git add` が格納する形のバイト列の中で、大文字と小文字を区別する部分一致で照合する。
 - 検証先は、通常のファイル1つである。ディレクトリとシンボリックリンクは、`bind` が拒否する。複数のファイルは、`targets` を複数書いて表す。
 - Binding は検証手段の宣言であり、実行実績や人の確認状態を表さない。
 - 対応する Scenario が無い Binding は、構造エラーとして拒否する。
