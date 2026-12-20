@@ -149,6 +149,107 @@ STATEMENT: >>>
 [[/SECTION]]
 
 [[SECTION]]
+MID: 763c91bba4874cf984ca5088a2c1d0c6
+TITLE: 版の付け方
+
+[TEXT]
+MID: 93caa8bcf6de4644aa595645b15da50a
+STATEMENT: >>>
+markharness の版は、Semantic Versioning 2.0.0 に従って付けること。番号は、前のリリースから入った変更で決める。版を上げる時期は、下の「リリース」に従う。
+
+本節の直しは、仕様どおりに動かなかった振る舞いを直すことをいう。人向けの出力の文言の変更は、直しに含めない。
+<<<
+
+[[SECTION]]
+MID: 5d44efda6f7f4ba8958c5bb2e6a5e666
+TITLE: 公開 API
+
+[TEXT]
+MID: 4d89adcfeec14e449fc121bc9eae9588
+STATEMENT: >>>
+公開 API は、次の7つとすること。形は ``spec/Formatting.md`` に定める。
+
+- コマンド、引数、判定状態の名前、終了コード
+- 保存するファイル(Requirement、Feature、Scenario、Binding)と、 ``config.yml`` の ``schema_version``
+- fingerprint と ``case_revision`` の計算方法
+- ``apply`` の入力ファイルの形
+- ``status --json`` の出力の形
+- ``build`` が生成する TestCase
+- 対応する StrictDoc の版
+
+人向けの出力( ``status`` の表、エラー文、ヘルプ)は、公開 API に含めない。
+
+理由: 機械が読む出力は ``status --json`` と終了コードである。人向けの文言まで約束すると、文言を直すたびに破壊的変更になる。fingerprint と ``case_revision`` の計算方法は、ファイルの形を変えずに、過去の確認記録を無効にするため、公開 API に含める。TestCase は、別のツールが読む可能性があるため、含める。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 226c1937b1cc4bb9a08792cd2a0e6aab
+TITLE: 番号の上げ方
+
+[TEXT]
+MID: c9bf180ea3fd4823aec31156436da2a2
+STATEMENT: >>>
+0.x の間は、次のとおり番号を上げること。
+
+- 破壊的変更: 0.Y.0(Y を上げ、Z を 0 に戻す)
+- 機能の追加と直し: 0.y.Z
+
+次の変更は、破壊的変更として扱う。
+
+- 公開 API の項目を変える、または消す。
+- 判定状態を足す。理由: CI の ``--fail-on`` に新しい状態が無いと、その状態を黙って見逃す。
+- 保存するファイルと TestCase に、項目を足す。省略できる項目も含む。理由: markharness は未知の項目を拒否するので、古い版で読めなくなる。
+- fingerprint と ``case_revision`` の計算方法を変える。
+- 対応する StrictDoc の版を上げる。
+
+保存するファイルの形を壊すときは、 ``schema_version`` も上げること。
+
+コマンドと引数の追加、 ``apply`` の入力ファイルと ``status --json`` への項目の追加は、機能の追加として扱う。仕様どおりに直した結果、判定が変わる変更は、直しとして扱う。
+
+1.0.0 にする時期は、0.x の間は決めない。決めるときは、 ``schema_version`` を上げるときの移行の手段があるかを基準とする。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 026303900f784214ae9c8bd2a3227e5d
+TITLE: リリース
+
+[TEXT]
+MID: b0c98285bd084b5a88c93dbc6a7be91f
+STATEMENT: >>>
+- 版は、リリースのPRで上げること。リリースのPRは、 ``Cargo.toml`` と ``Cargo.lock`` の版と、 ``CHANGELOG.md`` だけを変える。機能のPRは、版を変えない。
+
+  理由: 機能のブランチが並行すると、版の行がぶつかる。1つのリリースに複数のPRが入ると、どのPRが版を上げたかが曖昧になる。
+
+- リリースのPRを ``main`` に入れたら、そのマージコミットに、注釈付きのタグ ``v<版>`` (例: ``v0.2.0`` )を打つこと。タグの作成と push は、push と同じく、利用者が明示した範囲だけ行う。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 5c51086c143a41c98755f0c4222564ef
+TITLE: CHANGELOG
+
+[TEXT]
+MID: e0cc8d9413284941a7006e00e81b9a99
+STATEMENT: >>>
+変更の記録は、リポジトリ直下の ``CHANGELOG.md`` に、日本語で、手で書くこと。書き方は Keep a Changelog 1.1.0 に従い、変更を Added、Changed、Deprecated、Removed、Fixed、Security に分ける。
+
+- 公開 API を変えるPRと、直しのPRは、同じPRで、 ``Unreleased`` の節に書き足すこと。リリースのPRで、その節に版と日付を付ける。
+- 書くのは、公開 API に関わる変更と、直しだけとする。内部の整理と、人向けの出力の文言の変更は、書かない。
+- 破壊的変更の行は、 ``**破壊的変更**`` で始め、利用者が取る対応を書くこと。
+
+理由: 破壊的変更かどうかは、上の分類で決まる。コミットの件名からは決められないので、変更した人が、そのPRの中で書く。
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: 1af1096f1c2a4d6ab764468380858c7f
 TITLE: テスト
 
