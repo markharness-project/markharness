@@ -1,0 +1,5 @@
+# 依存のライセンスの検査(cargo deny check licenses)の設定。
+# 許すライセンスを足すときの約束は、Developer Guide の「依存のライセンス」に従う。
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]

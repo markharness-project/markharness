@@ -203,3 +203,22 @@ CI は、 ``markharness status --fail-on`` で、確認漏れを止めること�
 <<<
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: a692808c49024e60ba95ed8f2e9c77ea
+TITLE: 依存のライセンス
+
+[TEXT]
+MID: 52766386441b44bd9b9b078f0f07e6c0
+STATEMENT: >>>
+markharness のライセンスは、 ``MIT OR Apache-2.0`` とすること。依存のライセンスは、CI の ``cargo deny check licenses`` で検査する。許すライセンスは、 ``deny.toml`` の ``allow`` に書く。CI は警告も失敗として扱うので、markharness 自身のライセンスが無いときも止まる。
+
+- 許していないライセンスの依存は、足さないこと。足す必要があるときは、 ``allow`` に足すか、その crate だけを ``[[licenses.exceptions]]`` で許す。どちらにするかは、利用者が決める。
+- ``allow`` には、依存が実際に使うライセンスだけを書くこと。使われないライセンスが残ると、CI が止まる。
+
+markharness が外のコマンドとして呼ぶ StrictDoc は、同梱しないので、検査の対象外とする。
+
+理由: 寛容なライセンスの crate は、寛容なライセンスの crate にだけ依存するべきである(Rust API Guidelines の C-PERMISSIVE)。
+<<<
+
+[[/SECTION]]
