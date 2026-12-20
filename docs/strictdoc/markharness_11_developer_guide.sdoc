@@ -167,7 +167,7 @@ TITLE: 公開 API
 [TEXT]
 MID: 4d89adcfeec14e449fc121bc9eae9588
 STATEMENT: >>>
-公開 API は、次の7つとすること。形は ``spec/Formatting.md`` に定める。
+公開 API は、次の7つとすること。
 
 - コマンド、引数、判定状態の名前、終了コード
 - 保存するファイル(Requirement、Feature、Scenario、Binding)と、 ``config.yml`` の ``schema_version``
