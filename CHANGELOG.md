@@ -3,3 +3,19 @@
 markharness の変更の記録。書き方は [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) に従い、版は [Semantic Versioning 2.0.0](https://semver.org/) に従う。0.x の間の番号の上げ方と、記録の約束は、Developer Guide の「版の付け方」に書く。
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-20
+
+最初のリリース。
+
+### Added
+
+- 要求・機能・Scenario・Binding を `.markharness/` に保存し、人の確認の記録とともに保つ。
+- `init`: `.markharness/` を作る。`config.yml` の `schema_version` は 1 である。
+- `apply <file>`: 入力ファイルの宣言どおりに、要求・機能・Scenario を作成・更新・削除する。
+- `review`: 機能と Scenario を確認したことを記録する。`--all-unreviewed`、`--all-suspect`、`--by` を持つ。
+- `bind`: Scenario の検証手段(`--mode automated` と `--target`、または `--mode manual`)を宣言する。
+- `build`: Scenario ごとに TestCase を生成する。`--check` は、書き込まずに差分を検出する。
+- `status`: 判定状態を一覧する。判定状態は `unsatisfied`、`dangling`、`unreviewed`、`suspect`、`unguaranteed`、`binding_stale` と、参考情報の `accepted_with_unknowns` である。`--fail-on` は、指定した状態があれば終了コード1を返す。`--json` は、すべての要素と判定状態を JSON で出す。
+- 終了コードは、0(成功)、1(検証エラー、または `--fail-on` の状態がある)、2(入力不正)である。
+- 対応する StrictDoc の版は 0.30.1 である。
