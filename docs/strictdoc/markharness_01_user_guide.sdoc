@@ -56,6 +56,28 @@ markharness は、AI開発における要求・機能・テストの紐づけを
 [[/SECTION]]
 
 [[SECTION]]
+MID: ca7ff596833749f98e0d6b9cf2784502
+TITLE: インストール
+
+[TEXT]
+MID: a4c0b831d3174955a843a6e816e4842e
+STATEMENT: >>>
+markharness は、Git のタグを指定して、ソースからインストールする。Rust のツールチェーンが必要である。次のコマンドの ``TAG`` を、入れる版のタグに置き換える。タグは ``v<版>`` の形である。
+
+.. code-block:: text
+
+   cargo install --git https://github.com/markharness-project/markharness --tag TAG
+
+markharness は、StrictDoc を ``strictdoc`` コマンドとして呼ぶ。対応する版の StrictDoc を、PATH の通る場所にインストールする。対応する版は、現在 0.30.1 である。
+
+.. code-block:: text
+
+   pip install strictdoc==0.30.1
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: c0d4dec1d0d143ba8a86c1eee37fbf88
 TITLE: 基本の流れ
 
