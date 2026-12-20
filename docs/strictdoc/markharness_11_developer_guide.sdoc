@@ -230,22 +230,6 @@ STATEMENT: >>>
 [[/SECTION]]
 
 [[SECTION]]
-MID: ae9cb657f58e4a3098aeda8a353a21e5
-TITLE: 配布
-
-[TEXT]
-MID: e5e21a7331924c4bb1ee033e4377a418
-STATEMENT: >>>
-markharness は、 GitHub のリポジトリから、版のタグを指定する ``cargo install --git`` で配布すること。タグのほかに、配布のための仕組みを作らない。入れ方は、User Guide に書く。
-
-理由: 0.x の間は、破壊的変更を何度もする。crates.io と PyPI は、公開した版を取り消せない。タグは取り消せる。
-
-配布の方法は、開発者以外の利用者が出たときに見直すこと。見直すときは、対応する StrictDoc の版を、使う人の環境で揃える手段を比べる。
-<<<
-
-[[/SECTION]]
-
-[[SECTION]]
 MID: 5c51086c143a41c98755f0c4222564ef
 TITLE: CHANGELOG
 
@@ -300,7 +284,7 @@ TITLE: StrictDoc の版
 [TEXT]
 MID: 2441cfb6eb484e16b6783adb26f733c1
 STATEMENT: >>>
-markharness が実行する StrictDoc の版は、CI で使う版と同じにすること。JSON 出力の形は版で変わりうる。版を上げるときは、JSON 出力を確かめ、CI の版と、User Guide のインストールの版を、同じコミットで変えること。
+markharness が実行する StrictDoc の版は、CI で使う版と同じにすること。JSON 出力の形は版で変わりうる。版を上げるときは、JSON 出力を確かめ、CI の版と同じコミットで変えること。
 
 最新版の StrictDoc で ``cargo test`` を走らせる定期ジョブ(``strictdoc-latest``)は、上流の変化を知るための確認用であり、版の基準ではない。このジョブが失敗したら、失敗した版を調べ、JSON 出力の読み取りを直すか、版を固定したままにするかを決めること。
 <<<
