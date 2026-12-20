@@ -34,6 +34,15 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
 
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses
+          command-arguments: -D warnings
+
   markharness-status:
     runs-on: ubuntu-latest
     steps:
