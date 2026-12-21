@@ -208,6 +208,7 @@ remove: [01J8...]                    # 削除する要素の UID
 
 ```json
 {
+  "format_version": 0,
   "requirements": [
     {
       "path": ".markharness/requirements/retry-total-limit.yml",
@@ -306,12 +307,18 @@ remove: [01J8...]                    # 削除する要素の UID
 
 ### 全体
 
-- 最上位は、`requirements`、`features`、`scenarios` の3つの配列を持つオブジェクトである。
+- 最上位は、`format_version` と、`requirements`、`features`、`scenarios` の3つの配列を持つオブジェクトである。
 - 各配列は、要素の `path` の順に並べる。
 - `path` は、要素を保存したファイルの、プロジェクトルートからの相対パスである。区切りは `/` とする。Binding の `targets` の `path` と、同じ基準である。
 - キーは、保存するファイルの項目名と同じにする。
 - 値が無い項目は、キーを省かず、`null` にする。省略できるリストとマップは、空のリストとマップにする。
 - 整形(インデントと改行)は、約束しない。
+
+### 形の版
+
+`format_version` は、出力の形の版を表す整数である。値は `0` である。`0` は、形を約束しない。
+
+読む側は、未知のキーを無視し、知らない `format_version` の出力を拒否すること。markharness は、`format_version` を変えずに、キーを足すことがある。
 
 ### 要素の項目
 
@@ -375,10 +382,12 @@ Scenario の `unreviewed` の `reason` は、次のどれかである。確認�
 
 ```json
 {
+  "format_version": 0,
   "errors": [{ "path": ".markharness/requirements/retry-total-limit.yml", "message": "..." }]
 }
 ```
 
+- `format_version` は、構造エラーが無いときと同じである。
 - `path` は、要素の `path` と同じ形である。
 - 配列は、`path` の順に並べる。
 - 終了コード2で終わるとき(StrictDoc を実行できないなど)は、標準出力に何も出さず、標準エラーに理由を出す。
