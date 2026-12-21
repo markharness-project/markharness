@@ -6,7 +6,8 @@ steps:
 - 未知のフィールドを持つ要求ファイルと、MID が StrictDoc に無い要求ファイルを置く
 - use: status-json
 results:
-- 出力は errors だけを持ち、requirements、features、scenarios を持たない
+- 出力は errors と format_version だけを持ち、requirements、features、scenarios を持たない
+- format_version は 0 である
 - errors に、2つのファイルの path と、それぞれのメッセージが出る
 - 終了コードは1である
 reviewed:

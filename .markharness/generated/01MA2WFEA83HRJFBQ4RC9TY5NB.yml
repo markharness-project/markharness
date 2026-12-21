@@ -1,5 +1,5 @@
 case_uid: 01MA2WFEA83HRJFBQ4RC9TY5NB
-case_revision: a746217c5ae8a56ea5c9c6dd6ad3761bdf5c965973d303eea9f57dca9c520f57
+case_revision: d349903a85e29dcc09b2545ba5428baadef31b57bc951c4dce6da0468a2e50aa
 feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
 id: json-structure-error-is-output-as-errors
 title: 構造エラーは errors として出る
@@ -7,6 +7,7 @@ steps:
 - 未知のフィールドを持つ要求ファイルと、MID が StrictDoc に無い要求ファイルを置く
 - status --json を実行する
 results:
-- 出力は errors だけを持ち、requirements、features、scenarios を持たない
+- 出力は errors と format_version だけを持ち、requirements、features、scenarios を持たない
+- format_version は 0 である
 - errors に、2つのファイルの path と、それぞれのメッセージが出る
 - 終了コードは1である

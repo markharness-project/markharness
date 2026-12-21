@@ -1,0 +1,9 @@
+uid: 01MABYM12RRX93Y11AVKKXB79J
+id: json-carries-format-version
+title: 出力は形の版を持つ
+authored_by: ai
+steps:
+- 構造エラーの無い要求ファイルを置く
+- use: status-json
+results:
+- 出力の最上位の format_version は 0 である
