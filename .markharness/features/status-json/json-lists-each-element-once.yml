@@ -19,4 +19,4 @@ reviewed:
     targets:
     - path: tests/status_json.rs
       keyword: json_lists_each_element_once
-      fingerprint: 34f8ed61f956b7a0785a73dba7a38bf85c6875c8a510889c45b3ae2d22c2fbe2
+      fingerprint: ac529390669d85392a6bd3d434f0d099bfff08605c215512fcd9c617cea49426

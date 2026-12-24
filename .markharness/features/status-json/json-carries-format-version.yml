@@ -13,3 +13,9 @@ reviewed:
   feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
   feature_description: c055bf368ade126c2949663c6ebe4c06ec487ee0b2ff3116257529ec6e0593ef
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status_json.rs
+      keyword: json_carries_format_version
+      fingerprint: ac529390669d85392a6bd3d434f0d099bfff08605c215512fcd9c617cea49426
