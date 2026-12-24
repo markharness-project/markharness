@@ -106,7 +106,7 @@ MID: 5e23623c79bb4c8c9cef1e2c4afac5d2
 STATEMENT: >>>
 仕様の決定から実装までは、次の流れで進めること。人にも AI にも適用する。
 
-1. 仕様を決める。決めた内容は、一次資料(要件定義書 [LINK: MH-L1] 〜 [LINK: MH-L3]、用語集、ADR)に書く。受け入れ条件は、Scenario として ``apply`` で書き、人が ``review`` する。どちらも、機能のブランチにコミットする。
+1. 仕様を決める。決めた内容は、一次資料(要件定義書 [LINK: MH-L1] 〜 [LINK: MH-L3]、用語集、ADR)に書く。受け入れ条件は、Scenario として ``apply`` で書き、人が ``review`` する。どちらも、機能のブランチにコミットする。Feature か Scenario を変えたら ``build`` を実行し、変わった生成物を、その変更と同じコミットに入れる。実装中に変えたときも、同じようにする。
 2. 実装の前に、作業メモを作る。作業メモは、仕様と、縦に切ったチケットである。チケットは、最後まで通る狭い道を1つ作り、単独で確かめられる大きさにする。作業メモは、commit しない。
 3. 作業メモに、一次資料の内容を書き写さない。仕様は、要件定義書の UID を指す。チケットの受け入れ基準は、Scenario の表示IDで書く。
 4. チケットが指す要件定義書の UID ごとに、Requirement として登録済みかを確かめる。登録されていなければ、実装の前に ``apply`` で登録し、満たす Feature の ``satisfies`` に入れる。実装中に要件定義書へ要求を足したときも、同じように登録する。
@@ -298,9 +298,16 @@ TITLE: CI での確認
 [TEXT]
 MID: c751724c412b46cdba17cbfc3fa4e5a3
 STATEMENT: >>>
-CI は、 ``markharness status --fail-on`` で、確認漏れを止めること。拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` の6状態すべてとすること。
+CI は、次の2つを実行すること。
 
-理由: 承認の有無に頼らず、確認の記録が無い変更や、確認のあとに変わった変更を、マージの前に見つけるため。1人で運用するときも同じである。
+- ``markharness build --check`` で、Feature や Scenario と食い違う生成物を止める。
+- ``markharness status --fail-on`` で、確認漏れを止める。
+
+``status --fail-on`` で拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` の6状態すべてとすること。
+
+``build --check`` を実行する理由: ``status`` は生成物を見ないので、古い TestCase や、欠けた TestCase を見つけられない。
+
+``status --fail-on`` を実行する理由: 承認の有無に頼らず、確認の記録が無い変更や、確認のあとに変わった変更を、マージの前に見つけるため。1人で運用するときも同じである。
 <<<
 
 [[/SECTION]]
