@@ -1,0 +1,5 @@
+case_uid: 01MABYM12RRX93Y11AVKKXB79J
+mode: automated
+targets:
+- path: tests/status_json.rs
+  keyword: json_carries_format_version

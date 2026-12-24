@@ -100,6 +100,19 @@ fn json_lists_elements_without_states() {
 }
 
 #[test]
+fn json_carries_format_version() {
+    let repo = initialized();
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        requirement(U1, "req-a"),
+    );
+    let (run, output) = json_status(&repo, &[]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(output["format_version"], serde_json::json!(0));
+}
+
+#[test]
 fn json_lists_each_element_once() {
     let repo = initialized();
     write(
@@ -535,7 +548,8 @@ fn json_structure_error_is_output_as_errors() {
     );
     let (run, output) = json_status(&repo, &[]);
     assert_eq!(run.code, 1, "stderr: {}", run.stderr);
-    assert_eq!(output.as_object().unwrap().len(), 1);
+    assert_eq!(output.as_object().unwrap().len(), 2);
+    assert_eq!(output["format_version"], serde_json::json!(0));
     let errors = output["errors"].as_array().unwrap();
     let paths: Vec<&str> = errors.iter().map(|e| e["path"].as_str().unwrap()).collect();
     assert_eq!(

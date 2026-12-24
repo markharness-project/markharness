@@ -1,0 +1,10 @@
+case_uid: 01MABYM12RRX93Y11AVKKXB79J
+case_revision: 13add33690a3c59887638ba10e1067901a73fef5ae354523797ff6bbf4a35165
+feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+id: json-carries-format-version
+title: 出力は形の版を持つ
+steps:
+- 構造エラーの無い要求ファイルを置く
+- status --json を実行する
+results:
+- 出力の最上位の format_version は 0 である

@@ -1,0 +1,21 @@
+uid: 01MABYM12RRX93Y11AVKKXB79J
+id: json-carries-format-version
+title: 出力は形の版を持つ
+authored_by: ai
+steps:
+- 構造エラーの無い要求ファイルを置く
+- use: status-json
+results:
+- 出力の最上位の format_version は 0 である
+reviewed:
+  by: M.Yusuke
+  case_revision: 13add33690a3c59887638ba10e1067901a73fef5ae354523797ff6bbf4a35165
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c055bf368ade126c2949663c6ebe4c06ec487ee0b2ff3116257529ec6e0593ef
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status_json.rs
+      keyword: json_carries_format_version
+      fingerprint: ac529390669d85392a6bd3d434f0d099bfff08605c215512fcd9c617cea49426

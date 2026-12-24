@@ -6,18 +6,19 @@ steps:
 - 未知のフィールドを持つ要求ファイルと、MID が StrictDoc に無い要求ファイルを置く
 - use: status-json
 results:
-- 出力は errors だけを持ち、requirements、features、scenarios を持たない
+- 出力は errors と format_version だけを持ち、requirements、features、scenarios を持たない
+- format_version は 0 である
 - errors に、2つのファイルの path と、それぞれのメッセージが出る
 - 終了コードは1である
 reviewed:
   by: M.Yusuke
-  case_revision: a746217c5ae8a56ea5c9c6dd6ad3761bdf5c965973d303eea9f57dca9c520f57
+  case_revision: d349903a85e29dcc09b2545ba5428baadef31b57bc951c4dce6da0468a2e50aa
   feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
-  feature_description: c041cfaf5b06247f686ba54fe43be0ba87e8cdce5cee19be92f65225986fd2ee
+  feature_description: c055bf368ade126c2949663c6ebe4c06ec487ee0b2ff3116257529ec6e0593ef
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/status_json.rs
       keyword: json_structure_error_is_output_as_errors
-      fingerprint: 34f8ed61f956b7a0785a73dba7a38bf85c6875c8a510889c45b3ae2d22c2fbe2
+      fingerprint: ac529390669d85392a6bd3d434f0d099bfff08605c215512fcd9c617cea49426
