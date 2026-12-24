@@ -18,8 +18,11 @@ use crate::model::{
 use crate::review::{self, FeatureCurrent, ScenarioCurrent};
 use crate::workspace::{RelPath, StructureError};
 
+const FORMAT_VERSION: u32 = 0;
+
 #[derive(Serialize)]
 struct Output<'a> {
+    format_version: u32,
     requirements: Vec<RequirementView<'a>>,
     features: Vec<FeatureView<'a>>,
     scenarios: Vec<ScenarioView<'a>>,
@@ -239,6 +242,7 @@ impl From<StaleReason> for StaleReasonName {
 
 #[derive(Serialize)]
 struct Errors<'a> {
+    format_version: u32,
     errors: Vec<ErrorView<'a>>,
 }
 
@@ -257,7 +261,11 @@ pub fn render_errors(errors: &[StructureError]) -> String {
         })
         .collect();
     errors.sort_by_key(|e| e.path);
-    serde_json::to_string(&Errors { errors }).expect("the errors are always serializable")
+    serde_json::to_string(&Errors {
+        format_version: FORMAT_VERSION,
+        errors,
+    })
+    .expect("the errors are always serializable")
 }
 
 pub fn render(checked: &Checked, report: &Report, observations: &Observations) -> String {
@@ -289,6 +297,7 @@ pub fn render(checked: &Checked, report: &Report, observations: &Observations) -
         .collect();
     scenarios.sort_by_key(|v| v.path);
     serde_json::to_string(&Output {
+        format_version: FORMAT_VERSION,
         requirements,
         features,
         scenarios,
