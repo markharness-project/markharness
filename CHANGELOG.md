@@ -4,6 +4,8 @@ markharness の変更の記録。書き方は [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
 ### Added
 
 - `status --json`: 出力の最上位に、形の版 `format_version` を出す。構造エラーのときも出す。値は `0` で、形を約束しないことを示す。
