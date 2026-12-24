@@ -56,6 +56,20 @@ markharness は、AI開発における要求・機能・テストの紐づけを
 [[/SECTION]]
 
 [[SECTION]]
+MID: 7abc7b5654324e4392d30352ed776ad7
+TITLE: 対応する StrictDoc の版
+
+[TEXT]
+MID: 0179ac66afa540088eebf2c3abea6246
+STATEMENT: >>>
+対応する StrictDoc の版は 0.30.1 である。「対応する」は、markharness の動作をその版で確かめていることを指す。ほかの版でも実行できるが、動作は約束しない。markharness は、StrictDoc の版を検査しない。
+
+StrictDoc が要るのは、StrictDoc の要求を参照する Requirement があるときだけである。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: c0d4dec1d0d143ba8a86c1eee37fbf88
 TITLE: 基本の流れ
 
