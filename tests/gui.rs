@@ -1,5 +1,5 @@
 //! `gui` を CLI の継ぎ目で確かめる。`markharness` を一時ディレクトリにコピーして実行し、
-//! 隣に偽の `markharness-gui` を置く。
+//! 偽の `markharness-gui` を、隣か `PATH` のディレクトリに置く。
 
 use std::env::consts::EXE_SUFFIX;
 use std::fs;
@@ -37,9 +37,19 @@ impl Install {
         self.path().join(format!("markharness{EXE_SUFFIX}"))
     }
 
+    fn gui(&self) -> PathBuf {
+        self.path().join(gui_name())
+    }
+
     fn place_gui(&self) {
-        let gui = self.path().join(format!("markharness-gui{EXE_SUFFIX}"));
-        fs::copy(fake_gui(), gui).expect("copy");
+        fs::copy(fake_gui(), self.gui()).expect("copy");
+    }
+
+    /// `PATH` に入れるディレクトリを作る。
+    fn path_dir(&self) -> PathBuf {
+        let dir = self.path().join("on-path");
+        fs::create_dir(&dir).expect("mkdir");
+        dir
     }
 
     fn command(&self, args: &[&str]) -> Command {
@@ -47,6 +57,22 @@ impl Install {
         command.args(args).current_dir(self.path());
         command
     }
+}
+
+fn gui_name() -> String {
+    format!("markharness-gui{EXE_SUFFIX}")
+}
+
+/// `FAKE_GUI_PRINT_EXE` を付けて実行した出力から、起動した GUI が `expected` であることを確かめる。
+fn assert_started(expected: &Path, stdout: &str) {
+    let exe = stdout
+        .lines()
+        .find_map(|line| line.strip_prefix("exe="))
+        .expect("exe line");
+    assert_eq!(
+        fs::canonicalize(exe).expect("started path"),
+        fs::canonicalize(expected).expect("expected path"),
+    );
 }
 
 fn fake_gui() -> &'static Path {
@@ -148,4 +174,106 @@ fn gui_returns_the_exit_code_of_the_gui() {
     let (code, _, stderr) = output(install.command(&["gui"]).env("FAKE_GUI_EXIT_CODE", "7"));
 
     assert_eq!(code, Some(7), "stderr: {stderr}");
+}
+
+#[test]
+fn gui_prefers_the_same_directory_over_path() {
+    let install = Install::new();
+    install.place_gui();
+    let dir = install.path_dir();
+    fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
+
+    let (code, stdout, stderr) = output(
+        install
+            .command(&["gui"])
+            .env("PATH", &dir)
+            .env("FAKE_GUI_PRINT_EXE", "1"),
+    );
+
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+    assert_started(&install.gui(), &stdout);
+}
+
+#[test]
+fn gui_finds_the_gui_in_path() {
+    let install = Install::new();
+    let dir = install.path_dir();
+    fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
+
+    let (code, stdout, stderr) = output(
+        install
+            .command(&["gui"])
+            .env("PATH", &dir)
+            .env("FAKE_GUI_PRINT_EXE", "1"),
+    );
+
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+    assert_started(&dir.join(gui_name()), &stdout);
+}
+
+// Windows には実行権限が無い。
+#[cfg(unix)]
+#[test]
+fn gui_skips_a_file_without_execute_permission() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let install = Install::new();
+    install.place_gui();
+    fs::set_permissions(install.gui(), fs::Permissions::from_mode(0o644)).expect("chmod");
+    let dir = install.path_dir();
+    fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
+
+    let (code, stdout, stderr) = output(
+        install
+            .command(&["gui"])
+            .env("PATH", &dir)
+            .env("FAKE_GUI_PRINT_EXE", "1"),
+    );
+
+    assert_eq!(code, Some(0), "stderr: {stderr}");
+    assert_started(&dir.join(gui_name()), &stdout);
+}
+
+#[test]
+fn gui_not_found_exits_with_2() {
+    let install = Install::new();
+    let dir = install.path_dir();
+
+    let (code, stdout, stderr) = output(install.command(&["gui"]).env("PATH", &dir));
+
+    assert_eq!(code, Some(2), "stderr: {stderr}");
+    assert!(stderr.contains(&gui_name()), "stderr: {stderr}");
+    assert_eq!(stdout, "");
+}
+
+#[test]
+fn gui_that_cannot_start_exits_with_2_without_trying_the_next_one() {
+    let install = Install::new();
+    #[cfg(windows)]
+    fs::write(install.gui(), "not an executable").expect("write");
+    // 中身が不正なだけのファイルは、sh のスクリプトとして実行されうる。
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        fs::write(install.gui(), "#!/nonexistent/interpreter\n").expect("write");
+        fs::set_permissions(install.gui(), fs::Permissions::from_mode(0o755)).expect("chmod");
+    }
+    let dir = install.path_dir();
+    fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
+
+    let (code, stdout, stderr) = output(install.command(&["gui"]).env("PATH", &dir));
+
+    assert_eq!(code, Some(2), "stderr: {stderr}");
+    let reported = stderr
+        .split_once("cannot start ")
+        .and_then(|(_, rest)| rest.split_once(&gui_name()))
+        .map(|(parent, _)| Path::new(parent).join(gui_name()))
+        .expect("path in the error");
+    assert_eq!(
+        fs::canonicalize(reported).expect("reported path"),
+        fs::canonicalize(install.gui()).expect("broken path"),
+    );
+    // PATH の GUI が起動すれば、受け取ったものを出力する。
+    assert_eq!(stdout, "");
 }
