@@ -7,3 +7,9 @@ steps:
 - use: gui
 results:
 - markharness-gui が見つからないことを標準エラーに出し、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 2a8dadb6be2ed13263bfa26702ccb0a8f2241713732c61e03ee028c31ef8daff
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai

@@ -7,3 +7,9 @@ steps:
 - use: gui
 results:
 - 終了コード7を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: f7d9c641ea8c96106b8f174d7d6cc585fc75208e2ad29c4cd6bef18d21570614
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai

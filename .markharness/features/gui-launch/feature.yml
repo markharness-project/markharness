@@ -19,3 +19,12 @@ procedures:
   - markharness gui を実行する
   sibling:
   - markharness と同じディレクトリに、実行できる markharness-gui を置く
+reviewed:
+  by: M.Yusuke
+  description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  requirements:
+    01MAVMV1DY2M1GEA062RE6YEKE: 346138824ead13d54d0427119faa7e77e1126b16ea6f178c0786d32a83aabdde
+    01MAVMV1DY6G22800S2XFZQQMA: 4d136325277bc1e1c8adfe2ab0a36c9e0721bb3a92229a9cb2a95e283211688e
+    01MAVMV1DY801PYYZNKDC9FA24: e162bb7b381305a65e831d1b69468d49e405a5fe3a1377dba5ccc80e00152592
+    01MAVMV1DYXYA62HW81BZPTQ8M: 018d680efcdeb008a268810375dd3bb0c8a719b01e0b7ecd6be5ea2540c3bec3
+  authored_by: ai

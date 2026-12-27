@@ -8,3 +8,9 @@ steps:
 - use: gui
 results:
 - PATH の markharness-gui が起動する
+reviewed:
+  by: M.Yusuke
+  case_revision: a2367bc6602ba573e522f0849188799641a60fe8511b6da5f152a65b5360b7c9
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai

@@ -9,3 +9,9 @@ steps:
 results:
 - markharness は、markharness-gui の後片付けが終わってから終わる
 - 終了コード130を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: aec37e6642b27a049d681be9cd3f21e3da589752e5e8eb46a3f27fa467ee3170
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai

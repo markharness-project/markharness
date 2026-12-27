@@ -9,3 +9,9 @@ steps:
 results:
 - 同じディレクトリの markharness-gui のパスと、起動できない理由を標準エラーに出し、終了コード2を返す
 - PATH の markharness-gui は起動しない
+reviewed:
+  by: M.Yusuke
+  case_revision: 331686fcca481c0d780e8b007699d1f96cdd97ee42f347ad261cfc967221c3b2
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai

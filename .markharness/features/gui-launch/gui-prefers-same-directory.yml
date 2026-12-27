@@ -8,3 +8,9 @@ steps:
 - use: gui
 results:
 - markharness と同じディレクトリの markharness-gui だけが起動する
+reviewed:
+  by: M.Yusuke
+  case_revision: 7575e9120441fda55a6639b53979a3e4df7223cf4ca06a46b468759c89f05397
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
