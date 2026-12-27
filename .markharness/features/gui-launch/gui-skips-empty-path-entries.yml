@@ -1,0 +1,12 @@
+uid: 01MAWGJ7F26XPS56H7J8YVGWVG
+id: gui-skips-empty-path-entries
+title: PATH の空の項目は飛ばす
+authored_by: ai
+steps:
+- markharness と同じディレクトリに markharness-gui を置かない
+- 起動できる markharness-gui を置いた、別のディレクトリに移る
+- PATH に空の項目を入れ、markharness-gui のあるディレクトリは入れない
+- use: gui
+results:
+- カレントディレクトリの markharness-gui は起動しない
+- markharness-gui が見つからないことを標準エラーに出し、終了コード2を返す
