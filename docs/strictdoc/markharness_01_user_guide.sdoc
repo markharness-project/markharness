@@ -139,7 +139,7 @@ TITLE: コマンド
 [TEXT]
 MID: de2bfc9b678f4d2d8187aa66ab9ee817
 STATEMENT: >>>
-コマンドは6つである。ファイルへの書き込みは ``apply``、``review``、``bind`` と、``build`` の生成物、``init`` の初期化に限る。状態の確認は、すべて ``status`` で行う。確認記録を書くのは ``review`` だけである。
+コマンドは7つである。ファイルへの書き込みは ``apply``、``review``、``bind`` と、``build`` の生成物、``init`` の初期化に限る。状態の確認は、すべて ``status`` で行う。確認記録を書くのは ``review`` だけである。
 <<<
 
 [[SECTION]]
@@ -232,6 +232,24 @@ Scenario を検証する手段を宣言する。``--mode`` で検証手段(``aut
 [[/SECTION]]
 
 [[SECTION]]
+MID: 051c5a8645b347beb8a86ebbf19c1180
+TITLE: gui
+
+[TEXT]
+MID: 4313790285af4571942ee0b09ae9e7aa
+STATEMENT: >>>
+確認待ちの要素をブラウザで見て、確認を記録する GUI を開く。GUI は、別の実行ファイル ``markharness-gui`` である。markharness には含まれないので、`markharness-gui のリポジトリ <https://github.com/markharness-project/markharness-gui>`_ の説明に従って導入する。
+
+``markharness-gui`` は、実行した markharness と同じディレクトリ、環境変数 ``PATH`` のディレクトリの順に探す。GUI は、実行した markharness を使う。環境変数 ``MARKHARNESS_BIN`` を設定していても、 ``gui`` が上書きする。
+
+``gui`` より後ろの引数は、すべて ``markharness-gui`` に渡す。GUI のオプションは、 ``markharness gui --help`` で確認できる。
+
+``gui`` は、GUI が終わるまで待ち、GUI の終了コードをそのまま返す。 ``markharness-gui`` が見つからない、または起動できないときは、理由を標準エラーに出し、終了コード2を返す。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: 4c7b8184349e4c33bfe4ff9f97b3e80d
 TITLE: 終了コード
 
@@ -241,6 +259,8 @@ STATEMENT: >>>
 - 0: 成功。``status`` では、指定した ``--fail-on`` の状態が無い。
 - 1: 検証エラー、または ``--fail-on`` の状態がある。
 - 2: 入力不正(コマンドの引数に指定した、存在しない UID など)。
+
+``gui`` は、GUI を起動できたとき、GUI の終了コードをそのまま返す。
 <<<
 
 [[/SECTION]]

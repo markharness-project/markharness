@@ -374,3 +374,28 @@ RELATIONS:
 [[/SECTION]]
 
 [[/SECTION]]
+
+[[SECTION]]
+MID: c759db6dd2dd48bcb83efcc24c472cd5
+TITLE: GUIの起動
+
+[[SECTION]]
+MID: 6f43a408d564422dbf85cd5ec3697214
+TITLE: 定義
+
+[FEATURE]
+MID: 04771ea4f9af464d8b15588f933ea77a
+UID: MH-FEAT-13
+TITLE: GUIの起動
+STATEMENT: >>>
+別の実行ファイルmarkharness-guiを起動し、確認待ちの要素をブラウザで見て、確認を記録できるようにする。GUIは、利用者が実行したmarkharnessを使う。
+
+コマンド: ``gui``
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[[/SECTION]]
+
+[[/SECTION]]

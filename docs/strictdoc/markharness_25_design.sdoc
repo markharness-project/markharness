@@ -93,6 +93,7 @@ STATEMENT: >>>
 - **Git:** すべてのファイルの保管先。確認の履歴、差分レビュー、承認(CODEOWNERS)も Git の仕組みで行う。
 - **YAML:** 永続エンティティ(Requirement、Feature、Scenario、Binding)の形式。
 - **StrictDoc:** 要求の正本として参照できる外部ツール。要求は MID(識別子)で指し、``strictdoc export --formats json`` の出力から引く。
+- **markharness-gui:** 確認待ちの要素をブラウザで見て、確認を記録する、別の実行ファイル。``gui`` が起動する。
 - **CI:** ``build --check`` と ``status --fail-on`` を実行し、確認漏れを止める。
 <<<
 
@@ -131,7 +132,7 @@ TITLE: コマンドの処理
 [TEXT]
 MID: af3b8c3abe5343ee9de9a60dad909211
 STATEMENT: >>>
-コマンドは6つで、ファイルへの書き込みは ``apply``、``review``、``bind``(と ``build`` の生成物、``init`` の初期化)に限る。状態の確認は、すべて ``status`` で行う。確認記録(``reviewed``)を書くのは ``review`` だけである。
+コマンドは7つで、ファイルへの書き込みは ``apply``、``review``、``bind``(と ``build`` の生成物、``init`` の初期化)に限る。状態の確認は、すべて ``status`` で行う。確認記録(``reviewed``)を書くのは ``review`` だけである。
 <<<
 
 [[SECTION]]
@@ -247,6 +248,8 @@ STATEMENT: >>>
 要求の正本を StrictDoc に置く場合、Requirement は MID で要求を指す。照合には、``strictdoc export --formats json`` の出力から、MID で特定した要求の STATEMENT を使う。MID が見つからなければ、構造エラーにする。StrictDoc を実行できなければ、終了コード2にする。StrictDoc 側の要求同士の親子関係は取り込まない。
 
 ``strictdoc export`` は、プロジェクトルートで実行する。対象にする文書は、StrictDoc 自身の設定(ルートの ``strictdoc_config.py``)が決める。markharness の設定ファイルには、StrictDoc の対象パスを持たせない。JSON は OS の一時ディレクトリに出力し、読んだあとに捨てるので、作業ツリーを汚さない。
+
+GUI は、別の実行ファイル ``markharness-gui`` に置き、版とリリースを markharness から独立させる。``gui`` は、``markharness-gui`` を探して起動し、引数と終了コードを受け渡すだけである。GUI は、環境変数 ``MARKHARNESS_BIN`` が指す markharness を呼ぶ。``gui`` は、そこに自分の実行ファイルのパスを入れるので、GUI は、利用者が実行した markharness と同じものを使う。
 <<<
 
 [[/SECTION]]

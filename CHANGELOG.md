@@ -4,6 +4,10 @@ markharness の変更の記録。書き方は [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+### Added
+
+- `gui`: 別の実行ファイル `markharness-gui` を、同じディレクトリ、`PATH` の順に探して起動する。引数はすべて渡し、終了コードはそのまま返す。環境変数 `MARKHARNESS_BIN` に、自分の実行ファイルのパスを入れる。見つからない、または起動できないときは、終了コード2を返す。
+
 ## [0.2.1] - 2026-12-24
 
 ### Added
