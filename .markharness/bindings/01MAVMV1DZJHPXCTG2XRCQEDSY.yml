@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DZJHPXCTG2XRCQEDSY
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_waits_for_the_gui_on_ctrl_c(

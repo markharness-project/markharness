@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DYG7P9NEN5XG5DS162
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_not_found_exits_with_2(

@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DY19VGNMMY039VJV53
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_prefers_the_same_directory_over_path(
