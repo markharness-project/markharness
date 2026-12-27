@@ -7,6 +7,7 @@ mod exec;
 mod expand;
 mod fingerprint;
 mod git;
+mod gui;
 mod init;
 mod judge;
 mod model;
