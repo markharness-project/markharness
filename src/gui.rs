@@ -1,11 +1,8 @@
-//! `gui` の外殻。`markharness-gui` を探して起動する。ファイルに書かないので `Plan` は返さない。
-
 use std::env::consts::EXE_SUFFIX;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// `Err` は起動できなかったこと、`Ok` は GUI の終了コード。
 pub fn run(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
     let own = std::env::current_exe()
         .map_err(|e| format!("cannot determine the path of markharness: {e}"))?;
@@ -21,7 +18,7 @@ pub fn run(args: impl Iterator<Item = OsString>) -> Result<i32, String> {
 
 fn find(own: &Path, name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH").unwrap_or_default();
-    // `PATH` の空の項目はディレクトリではない。残すと、カレントディレクトリのファイルが起動する。
+    // 空の項目を残すと、カレントディレクトリのファイルが起動する。
     let in_path = std::env::split_paths(&path).filter(|dir| !dir.as_os_str().is_empty());
     own.parent()
         .map(Path::to_path_buf)

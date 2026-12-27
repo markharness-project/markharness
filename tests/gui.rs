@@ -9,7 +9,6 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use tempfile::TempDir;
 
-/// 一時ディレクトリにコピーした `markharness`。
 struct Install {
     dir: TempDir,
     // コピー中の書き込みハンドルを別のテストの子プロセスが引き継ぐと、Linux では
@@ -45,8 +44,7 @@ impl Install {
         fs::copy(fake_gui(), self.gui()).expect("copy");
     }
 
-    /// `PATH` に入れるディレクトリを作る。
-    fn path_dir(&self) -> PathBuf {
+    fn create_path_dir(&self) -> PathBuf {
         let dir = self.path().join("on-path");
         fs::create_dir(&dir).expect("mkdir");
         dir
@@ -63,8 +61,15 @@ fn gui_name() -> String {
     format!("markharness-gui{EXE_SUFFIX}")
 }
 
-/// `FAKE_GUI_PRINT_EXE` を付けて実行した出力から、起動した GUI が `expected` であることを確かめる。
-fn assert_started(expected: &Path, stdout: &str) {
+fn assert_starts(expected: &Path, install: &Install, path: &Path) {
+    let (code, stdout, stderr) = output(
+        install
+            .command(&["gui"])
+            .env("PATH", path)
+            .env("FAKE_GUI_PRINT_EXE", "1"),
+    );
+
+    assert_eq!(code, Some(0), "stderr: {stderr}");
     let exe = stdout
         .lines()
         .find_map(|line| line.strip_prefix("exe="))
@@ -180,38 +185,22 @@ fn gui_returns_the_exit_code_of_the_gui() {
 fn gui_prefers_the_same_directory_over_path() {
     let install = Install::new();
     install.place_gui();
-    let dir = install.path_dir();
+    let dir = install.create_path_dir();
     fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
 
-    let (code, stdout, stderr) = output(
-        install
-            .command(&["gui"])
-            .env("PATH", &dir)
-            .env("FAKE_GUI_PRINT_EXE", "1"),
-    );
-
-    assert_eq!(code, Some(0), "stderr: {stderr}");
-    assert_started(&install.gui(), &stdout);
+    assert_starts(&install.gui(), &install, &dir);
 }
 
 #[test]
 fn gui_finds_the_gui_in_path() {
     let install = Install::new();
-    let dir = install.path_dir();
+    let dir = install.create_path_dir();
     fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
 
-    let (code, stdout, stderr) = output(
-        install
-            .command(&["gui"])
-            .env("PATH", &dir)
-            .env("FAKE_GUI_PRINT_EXE", "1"),
-    );
-
-    assert_eq!(code, Some(0), "stderr: {stderr}");
-    assert_started(&dir.join(gui_name()), &stdout);
+    assert_starts(&dir.join(gui_name()), &install, &dir);
 }
 
-// Windows には実行権限が無い。
+// Windows では、通常のファイルなら候補にする(TKT-CMD-GUI-002)。
 #[cfg(unix)]
 #[test]
 fn gui_skips_a_file_without_execute_permission() {
@@ -220,24 +209,16 @@ fn gui_skips_a_file_without_execute_permission() {
     let install = Install::new();
     install.place_gui();
     fs::set_permissions(install.gui(), fs::Permissions::from_mode(0o644)).expect("chmod");
-    let dir = install.path_dir();
+    let dir = install.create_path_dir();
     fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
 
-    let (code, stdout, stderr) = output(
-        install
-            .command(&["gui"])
-            .env("PATH", &dir)
-            .env("FAKE_GUI_PRINT_EXE", "1"),
-    );
-
-    assert_eq!(code, Some(0), "stderr: {stderr}");
-    assert_started(&dir.join(gui_name()), &stdout);
+    assert_starts(&dir.join(gui_name()), &install, &dir);
 }
 
 #[test]
 fn gui_not_found_exits_with_2() {
     let install = Install::new();
-    let dir = install.path_dir();
+    let dir = install.create_path_dir();
 
     let (code, stdout, stderr) = output(install.command(&["gui"]).env("PATH", &dir));
 
@@ -259,7 +240,7 @@ fn gui_that_cannot_start_exits_with_2_without_trying_the_next_one() {
         fs::write(install.gui(), "#!/nonexistent/interpreter\n").expect("write");
         fs::set_permissions(install.gui(), fs::Permissions::from_mode(0o755)).expect("chmod");
     }
-    let dir = install.path_dir();
+    let dir = install.create_path_dir();
     fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
 
     let (code, stdout, stderr) = output(install.command(&["gui"]).env("PATH", &dir));
@@ -274,8 +255,7 @@ fn gui_that_cannot_start_exits_with_2_without_trying_the_next_one() {
         fs::canonicalize(reported).expect("reported path"),
         fs::canonicalize(install.gui()).expect("broken path"),
     );
-    // PATH の GUI が起動すれば、受け取ったものを出力する。
-    assert_eq!(stdout, "");
+    assert_eq!(stdout, "", "PATH の GUI が起動した");
 }
 
 /// Ctrl+C が、テストを実行している端末に届かず、`markharness` と GUI には届くようにする。

@@ -87,7 +87,6 @@ pub enum Exit {
     Ok,
     Findings,
     InvalidInput,
-    /// GUI の終了コード。値を変えずに返す。
     Gui(i32),
 }
 
