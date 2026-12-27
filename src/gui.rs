@@ -52,12 +52,31 @@ fn launch(mut command: Command, gui: &Path) -> Result<i32, String> {
     Err(cannot_start(gui, command.exec()))
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
 fn launch(mut command: Command, gui: &Path) -> Result<i32, String> {
+    keep_running_on_ctrl_c()?;
     let status = command.status().map_err(|e| cannot_start(gui, e))?;
     status
         .code()
         .ok_or_else(|| format!("{} ended without an exit code", gui.display()))
+}
+
+// GUI の後片付けと終了を待つために、Ctrl+C を受けても終わらないようにする。ハンドラーに NULL を
+// 渡す「無視」の設定は、子に引き継がれ、GUI が Ctrl+C を受け取れなくなるので使わない。
+#[cfg(windows)]
+fn keep_running_on_ctrl_c() -> Result<(), String> {
+    use windows_sys::Win32::System::Console::SetConsoleCtrlHandler;
+    use windows_sys::core::BOOL;
+
+    unsafe extern "system" fn handled(_: u32) -> BOOL {
+        1
+    }
+    // SAFETY: `handled` は引数も状態も使わないので、どのスレッドから呼ばれてもよい。
+    if unsafe { SetConsoleCtrlHandler(Some(handled), 1) } == 0 {
+        let e = std::io::Error::last_os_error();
+        return Err(format!("cannot handle Ctrl+C: {e}"));
+    }
+    Ok(())
 }
 
 fn cannot_start(gui: &Path, e: std::io::Error) -> String {

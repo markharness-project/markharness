@@ -277,3 +277,38 @@ fn gui_that_cannot_start_exits_with_2_without_trying_the_next_one() {
     // PATH の GUI が起動すれば、受け取ったものを出力する。
     assert_eq!(stdout, "");
 }
+
+/// Ctrl+C が、テストを実行している端末に届かず、`markharness` と GUI には届くようにする。
+#[cfg(windows)]
+fn isolate_ctrl_c(command: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    use windows_sys::Win32::System::Console::SetConsoleCtrlHandler;
+
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    // 「Ctrl+C を無視する」設定は子に引き継がれる。親のシェルから受けていると届かないので解除する。
+    // SAFETY: NULL のハンドラーと FALSE は、この設定を解除するだけである。
+    assert_ne!(unsafe { SetConsoleCtrlHandler(None, 0) }, 0);
+    // CREATE_NEW_PROCESS_GROUP は Ctrl+C を無効にするので使わない。
+    command.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(unix)]
+fn isolate_ctrl_c(command: &mut Command) {
+    use std::os::unix::process::CommandExt;
+
+    command.process_group(0);
+}
+
+#[test]
+fn gui_waits_for_the_gui_on_ctrl_c() {
+    let install = Install::new();
+    install.place_gui();
+    let mut command = install.command(&["gui"]);
+    command.env("FAKE_GUI_CTRL_C", "1");
+    isolate_ctrl_c(&mut command);
+
+    let (code, stdout, stderr) = output(&mut command);
+
+    assert_eq!(code, Some(130), "stdout: {stdout}\nstderr: {stderr}");
+    assert!(stdout.contains("cleanup done"), "stdout: {stdout}");
+}
