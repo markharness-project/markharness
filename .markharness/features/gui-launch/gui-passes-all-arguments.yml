@@ -1,0 +1,10 @@
+uid: 01MAVMV1DYG72QR5VZZ2EHPSCD
+id: gui-passes-all-arguments
+title: gui より後ろの引数を、すべてそのまま渡す
+authored_by: ai
+steps:
+- use: sibling
+- markharness gui --help --version --port 0 -- x を実行する
+results:
+- markharness-gui は、--help、--version、--port、0、--、x を、この順で受け取る
+- markharness のヘルプも版も出ない

@@ -1,0 +1,10 @@
+uid: 01MAVMV1DYV04A7MB5V888ZQKD
+id: gui-needs-no-managed-directory
+title: 管理ディレクトリを確かめずに起動する
+authored_by: ai
+steps:
+- use: sibling
+- .markharness/ が無いディレクトリ、または設定ファイルの schema_version が未知のディレクトリに移る
+- use: gui
+results:
+- markharness-gui が起動し、init の実行を促さない

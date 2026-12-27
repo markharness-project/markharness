@@ -1,0 +1,11 @@
+case_uid: 01MAVMV1DZNGH37JHWW7MBEKWJ
+case_revision: 5649908b7d7550b3874a98c9a28b749818ebf81080d58a35c3f42303ea681982
+feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+id: gui-overrides-markharness-bin
+title: MARKHARNESS_BIN を、自分の実行ファイルのパスで上書きする
+steps:
+- markharness と同じディレクトリに、実行できる markharness-gui を置く
+- 環境変数 MARKHARNESS_BIN に、別のパスを設定する
+- markharness gui を実行する
+results:
+- markharness-gui が受け取る MARKHARNESS_BIN は、実行した markharness のパスである

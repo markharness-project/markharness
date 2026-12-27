@@ -1,0 +1,10 @@
+uid: 01MAVMV1DY937TT1W5K73ME9W6
+id: gui-skips-non-executable-file
+title: 実行権限の無いファイルは、候補にしない(Windows 以外)
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、実行権限の無い markharness-gui を置く
+- PATH のディレクトリに、実行できる markharness-gui を置く
+- use: gui
+results:
+- PATH の markharness-gui が起動する

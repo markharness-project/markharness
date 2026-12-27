@@ -1,0 +1,21 @@
+uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+id: gui-launch
+title: GUI の起動
+authored_by: ai
+description: |
+  利用者は、`markharness gui` で、別の実行ファイル `markharness-gui` を起動する。
+  `gui` は、`markharness-gui` を、実行中の markharness と同じディレクトリ、`PATH` の順に探し、最初に見つかった、実行できるファイルを起動する。
+  `gui` は、管理ディレクトリを確かめず、`gui` より後ろの引数を、解釈せずにすべて渡す。
+  `gui` は、環境変数 `MARKHARNESS_BIN` に自分の実行ファイルのパスを入れ、GUI に、利用者が実行した markharness を使わせる。
+  `gui` は、GUI が終わるまで待ち、その終了コードを返す。Ctrl+C を受けても、先に終わらない。
+  `markharness-gui` が見つからない、または起動できないときは、`gui` は理由を標準エラーに出し、終了コード 2 を返す。
+satisfies:
+- 01MAVMV1DY6G22800S2XFZQQMA
+- 01MAVMV1DYXYA62HW81BZPTQ8M
+- 01MAVMV1DY2M1GEA062RE6YEKE
+- 01MAVMV1DY801PYYZNKDC9FA24
+procedures:
+  gui:
+  - markharness gui を実行する
+  sibling:
+  - markharness と同じディレクトリに、実行できる markharness-gui を置く

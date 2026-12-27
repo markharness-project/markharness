@@ -1,0 +1,11 @@
+case_uid: 01MAVMV1DY19VGNMMY039VJV53
+case_revision: 7575e9120441fda55a6639b53979a3e4df7223cf4ca06a46b468759c89f05397
+feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+id: gui-prefers-same-directory
+title: 同じディレクトリの markharness-gui を、PATH より優先する
+steps:
+- markharness と同じディレクトリに、実行できる markharness-gui を置く
+- PATH のディレクトリに、別の markharness-gui を置く
+- markharness gui を実行する
+results:
+- markharness と同じディレクトリの markharness-gui だけが起動する

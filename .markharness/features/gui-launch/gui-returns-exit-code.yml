@@ -1,0 +1,9 @@
+uid: 01MAVMV1DZ76FF4KQCYR6ZBY7K
+id: gui-returns-exit-code
+title: markharness-gui の終了コードをそのまま返す
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、終了コード7で終わる markharness-gui を置く
+- use: gui
+results:
+- 終了コード7を返す

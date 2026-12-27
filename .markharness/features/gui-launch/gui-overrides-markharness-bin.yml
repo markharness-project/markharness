@@ -1,0 +1,10 @@
+uid: 01MAVMV1DZNGH37JHWW7MBEKWJ
+id: gui-overrides-markharness-bin
+title: MARKHARNESS_BIN を、自分の実行ファイルのパスで上書きする
+authored_by: ai
+steps:
+- use: sibling
+- 環境変数 MARKHARNESS_BIN に、別のパスを設定する
+- use: gui
+results:
+- markharness-gui が受け取る MARKHARNESS_BIN は、実行した markharness のパスである

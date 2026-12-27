@@ -1,0 +1,9 @@
+uid: 01MAVMV1DYVC3F004P05R3Z9Q6
+id: gui-finds-in-path
+title: 同じディレクトリに無ければ、PATH の markharness-gui を起動する
+authored_by: ai
+steps:
+- markharness と同じディレクトリに markharness-gui を置かず、PATH のディレクトリに置く
+- use: gui
+results:
+- PATH の markharness-gui が起動する

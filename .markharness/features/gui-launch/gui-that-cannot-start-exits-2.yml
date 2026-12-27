@@ -1,0 +1,11 @@
+uid: 01MAVMV1DYGWR6X4CHY88R2XNE
+id: gui-that-cannot-start-exits-2
+title: 見つかった markharness-gui を起動できなければ、次を探さない
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、実行できる形式でない内容の markharness-gui を、実行できるファイルとして置く
+- PATH のディレクトリに、起動できる markharness-gui を置く
+- use: gui
+results:
+- 同じディレクトリの markharness-gui のパスと、起動できない理由を標準エラーに出し、終了コード2を返す
+- PATH の markharness-gui は起動しない

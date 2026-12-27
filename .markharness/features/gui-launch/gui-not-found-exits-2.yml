@@ -1,0 +1,9 @@
+uid: 01MAVMV1DYG7P9NEN5XG5DS162
+id: gui-not-found-exits-2
+title: markharness-gui が見つからなければ、終了コード2を返す
+authored_by: ai
+steps:
+- markharness と同じディレクトリにも、PATH にも、markharness-gui を置かない
+- use: gui
+results:
+- markharness-gui が見つからないことを標準エラーに出し、終了コード2を返す
