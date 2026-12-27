@@ -215,6 +215,7 @@ fn gui_skips_empty_entries_in_path() {
     );
 
     assert_eq!(code, Some(2), "stderr: {stderr}");
+    assert!(stderr.contains(&gui_name()), "stderr: {stderr}");
     assert_eq!(stdout, "", "カレントディレクトリの GUI が起動した");
 }
 
