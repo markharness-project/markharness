@@ -200,6 +200,24 @@ fn gui_finds_the_gui_in_path() {
     assert_starts(&dir.join(gui_name()), &install, &dir);
 }
 
+#[test]
+fn gui_skips_empty_entries_in_path() {
+    let install = Install::new();
+    let dir = install.create_path_dir();
+    fs::copy(fake_gui(), dir.join(gui_name())).expect("copy");
+    let path = std::env::join_paths(["", "no-such-dir", ""]).expect("PATH");
+
+    let (code, stdout, stderr) = output(
+        install
+            .command(&["gui"])
+            .current_dir(&dir)
+            .env("PATH", path),
+    );
+
+    assert_eq!(code, Some(2), "stderr: {stderr}");
+    assert_eq!(stdout, "", "カレントディレクトリの GUI が起動した");
+}
+
 // Windows では、通常のファイルなら候補にする(TKT-CMD-GUI-002)。
 #[cfg(unix)]
 #[test]
