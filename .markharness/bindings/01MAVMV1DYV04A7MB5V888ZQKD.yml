@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DYV04A7MB5V888ZQKD
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_starts_without_checking_the_managed_directory(

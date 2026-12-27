@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DZNGH37JHWW7MBEKWJ
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_overrides_markharness_bin_with_its_own_path(
