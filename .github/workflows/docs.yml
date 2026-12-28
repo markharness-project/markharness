@@ -1,0 +1,57 @@
+name: Docs
+
+# StrictDoc の文書を HTML にして、GitHub Pages(https://markharness.com/docs/)で公開する。
+# ドメインは、リポジトリの Settings → Pages で決まる。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 版は ci.yml と同じにする
+      - run: pip install strictdoc==0.30.1
+      - run: strictdoc export . --formats=html --output-dir "$RUNNER_TEMP/strictdoc-out"
+      - name: Assemble site
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          mv "$RUNNER_TEMP/strictdoc-out/html" "$RUNNER_TEMP/site/docs"
+          cat > "$RUNNER_TEMP/site/index.html" <<'HTML'
+          <!DOCTYPE html>
+          <html lang="ja">
+          <meta charset="utf-8">
+          <title>markharness</title>
+          <meta http-equiv="refresh" content="0; url=docs/">
+          <a href="docs/">markharness の文書</a>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
