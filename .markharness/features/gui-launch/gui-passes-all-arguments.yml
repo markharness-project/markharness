@@ -1,0 +1,22 @@
+uid: 01MAVMV1DYG72QR5VZZ2EHPSCD
+id: gui-passes-all-arguments
+title: gui より後ろの引数を、すべてそのまま渡す
+authored_by: ai
+steps:
+- use: sibling
+- markharness gui --help --version --port 0 -- x を実行する
+results:
+- markharness-gui は、--help、--version、--port、0、--、x を、この順で受け取る
+- markharness のヘルプも版も出ない
+reviewed:
+  by: M.Yusuke
+  case_revision: 01e2c5eac4a6297d2a2530e1fac3cb89f97ce3acd22c2126761f4dd822d1ada4
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_passes_all_arguments_unchanged(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

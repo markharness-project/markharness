@@ -1,0 +1,23 @@
+uid: 01MAVMV1DYGWR6X4CHY88R2XNE
+id: gui-that-cannot-start-exits-2
+title: 見つかった markharness-gui を起動できなければ、次を探さない
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、実行できる形式でない内容の markharness-gui を、実行できるファイルとして置く
+- PATH のディレクトリに、起動できる markharness-gui を置く
+- use: gui
+results:
+- 同じディレクトリの markharness-gui のパスと、起動できない理由を標準エラーに出し、終了コード2を返す
+- PATH の markharness-gui は起動しない
+reviewed:
+  by: M.Yusuke
+  case_revision: 331686fcca481c0d780e8b007699d1f96cdd97ee42f347ad261cfc967221c3b2
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_that_cannot_start_exits_with_2_without_trying_the_next_one(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

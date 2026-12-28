@@ -61,7 +61,7 @@ L2 は、次の節に分けて置く。運用の手順や使い方は要求で�
 | 制約                           | `TKT-CON-`                                                                                                |
 | データ要求                     | `TKT-DM-<要素>-`(要素は `REQ`、`FT`、`SC`、`BD`、`TC`、`FP`、`EXT`)                                       |
 | 機能要求: 判定状態と構造エラー | `TKT-ST-`(判定状態)、`TKT-SE-`(構造エラー)                                                                |
-| 機能要求: コマンド             | `TKT-CMD-`(共通)、`TKT-CMD-<コマンド>-`(コマンド別。`INIT`、`APPLY`、`BUILD`、`STATUS`、`REVIEW`、`BIND`) |
+| 機能要求: コマンド             | `TKT-CMD-`(共通)、`TKT-CMD-<コマンド>-`(コマンド別。`INIT`、`APPLY`、`BUILD`、`STATUS`、`REVIEW`、`BIND`、`GUI`) |
 
 - 一度付けた UID は変えない。参照が切れるため。
 - `STATUS` は、当面 `Draft` のままとする。

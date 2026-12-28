@@ -1,0 +1,21 @@
+uid: 01MAVMV1DZ76FF4KQCYR6ZBY7K
+id: gui-returns-exit-code
+title: markharness-gui の終了コードをそのまま返す
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、終了コード7で終わる markharness-gui を置く
+- use: gui
+results:
+- 終了コード7を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: f7d9c641ea8c96106b8f174d7d6cc585fc75208e2ad29c4cd6bef18d21570614
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_returns_the_exit_code_of_the_gui(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

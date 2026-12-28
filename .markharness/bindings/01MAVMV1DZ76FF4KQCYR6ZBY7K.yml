@@ -1,0 +1,5 @@
+case_uid: 01MAVMV1DZ76FF4KQCYR6ZBY7K
+mode: automated
+targets:
+- path: tests/gui.rs
+  keyword: fn gui_returns_the_exit_code_of_the_gui(

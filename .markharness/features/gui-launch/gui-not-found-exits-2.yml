@@ -1,0 +1,21 @@
+uid: 01MAVMV1DYG7P9NEN5XG5DS162
+id: gui-not-found-exits-2
+title: markharness-gui が見つからなければ、終了コード2を返す
+authored_by: ai
+steps:
+- markharness と同じディレクトリにも、PATH にも、markharness-gui を置かない
+- use: gui
+results:
+- markharness-gui が見つからないことを標準エラーに出し、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 2a8dadb6be2ed13263bfa26702ccb0a8f2241713732c61e03ee028c31ef8daff
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_not_found_exits_with_2(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

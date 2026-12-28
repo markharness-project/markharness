@@ -1,0 +1,11 @@
+case_uid: 01MAVMV1DYV04A7MB5V888ZQKD
+case_revision: 4fa8ebb5715a3d2d7b7a730c117a01dbf34c3046850142af58d6a83bd5101976
+feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+id: gui-needs-no-managed-directory
+title: 管理ディレクトリを確かめずに起動する
+steps:
+- markharness と同じディレクトリに、実行できる markharness-gui を置く
+- .markharness/ が無いディレクトリ、または設定ファイルの schema_version が未知のディレクトリに移る
+- markharness gui を実行する
+results:
+- markharness-gui が起動し、init の実行を促さない

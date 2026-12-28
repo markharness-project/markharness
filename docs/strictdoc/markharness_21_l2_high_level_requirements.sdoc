@@ -821,7 +821,7 @@ STATUS: Draft
 TAGS: command
 TITLE: コマンド構成
 STATEMENT: >>>
-ツールは ``init`` 、 ``apply`` 、 ``build`` 、 ``status`` 、 ``review`` 、 ``bind`` の6コマンドを持つこと。ファイルへの書き込みは ``apply`` 、 ``review`` 、 ``bind`` (と ``build`` の生成物、 ``init`` の初期化)に限り、状態の確認はすべて ``status`` で行う。
+ツールは ``init`` 、 ``apply`` 、 ``build`` 、 ``status`` 、 ``review`` 、 ``bind`` 、 ``gui`` の7コマンドを持つこと。ファイルへの書き込みは ``apply`` 、 ``review`` 、 ``bind`` (と ``build`` の生成物、 ``init`` の初期化)に限り、状態の確認はすべて ``status`` で行う。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -847,11 +847,11 @@ STATUS: Draft
 TAGS: command
 TITLE: 終了コード
 STATEMENT: >>>
-全コマンドは次の終了コードを返すこと。
+全コマンドは次の終了コードを返すこと。ただし、 ``gui`` が ``markharness-gui`` を起動できたときは、 ``markharness-gui`` の終了コードを返すこと([LINK: TKT-CMD-GUI-004])。
 
 - 0: 成功。 ``status`` では指定した ``--fail-on`` の状態が無い
 - 1: 検証エラー、または ``--fail-on`` の状態がある
-- 2: 入力不正(コマンドの引数に指定した、存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、Gitで検証先を読めない、 ``bind`` の指定の誤り、ファイルの読み書きに失敗する、など)
+- 2: 入力不正(コマンドの引数に指定した、存在しないUID、 ``--fail-on`` に指定できない状態名、管理ディレクトリが無い、 ``schema_version`` が未知、StrictDocを実行できない、Gitで検証先を読めない、 ``bind`` の指定の誤り、ファイルの読み書きに失敗する、 ``markharness-gui`` が見つからない、または起動できない、など)
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -864,7 +864,7 @@ STATUS: Draft
 TAGS: command
 TITLE: 管理ディレクトリの確認
 STATEMENT: >>>
-コマンドを実行したディレクトリに管理ディレクトリが無い、または設定ファイルの ``schema_version`` が未知の場合、 ``init`` 以外のコマンドは、 ``init`` の実行を促して終了コード2を返すこと。親ディレクトリの管理ディレクトリは探さないこと。
+コマンドを実行したディレクトリに管理ディレクトリが無い、または設定ファイルの ``schema_version`` が未知の場合、 ``init`` と ``gui`` 以外のコマンドは、 ``init`` の実行を促して終了コード2を返すこと。親ディレクトリの管理ディレクトリは探さないこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1307,6 +1307,77 @@ STATEMENT: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-005
+
+[REQUIREMENT]
+MID: 5884b957411c4fd1af9caed1bee3ba39
+UID: TKT-CMD-GUI-001
+STATUS: Draft
+TAGS: command, gui
+TITLE: GUIの起動
+STATEMENT: >>>
+``gui`` は、別の実行ファイル ``markharness-gui`` を起動すること。 ``gui`` より後ろの引数は、 ``--help`` 、 ``--version`` 、 ``--`` も含めて、解釈せずに、書かれた順ですべて渡すこと。管理ディレクトリの有無と、設定ファイルの ``schema_version`` は、確かめないこと。
+<<<
+RATIONALE: >>>
+GUIを別の実行ファイルにするのは、GUIを直すたびに、markharnessのリリースを要しないようにするため。管理ディレクトリを確かめないのは、GUIが、別のディレクトリのプロジェクトを引数で開けるため。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: fc83ec428db942b98f7617bb559470ec
+UID: TKT-CMD-GUI-002
+STATUS: Draft
+TAGS: command, gui
+TITLE: markharness-guiを探す順
+STATEMENT: >>>
+``gui`` は、 ``markharness-gui`` を次の順に探し、最初に見つかった、実行できるファイルを起動すること。
+
+1. 実行中のmarkharnessの実行ファイルと同じディレクトリ
+2. 環境変数 ``PATH`` のディレクトリ。空の項目は飛ばす
+
+実行できるファイルは、実行権限のある通常のファイルとすること。Windowsでは、通常のファイル ``markharness-gui.exe`` とすること。
+
+次のときは、理由を標準エラーに出し、終了コード2を返すこと。
+
+- 見つからないとき。理由には、探した実行ファイルの名前を含める
+- 見つかったファイルを起動できないとき。理由には、そのファイルのパスを含める。次の場所は探さない
+<<<
+RATIONALE: >>>
+``PATH`` の空の項目を飛ばすのは、カレントディレクトリに置かれたファイルを、意図せず起動しないため。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: df02cf75608f4e22884ebe86fb9c7130
+UID: TKT-CMD-GUI-003
+STATUS: Draft
+TAGS: command, gui
+TITLE: GUIが使うmarkharness
+STATEMENT: >>>
+``gui`` は、環境変数 ``MARKHARNESS_BIN`` に、実行中のmarkharnessの実行ファイルのパスを入れて、 ``markharness-gui`` を起動すること。 ``MARKHARNESS_BIN`` が設定済みでも、上書きすること。
+<<<
+RATIONALE: >>>
+利用者が実行したmarkharnessと違う版を、GUIが使わないようにする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: 269991bd84ab44c1a8d371f34b99b982
+UID: TKT-CMD-GUI-004
+STATUS: Draft
+TAGS: command, gui
+TITLE: GUIの終了
+STATEMENT: >>>
+``gui`` は、起動した ``markharness-gui`` が終わるまで終わらず、その終了コードをそのまま返すこと。Ctrl+Cを受けたときも同じとすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
 
 [[/SECTION]]
 

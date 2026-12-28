@@ -1,4 +1,5 @@
 use std::collections::BTreeSet;
+use std::ffi::OsString;
 
 use clap::{Parser, Subcommand, ValueEnum};
 
@@ -7,7 +8,7 @@ use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
 use crate::model::{Keyword, TargetPath, Uid};
 use crate::review::Request;
-use crate::{bind, build, exec, git, init, review, status_json, validate, workspace};
+use crate::{bind, build, exec, git, gui, init, review, status_json, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -67,6 +68,12 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Open the GUI by running markharness-gui with the arguments that follow
+    #[command(disable_help_flag = true)]
+    Gui {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
+        args: Vec<OsString>,
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -80,6 +87,7 @@ pub enum Exit {
     Ok,
     Findings,
     InvalidInput,
+    Gui(i32),
 }
 
 impl Exit {
@@ -88,6 +96,7 @@ impl Exit {
             Exit::Ok => 0,
             Exit::Findings => 1,
             Exit::InvalidInput => 2,
+            Exit::Gui(code) => code,
         }
     }
 }
@@ -127,6 +136,11 @@ pub fn run() -> Exit {
         } => bind(&root, &case_uid, mode, targets),
         Command::Build { check } => build(&root, check),
         Command::Status { fail_on, json } => status(&root, &fail_on, json),
+        // clap は先頭の `--` を捨てるので、`args` は使わず、OS の引数をそのまま渡す。
+        Command::Gui { .. } => match gui::run(std::env::args_os().skip(2)) {
+            Ok(code) => Exit::Gui(code),
+            Err(e) => fail(e),
+        },
     }
 }
 

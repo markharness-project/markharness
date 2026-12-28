@@ -1,0 +1,23 @@
+uid: 01MAVMV1DZJHPXCTG2XRCQEDSY
+id: gui-waits-on-ctrl-c
+title: Ctrl+C を受けても、markharness-gui の終了を待つ
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、Ctrl+C を受けると、後片付けをしてから終了コード130で終わる markharness-gui を置く
+- use: gui
+- markharness-gui の起動後に、端末で Ctrl+C を押す
+results:
+- markharness は、markharness-gui の後片付けが終わってから終わる
+- 終了コード130を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: aec37e6642b27a049d681be9cd3f21e3da589752e5e8eb46a3f27fa467ee3170
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_waits_for_the_gui_on_ctrl_c(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

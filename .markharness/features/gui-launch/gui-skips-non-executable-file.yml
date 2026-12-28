@@ -1,0 +1,22 @@
+uid: 01MAVMV1DY937TT1W5K73ME9W6
+id: gui-skips-non-executable-file
+title: 実行権限の無いファイルは、候補にしない(Windows 以外)
+authored_by: ai
+steps:
+- markharness と同じディレクトリに、実行権限の無い markharness-gui を置く
+- PATH のディレクトリに、実行できる markharness-gui を置く
+- use: gui
+results:
+- PATH の markharness-gui が起動する
+reviewed:
+  by: M.Yusuke
+  case_revision: a2367bc6602ba573e522f0849188799641a60fe8511b6da5f152a65b5360b7c9
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_skips_a_file_without_execute_permission(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355

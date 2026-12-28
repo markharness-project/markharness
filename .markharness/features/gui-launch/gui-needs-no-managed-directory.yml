@@ -1,0 +1,22 @@
+uid: 01MAVMV1DYV04A7MB5V888ZQKD
+id: gui-needs-no-managed-directory
+title: 管理ディレクトリを確かめずに起動する
+authored_by: ai
+steps:
+- use: sibling
+- .markharness/ が無いディレクトリ、または設定ファイルの schema_version が未知のディレクトリに移る
+- use: gui
+results:
+- markharness-gui が起動し、init の実行を促さない
+reviewed:
+  by: M.Yusuke
+  case_revision: 4fa8ebb5715a3d2d7b7a730c117a01dbf34c3046850142af58d6a83bd5101976
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_starts_without_checking_the_managed_directory(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355
