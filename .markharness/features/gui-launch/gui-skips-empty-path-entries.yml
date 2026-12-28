@@ -10,3 +10,15 @@ steps:
 results:
 - カレントディレクトリの markharness-gui は起動しない
 - markharness-gui が見つからないことを標準エラーに出し、終了コード2を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 69560bd33b6abb53531ea5fc723fb674d70234ef77de1b3c7b121ea1cde74fbf
+  feature_uid: 01MAVMV1DYVKMTA32HG5T2PYDJ
+  feature_description: 0376ff6fe225c72132c0f32c2b1819776d34d6cd74d5c030a16c6772d9f6feb9
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/gui.rs
+      keyword: fn gui_skips_empty_entries_in_path(
+      fingerprint: 9a7571781f196f9403ee0383ce1855fce21256f070152eb3b9f69870497c4355
