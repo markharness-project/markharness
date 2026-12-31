@@ -126,8 +126,29 @@ pub struct Source {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Body {
-    Statement(String),
+    Statement { title: String, statement: String },
     Source(Source),
+}
+
+pub const BOTH_BODIES: &str = "`statement` and `source` are mutually exclusive";
+pub const TITLE_WITH_SOURCE: &str = "`title` is not allowed with `source`";
+
+impl Body {
+    /// `None` は、`statement` も `source` も無いこと。
+    pub fn from_parts(
+        title: Option<String>,
+        statement: Option<String>,
+        source: Option<Source>,
+    ) -> Result<Option<Self>, String> {
+        match (title, statement, source) {
+            (_, Some(_), Some(_)) => Err(BOTH_BODIES.into()),
+            (_, None, None) => Ok(None),
+            (Some(title), Some(statement), None) => Ok(Some(Body::Statement { title, statement })),
+            (None, Some(_), None) => Err("`statement` requires `title`".into()),
+            (None, None, Some(source)) => Ok(Some(Body::Source(source))),
+            (Some(_), None, Some(_)) => Err(TITLE_WITH_SOURCE.into()),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -137,6 +158,7 @@ struct RawRequirement {
     id: DisplayId,
     status: RequirementStatus,
     origin: String,
+    title: Option<String>,
     statement: Option<String>,
     source: Option<Source>,
     #[serde(default)]
@@ -158,14 +180,8 @@ impl TryFrom<RawRequirement> for Requirement {
     type Error = String;
 
     fn try_from(raw: RawRequirement) -> Result<Self, String> {
-        let body = match (raw.statement, raw.source) {
-            (Some(s), None) => Body::Statement(s),
-            (None, Some(s)) => Body::Source(s),
-            (Some(_), Some(_)) => {
-                return Err("`statement` and `source` are mutually exclusive".into());
-            }
-            (None, None) => return Err("one of `statement` or `source` is required".into()),
-        };
+        let body = Body::from_parts(raw.title, raw.statement, raw.source)?
+            .ok_or("one of `statement` or `source` is required")?;
         Ok(Requirement {
             uid: raw.uid,
             id: raw.id,

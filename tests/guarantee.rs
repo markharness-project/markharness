@@ -6,7 +6,7 @@ use common::{Diff, Repo, Run};
 
 fn requirement(statement: &str) -> String {
     format!(
-        "requirements:\n  - id: req-a\n    status: accepted\n    origin: o\n    statement: {statement}\n"
+        "requirements:\n  - id: req-a\n    status: accepted\n    origin: o\n    title: 題\n    statement: {statement}\n"
     )
 }
 

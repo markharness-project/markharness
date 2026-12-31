@@ -4,8 +4,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::model::{
-    AuthoredBy, Body, DisplayId, Feature, PlacedScenario, Requirement, RequirementStatus,
-    Satisfies, Scenario, Source, Step, Uid,
+    AuthoredBy, BOTH_BODIES, Body, DisplayId, Feature, PlacedScenario, Requirement,
+    RequirementStatus, Satisfies, Scenario, Source, Step, TITLE_WITH_SOURCE, Uid,
 };
 use crate::plan::{Op, Plan};
 use crate::validate;
@@ -36,6 +36,7 @@ struct RequirementDecl {
     id: Option<DisplayId>,
     status: Option<RequirementStatus>,
     origin: Option<String>,
+    title: Option<String>,
     statement: Option<String>,
     source: Option<Source>,
     unknowns: Option<Vec<String>>,
@@ -444,12 +445,8 @@ fn create_requirement(
     let id = decl.id.ok_or_else(|| missing("id"))?;
     let status = decl.status.ok_or_else(|| missing("status"))?;
     let origin = decl.origin.ok_or_else(|| missing("origin"))?;
-    let body = match (decl.statement, decl.source) {
-        (Some(s), None) => Body::Statement(s),
-        (None, Some(s)) => Body::Source(s),
-        (Some(_), Some(_)) => return Err(BOTH_BODIES.into()),
-        (None, None) => return Err(missing("statement` or `source")),
-    };
+    let body = Body::from_parts(decl.title, decl.statement, decl.source)?
+        .ok_or_else(|| missing("statement` or `source"))?;
     Ok(Requirement {
         uid: new_uid(),
         id,
@@ -460,21 +457,31 @@ fn create_requirement(
     })
 }
 
-const BOTH_BODIES: &str = "`statement` and `source` are mutually exclusive";
-
 fn update_requirement(old: &Requirement, decl: RequirementDecl) -> Result<Requirement, String> {
-    let body = match (decl.statement, decl.source) {
-        (Some(_), Some(_)) => return Err(BOTH_BODIES.into()),
-        (Some(s), None) => Body::Statement(s),
-        (None, Some(s)) => Body::Source(s),
-        (None, None) => old.body.clone(),
-    };
-    if std::mem::discriminant(&body) != std::mem::discriminant(&old.body) {
-        return Err(
-            "cannot switch between `statement` and `source`; remove the requirement and create it again"
-                .into(),
-        );
+    const SWITCH: &str = "cannot switch between `statement` and `source`; remove the requirement and create it again";
+    if decl.statement.is_some() && decl.source.is_some() {
+        return Err(BOTH_BODIES.into());
     }
+    let body = match &old.body {
+        Body::Statement { title, statement } => {
+            if decl.source.is_some() {
+                return Err(SWITCH.into());
+            }
+            Body::Statement {
+                title: decl.title.unwrap_or_else(|| title.clone()),
+                statement: decl.statement.unwrap_or_else(|| statement.clone()),
+            }
+        }
+        Body::Source(source) => {
+            if decl.statement.is_some() {
+                return Err(SWITCH.into());
+            }
+            if decl.title.is_some() {
+                return Err(TITLE_WITH_SOURCE.into());
+            }
+            Body::Source(decl.source.unwrap_or_else(|| source.clone()))
+        }
+    };
     Ok(Requirement {
         uid: old.uid.clone(),
         id: decl.id.unwrap_or_else(|| old.id.clone()),
@@ -617,6 +624,8 @@ fn resolve_satisfies(
 struct RequirementFile<'a> {
     uid: &'a Uid,
     id: &'a DisplayId,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    title: Option<&'a str>,
     status: RequirementStatus,
     origin: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -628,13 +637,16 @@ struct RequirementFile<'a> {
 }
 
 fn render_requirement(r: &Requirement) -> String {
-    let (statement, source) = match &r.body {
-        Body::Statement(s) => (Some(s.as_str()), None),
-        Body::Source(s) => (None, Some(s)),
+    let (title, statement, source) = match &r.body {
+        Body::Statement { title, statement } => {
+            (Some(title.as_str()), Some(statement.as_str()), None)
+        }
+        Body::Source(s) => (None, None, Some(s)),
     };
     serde_yaml_ng::to_string(&RequirementFile {
         uid: &r.uid,
         id: &r.id,
+        title,
         status: r.status,
         origin: &r.origin,
         statement,
@@ -654,8 +666,8 @@ mod tests {
             .into_iter()
             .map(|s| Uid::try_from(s.to_string()).unwrap());
         let input = "requirements:
-  - {id: a, status: accepted, origin: o, statement: s}
-  - {id: b, status: accepted, origin: o, statement: s}
+  - {id: a, status: accepted, origin: o, title: t, statement: s}
+  - {id: b, status: accepted, origin: o, title: t, statement: s}
 ";
         let applied = apply(
             Path::new("."),

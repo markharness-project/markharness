@@ -423,7 +423,7 @@ mod tests {
 
     fn req_with(uid: &str, id: &str, status: &str, statement: &str, unknowns: &str) -> Requirement {
         serde_yaml_ng::from_str(&format!(
-            "uid: {uid}\nid: {id}\nstatus: {status}\norigin: o\nstatement: {statement}\n{unknowns}"
+            "uid: {uid}\nid: {id}\nstatus: {status}\norigin: o\ntitle: t\nstatement: {statement}\n{unknowns}"
         ))
         .unwrap()
     }

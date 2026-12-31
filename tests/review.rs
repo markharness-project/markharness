@@ -23,7 +23,7 @@ fn write(repo: &Repo, rel: &str, content: &str) {
 
 fn requirement(statement: &str) -> String {
     format!(
-        "uid: {U1}\nid: req-a\nstatus: accepted\norigin: https://example.com/issues/1\n\
+        "uid: {U1}\nid: req-a\nstatus: accepted\norigin: https://example.com/issues/1\ntitle: 題\n\
          statement: |\n  {statement}\n"
     )
 }
@@ -412,7 +412,9 @@ fn dropping_one_of_two_satisfies_makes_the_feature_unreviewed_until_review() {
     write(
         &repo,
         ".markharness/requirements/req-b.yml",
-        &format!("uid: {U3}\nid: req-b\nstatus: proposed\norigin: o\nstatement: |\n  別の本文\n"),
+        &format!(
+            "uid: {U3}\nid: req-b\nstatus: proposed\norigin: o\ntitle: 題\nstatement: |\n  別の本文\n"
+        ),
     );
     write(
         &repo,
@@ -440,7 +442,9 @@ fn dropping_a_deleted_requirement_from_satisfies_makes_the_feature_unreviewed() 
     write(
         &repo,
         ".markharness/requirements/req-b.yml",
-        &format!("uid: {U3}\nid: req-b\nstatus: accepted\norigin: o\nstatement: |\n  別\n"),
+        &format!(
+            "uid: {U3}\nid: req-b\nstatus: accepted\norigin: o\ntitle: 題\nstatement: |\n  別\n"
+        ),
     );
     write(
         &repo,
@@ -901,4 +905,51 @@ fn an_automated_scenario_is_not_reviewed_outside_git() {
     );
     let run = repo.run(&["review", U5, "--by", "alice"]);
     assert_rejected_without_writing(&run, "Git");
+}
+
+#[test]
+fn changing_only_the_requirement_title_keeps_the_review() {
+    let repo = Repo::new();
+    assert_eq!(repo.run(&["init"]).code, 0);
+    repo.set_git_config("user.name", "alice");
+    write(
+        &repo,
+        "input.yml",
+        "requirements:
+  - {id: req-a, status: accepted, origin: o, title: 古い題, statement: 本文}
+features:
+  - id: feat-a
+    title: 題名
+    authored_by: human
+    description: 機能仕様
+    satisfies: [req-a]
+    scenarios:
+      - {id: sc-a, title: 題, authored_by: human, steps: [操作], results: [結果]}
+",
+    );
+    let created = repo.run(&["apply", "input.yml"]);
+    assert_eq!(created.code, 0, "stderr: {}", created.stderr);
+    let uid_of = |name: &str| {
+        let line = created.stdout.lines().find(|l| l.contains(name)).unwrap();
+        line[line.find('(').unwrap() + 1..][..26].to_string()
+    };
+    let (req, feature, sc) = (uid_of("req-a"), uid_of("feat-a"), uid_of("sc-a"));
+    bind_ok(&repo, &[&sc, "--mode", "manual"]);
+    assert_eq!(repo.run(&["review", &feature, &sc]).code, 0);
+
+    write(
+        &repo,
+        "input.yml",
+        &format!("requirements:\n  - uid: {req}\n    title: 新しい題\n"),
+    );
+    let updated = repo.run(&["apply", "input.yml"]);
+    assert_eq!(updated.code, 0, "stderr: {}", updated.stderr);
+    assert!(read(&repo, REQ_FILE).contains("title: 新しい題\n"));
+
+    let run = repo.run(&["status", "--json"]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let output: serde_json::Value = serde_json::from_str(&run.stdout).unwrap();
+    assert_eq!(output["features"][0]["uid"], feature.as_str());
+    assert_eq!(output["features"][0]["states"], serde_json::json!([]));
+    assert_eq!(output["scenarios"][0]["states"], serde_json::json!([]));
 }

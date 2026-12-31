@@ -26,7 +26,7 @@ fn write(repo: &Repo, rel: &str, content: impl AsRef<[u8]>) {
 fn requirement(uid: &str, id: &str) -> String {
     format!(
         "uid: {uid}\nid: {id}\nstatus: accepted\norigin: https://example.com/issues/1\n\
-         statement: |\n  本文 {id}\n"
+         title: 題 {id}\nstatement: |\n  本文 {id}\n"
     )
 }
 
@@ -699,4 +699,46 @@ fn json_current_binding_of_missing_target_is_null() {
             .as_str()
             .is_some()
     );
+}
+
+#[test]
+fn json_requirement_carries_its_title() {
+    const WITH_TITLE: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const WITHOUT_TITLE: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let repo = initialized();
+    write(
+        &repo,
+        "docs/req.sdoc",
+        format!(
+            "[DOCUMENT]\nTITLE: Fixture\nOPTIONS:\n  ENABLE_MID: True\n\n\
+             [REQUIREMENT]\nMID: {WITH_TITLE}\nTITLE: 再試行の上限\nSTATEMENT: 本文A\n\n\
+             [REQUIREMENT]\nMID: {WITHOUT_TITLE}\nSTATEMENT: 本文B\n"
+        ),
+    );
+    write(
+        &repo,
+        ".markharness/requirements/req-a.yml",
+        format!(
+            "uid: {U1}\nid: req-a\nstatus: accepted\norigin: o\ntitle: ファイルの題\n\
+             statement: 本文\n"
+        ),
+    );
+    for (uid, id, mid) in [(U2, "req-b", WITH_TITLE), (U3, "req-c", WITHOUT_TITLE)] {
+        write(
+            &repo,
+            &format!(".markharness/requirements/{id}.yml"),
+            format!("uid: {uid}\nid: {id}\nstatus: accepted\norigin: o\nsource:\n  mid: {mid}\n"),
+        );
+    }
+    let (run, output) = json_status(&repo, &[]);
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let title = |uid: &str| {
+        element(&output, "requirements", uid)
+            .get("title")
+            .cloned()
+            .unwrap_or_else(|| panic!("no `title` key: {output}"))
+    };
+    assert_eq!(title(U1), "ファイルの題");
+    assert_eq!(title(U2), "再試行の上限");
+    assert_eq!(title(U3), Value::Null);
 }

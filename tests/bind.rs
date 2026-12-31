@@ -9,6 +9,7 @@ const SCENARIOS: &str = "requirements:
   - id: req-a
     status: accepted
     origin: o
+    title: 題
     statement: s
 features:
   - id: feat-a
