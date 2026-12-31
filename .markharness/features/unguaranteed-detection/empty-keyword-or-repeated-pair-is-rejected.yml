@@ -12,7 +12,7 @@ results:
 - 保存済みのファイルなら、map が構造エラーで拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: cbd87c6aa3932cc4423740d49130807df9ffc07308861e505c2cb80127ae7785
+  case_revision: c129e54ed45fae6a68d1b86599976b68e83f7a2ab79f6b64f42db5c12d7ac238
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai

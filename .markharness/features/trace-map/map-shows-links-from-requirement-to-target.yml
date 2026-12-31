@@ -9,3 +9,9 @@ results:
 - 要求の表示ID・タイトル・状態・出典と、それを満たす Feature が載る
 - Feature の表示ID・タイトルと、所属する Scenario が載る
 - Scenario の表示ID・タイトルと、2つの検証先の path と keyword が載る
+reviewed:
+  by: M.Yusuke
+  case_revision: 79bf43a130d5d7b4d3d87d29985206346286d64b71f6f2fd91af37f8a2155b69
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

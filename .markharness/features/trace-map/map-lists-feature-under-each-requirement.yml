@@ -8,3 +8,9 @@ steps:
 results:
 - Feature が、両方の要求の下に載る
 - Feature の Scenario は、1回だけ載る
+reviewed:
+  by: M.Yusuke
+  case_revision: c4cabc67d82f7ee540de6e8c8d5f87c7e59043b3dc212b55e74b49bb7e3abcf3
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

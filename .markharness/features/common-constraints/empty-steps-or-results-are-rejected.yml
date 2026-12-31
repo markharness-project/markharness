@@ -13,7 +13,7 @@ results:
 - status が終了コード1を返す
 reviewed:
   by: M.Yusuke
-  case_revision: 824bb9c147addbaf81db159ae90286168ed0ab13942a45c6f259b9042700bd95
+  case_revision: b73a9ce59aa83708196470ca0490d340c6f27974433db9d77197d9af36d4191b
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai

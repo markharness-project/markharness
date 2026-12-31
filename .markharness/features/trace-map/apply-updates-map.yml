@@ -9,3 +9,9 @@ steps:
 results:
 - apply が、紐づけマップを更新したことを、結果に出力する
 - map --check が終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: af9acb242ed6f457da0b92da442976cde20c8ae91ab779da2f268944a75f35b5
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

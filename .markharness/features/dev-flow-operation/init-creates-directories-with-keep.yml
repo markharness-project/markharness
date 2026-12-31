@@ -9,9 +9,9 @@ results:
 - すでにあるディレクトリに .keep が無いときは、足す
 reviewed:
   by: M.Yusuke
-  case_revision: 4bd15fd39daed61764f1cf49fc7ac61251db9f02365c6839f2682f260637cf0d
+  case_revision: f2490be6dae1aa74b065f7280151bd4c8dd86bed52cb50e4c4ba188980da61d1
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
-  feature_description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
+  feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
   authored_by: ai
   binding:
     mode: automated

@@ -11,7 +11,7 @@ results:
 - apply と map が構造エラーで拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: fa937b56c9612907f3a6df9263b12a6c28540a5e0a137f40fad6c394c40edb7c
+  case_revision: af4c7d448593b4926fe45b946c01e468b0751e3b042912eb9708249161c4e90b
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai

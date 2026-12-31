@@ -8,3 +8,9 @@ steps:
 results:
 - 無いことと、内容が違うことのどちらかと、そのパスを、結果に出力する
 - 書き込まずに終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 3976938bb6760287edee59c1fdd33a63e3054ffd892060eeadf7009f07ec71d6
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

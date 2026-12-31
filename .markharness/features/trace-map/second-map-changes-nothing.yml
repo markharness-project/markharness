@@ -7,3 +7,9 @@ steps:
 - use: map
 results:
 - 2回目の map は、何も書き込まず、終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: bc18e421f772a8eb94bf67cf5b403f303f74bfbdc762dbb8a827ac88d8d71ff7
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

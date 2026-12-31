@@ -10,3 +10,9 @@ steps:
 results:
 - apply が構造エラーで拒否し、何も書き込まない
 - status が構造エラーを報告し、終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: a0135c6ead2e14083c45d60424465f3881d332182eb0114d89360bd7f2332fee
+  feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+  feature_description: 1f7731f5f01fd627c9784430da0a54c13a58ce870d04fed22d896cbe9c2f72f7
+  authored_by: ai

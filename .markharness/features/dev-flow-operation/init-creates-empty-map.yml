@@ -8,3 +8,9 @@ steps:
 results:
 - .markharness/trace-map.md を作る
 - map --check が終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 59c61c0af242e503c755a86a7db48fd4711ac6d85f3bb1c4197c88f386db40c4
+  feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
+  feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
+  authored_by: ai

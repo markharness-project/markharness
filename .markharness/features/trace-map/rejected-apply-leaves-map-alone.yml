@@ -7,3 +7,9 @@ steps:
 - use: apply
 results:
 - 紐づけマップも、ほかのファイルも変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 84724455804b93bacbc12a3d4f2f617ba395d4bc0078f820078fc991d5cacebd
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

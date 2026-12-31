@@ -7,3 +7,9 @@ steps:
 - use: map-check
 results:
 - 終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 8b1c8cbde36854db382a2e0fa7e738f87ced3a8ee269cf159f8eadb698024087
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

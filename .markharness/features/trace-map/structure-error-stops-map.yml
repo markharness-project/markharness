@@ -9,3 +9,9 @@ steps:
 results:
 - 紐づけマップを変えず、差分も出力しない
 - 構造エラーを報告して終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 9129ea30c3aae311ab5d19140122858ce02078910a947507f2c8661d6391a83d
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai

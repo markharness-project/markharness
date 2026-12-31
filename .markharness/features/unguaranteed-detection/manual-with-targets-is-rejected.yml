@@ -11,7 +11,7 @@ results:
 - bind は何も書かず、終了コード2で拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: 480ec7c9a9f8c3d9404cffb21960e59a5eb4f0dff2fcb5f014d98b31e0c9e76c
+  case_revision: 00544f205f46de4269fbf5f96c8197fb79547450d8bd399243ae87e778d1df5b
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai

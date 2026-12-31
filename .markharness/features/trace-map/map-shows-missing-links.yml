@@ -8,3 +8,9 @@ steps:
 results:
 - どれも省かれず、紐づけが無いこと、または manual であることが分かる
 - 存在しない要求は、UID で載る
+reviewed:
+  by: M.Yusuke
+  case_revision: fb248b881d332796ab09697a4dd78fb5a244f40a82be5c50760c09dac4301588
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  authored_by: ai
