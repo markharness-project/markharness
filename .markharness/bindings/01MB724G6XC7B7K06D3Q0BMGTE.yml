@@ -1,0 +1,5 @@
+case_uid: 01MB724G6XC7B7K06D3Q0BMGTE
+mode: automated
+targets:
+- path: tests/review.rs
+  keyword: fn changing_only_the_requirement_title_keeps_the_review(
