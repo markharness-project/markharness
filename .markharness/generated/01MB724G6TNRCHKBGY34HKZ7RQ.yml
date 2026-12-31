@@ -1,0 +1,10 @@
+case_uid: 01MB724G6TNRCHKBGY34HKZ7RQ
+case_revision: bc18e421f772a8eb94bf67cf5b403f303f74bfbdc762dbb8a827ac88d8d71ff7
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: second-map-changes-nothing
+title: 2回目の map は、何も変えない
+steps:
+- map を実行する
+- map を実行する
+results:
+- 2回目の map は、何も書き込まず、終了コード0を返す

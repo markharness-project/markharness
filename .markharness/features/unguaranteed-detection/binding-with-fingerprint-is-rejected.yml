@@ -4,9 +4,9 @@ title: fingerprint を持つ古い形の Binding は拒否する
 authored_by: ai
 steps:
 - 保存した Binding の target に、fingerprint を持たせる
-- use: build
+- use: map
 results:
-- build が、未知のフィールドとして、構造エラーで拒否する
+- map が、未知のフィールドとして、構造エラーで拒否する
 reviewed:
   by: M.Yusuke
   case_revision: c4a318dbb93f44ed15ae1698336bbc5b7830113ebd0b31c752aab5eab3205179

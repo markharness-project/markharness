@@ -1,0 +1,12 @@
+uid: 01MB724G6XDGY97ZP49WR89XHT
+id: title-with-source-is-rejected
+title: source と title の両方がある要求は、構造エラーになる
+authored_by: ai
+steps:
+- source.mid と title を書いた要求を用意する
+- use: apply
+- 保存した、source を持つ要求に title を足す
+- use: status
+results:
+- apply が構造エラーで拒否し、何も書き込まない
+- status が構造エラーを報告し、終了コード1を返す

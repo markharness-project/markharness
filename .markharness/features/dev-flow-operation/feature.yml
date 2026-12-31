@@ -4,9 +4,9 @@ title: 通常の開発フローでの運用
 authored_by: ai
 description: |
   利用者は、`init` で、ツールを使い始める。
-  `build --check` は、書き込まずに検証する。
+  `map --check` は、書き込まずに検証する。
   `status --fail-on` は、指定した状態があると、終了コード 1 を返す。CI を止められる。
-  構造エラーがあると、`apply` と `build` は、何も書かずに拒否する。`status` は、報告して終了コード 1 を返す。
+  構造エラーがあると、`apply` と `map` は、何も書かずに拒否する。`status` は、報告して終了コード 1 を返す。
 satisfies:
 - 01M9ASS3P7CJF7YM5HH71CCFY7
 - 01M9ASS3P7146ZCKNJTDXC8B8A
@@ -27,6 +27,8 @@ procedures:
   - そのパスを指定して apply を実行する
   init:
   - init を実行する
+  map-check:
+  - map --check を実行する
   status:
   - status を実行する
   status-ci:

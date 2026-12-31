@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V8PKS2VYF57CTP3R9T
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn check_exits_with_0_when_nothing_differs(

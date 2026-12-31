@@ -1,0 +1,11 @@
+case_uid: 01MB724G6TVHWF43G7AG2FXTZF
+case_revision: 511b7adc95738b020b1734dc6d150c6a62166efec620927e260dd50aac8834c8
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: content-change-leaves-map-unchanged
+title: 本文・確認記録・検証先の中身を変えても、紐づけマップは変わらない
+steps:
+- map を実行する
+- 要求の本文、機能仕様、Scenario の手順と期待結果、確認記録、検証先のファイルの中身を変える
+- map --check を実行する
+results:
+- 差分が無く、終了コード0を返す

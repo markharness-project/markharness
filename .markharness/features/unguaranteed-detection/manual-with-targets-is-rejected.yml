@@ -4,10 +4,10 @@ title: targets を持つ mode manual は拒否する
 authored_by: ai
 steps:
 - 保存した Binding を、mode manual で targets を持たせる
-- use: build
+- use: map
 - use: bind-manual-with-target
 results:
-- build が構造エラーで拒否する
+- map が構造エラーで拒否する
 - bind は何も書かず、終了コード2で拒否する
 reviewed:
   by: M.Yusuke

@@ -1,0 +1,11 @@
+uid: 01MB724G6TZPZM8TDDEEM5YXDT
+id: map-shows-links-from-requirement-to-target
+title: 紐づけマップは、要求から検証先までの紐づけを示す
+authored_by: ai
+steps:
+- 要求、それを満たす Feature、その Scenario、検証先を2つ持つ Binding を用意する
+- use: map
+results:
+- 要求の表示ID・タイトル・状態・出典と、それを満たす Feature が載る
+- Feature の表示ID・タイトルと、所属する Scenario が載る
+- Scenario の表示ID・タイトルと、2つの検証先の path と keyword が載る

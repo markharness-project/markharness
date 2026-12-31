@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V8W0VX9JS7BFR4AW11
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn build_creates_the_generated_directory_when_it_is_missing(

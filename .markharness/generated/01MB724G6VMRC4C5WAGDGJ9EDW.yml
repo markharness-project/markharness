@@ -1,0 +1,12 @@
+case_uid: 01MB724G6VMRC4C5WAGDGJ9EDW
+case_revision: af9acb242ed6f457da0b92da442976cde20c8ae91ab779da2f268944a75f35b5
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: apply-updates-map
+title: apply は、紐づけマップも更新する
+steps:
+- 紐づけを変える入力を用意する
+- それを apply で登録する
+- map --check を実行する
+results:
+- apply が、紐づけマップを更新したことを、結果に出力する
+- map --check が終了コード0を返す

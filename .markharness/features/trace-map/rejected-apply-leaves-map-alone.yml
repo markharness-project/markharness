@@ -1,0 +1,9 @@
+uid: 01MB724G6V1YTX9THKMWF1Q9YX
+id: rejected-apply-leaves-map-alone
+title: 拒否された apply は、紐づけマップを変えない
+authored_by: ai
+steps:
+- 反映後に構造エラーになる入力を用意する
+- use: apply
+results:
+- 紐づけマップも、ほかのファイルも変わらない

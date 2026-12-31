@@ -152,6 +152,7 @@ Requirementは ``requirements/<id>.yml`` に保存し、次のフィールドを
 - ``id``: 表示ID
 - ``status``: ``proposed`` 、 ``accepted`` 、 ``rejected`` のいずれか
 - ``origin``: 出典(1つ)
+- ``title``: タイトル。確認の照合対象に含めない
 - ``statement``: 要求本文。確認の照合対象
 - ``unknowns``: 当時の資料で確定できない点の一覧
 <<<
@@ -238,7 +239,7 @@ STATUS: Draft
 TAGS: data-model, scenario
 TITLE: Scenarioファイル
 STATEMENT: >>>
-Scenarioは ``features/<feature-id>/<scenario-id>.yml`` に保存し、 ``uid`` 、 ``id`` 、 ``title`` 、 ``authored_by`` ( ``human`` または ``ai`` )、 ``steps`` 、 ``results`` 、 ``reviewed`` を持つこと。Scenarioの ``uid`` は、対応するTestCaseの ``case_uid`` と同一とする。
+Scenarioは ``features/<feature-id>/<scenario-id>.yml`` に保存し、 ``uid`` 、 ``id`` 、 ``title`` 、 ``authored_by`` ( ``human`` または ``ai`` )、 ``steps`` 、 ``results`` 、 ``reviewed`` を持つこと。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -283,7 +284,7 @@ STATEMENT: >>>
 Scenarioの ``reviewed`` は「このScenarioは所属する機能を保証し、その検証手段がこのScenarioを検証する」の確認記録とし、次を持つこと。
 
 - ``by``: 確認者
-- ``case_revision``: 確認時のTestCaseのcase_revision
+- ``case_revision``: 確認時の ``case_revision`` ([LINK: TKT-DM-TC-002])
 - ``feature_uid``: 確認時に保証していた機能のUID
 - ``feature_description``: 確認時のその機能の機能仕様のfingerprint
 - ``authored_by``: 確認時の ``authored_by``
@@ -379,32 +380,64 @@ RELATIONS:
 
 [[SECTION]]
 MID: 707079c295f94c38b166d9b5aee3367d
-TITLE: TestCase
-
-[REQUIREMENT]
-MID: 2f5e1b17139c4dca8c036b2f9a68fb5a
-UID: TKT-DM-TC-001
-STATUS: Draft
-TAGS: data-model, testcase
-TITLE: TestCaseの生成
-STATEMENT: >>>
-TestCaseは、共通手順を展開済みの手順と期待結果、所属FeatureのUIDを持つ生成物とし、利用者が書かずにツールが生成すること。同じ入力からは常に同じ内容を生成すること(決定的生成)。
-<<<
-COMMENT: >>>
-レビューで差分を見るため、生成物はコミットする。
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: TKT-L1-002
+TITLE: case_revision
 
 [REQUIREMENT]
 MID: fcdf711b2c5a4f3f915bb6591aaefb05
 UID: TKT-DM-TC-002
 STATUS: Draft
-TAGS: data-model, testcase
+TAGS: data-model, scenario
 TITLE: case_revision
 STATEMENT: >>>
 ``case_revision`` は、共通手順を展開した ``steps`` と ``results`` の内容だけで決まること。 ``title`` と ``id`` は含めない。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[[/SECTION]]
+
+[[SECTION]]
+MID: 7033fe90fe514e9b80a0ed26a0b96f02
+TITLE: 紐づけマップ
+
+[REQUIREMENT]
+MID: 6c0b2644137e45c5a67d90af1b3f56bb
+UID: TKT-DM-MAP-001
+STATUS: Draft
+TAGS: data-model, map
+TITLE: 紐づけマップの内容
+STATEMENT: >>>
+紐づけマップは、要求から検証先までの紐づけを1ファイルで読める生成物とし、ツールが生成すること。同じ入力からは常に同じ内容を生成すること。紐づけマップは、次を持つこと。
+
+- すべての要求の、表示ID、タイトル、状態、出典と、それを満たすFeature
+- すべてのFeatureの、表示ID、タイトルと、所属するScenario
+- すべてのScenarioの、表示ID、タイトル、検証手段の種別と、検証先の ``path`` と ``keyword``
+- 満たすFeatureが無い要求、Scenarioが無いFeature、Bindingが無いScenario、存在しない要求への参照が、それと分かる表示
+- 要求、Feature、Scenarioの正本のファイルを、表示IDから探す方法
+- ``source`` を持つ要求の本文を、StrictDocの文書から探す方法
+- 共通手順の参照( ``use:`` )の中身を探す方法
+<<<
+RATIONALE: >>>
+ツールを実行できない場(サンドボックス、Webでのレビューなど)でも、人とAIが、紐づけの全体像と、次に読むファイルを知れるようにする。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
+- TYPE: Parent
+  VALUE: TKT-L1-002
+
+[REQUIREMENT]
+MID: cdbdc3d8d94c4f4ab0d35a031014856a
+UID: TKT-DM-MAP-002
+STATUS: Draft
+TAGS: data-model, map
+TITLE: 紐づけマップに載せないもの
+STATEMENT: >>>
+紐づけマップは、要求の本文、機能仕様、手順、期待結果、確認記録、判定状態を持たないこと。
+<<<
+RATIONALE: >>>
+本文は、正本のファイルで読む。判定状態は検証先のファイルの内容でも変わるので、載せると、テストだけの変更で紐づけマップが古くなる。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -461,7 +494,7 @@ STATUS: Draft
 TAGS: data-model, strictdoc
 TITLE: StrictDocの要求の参照
 STATEMENT: >>>
-Requirementは、 ``source.mid`` (StrictDocのMID)で、StrictDocの要求を正本として参照できること。この場合 ``statement`` は書かず、MIDで特定した要求のSTATEMENTの文字列値を照合に使う。 ``status`` 、 ``origin`` 、 ``unknowns`` はRequirementファイルで持つ。
+Requirementは、 ``source.mid`` (StrictDocのMID)で、StrictDocの要求を正本として参照できること。この場合 ``statement`` と ``title`` は書かず、MIDで特定した要求の、STATEMENTの文字列値を照合に、TITLEをタイトルに使う。TITLEが無い要求は、タイトルが無いものとして扱う。 ``status`` 、 ``origin`` 、 ``unknowns`` はRequirementファイルで持つ。
 <<<
 COMMENT: >>>
 fingerprintの規則は [LINK: TKT-DM-FP-001] と同じ(CRLF → LF のみ)。
@@ -769,10 +802,12 @@ STATUS: Draft
 TAGS: structure-error
 TITLE: 構造エラーの種類
 STATEMENT: >>>
-ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``build`` ( ``build --check`` を含む)が拒否すること。
+ツールは次を構造エラーとして扱い、判定状態ではなく ``apply`` と ``map`` ( ``map --check`` を含む)が拒否すること。
 
 - ``satisfies`` が空のFeature
 - 未解決の ``use:`` (所属Featureに参照先の共通手順が無い)
+- ``statement`` があり ``title`` が無いRequirement
+- ``source`` と ``title`` の両方があるRequirement
 - ``targets`` が空の ``mode: automated``
 - 未知のフィールド
 - UIDの重複
@@ -821,7 +856,7 @@ STATUS: Draft
 TAGS: command
 TITLE: コマンド構成
 STATEMENT: >>>
-ツールは ``init`` 、 ``apply`` 、 ``build`` 、 ``status`` 、 ``review`` 、 ``bind`` 、 ``gui`` の7コマンドを持つこと。ファイルへの書き込みは ``apply`` 、 ``review`` 、 ``bind`` (と ``build`` の生成物、 ``init`` の初期化)に限り、状態の確認はすべて ``status`` で行う。
+ツールは ``init`` 、 ``apply`` 、 ``map`` 、 ``status`` 、 ``review`` 、 ``bind`` 、 ``gui`` の7コマンドを持つこと。ファイルへの書き込みは ``apply`` 、 ``review`` 、 ``bind`` (と ``map`` の生成物、 ``init`` の初期化)に限り、状態の確認はすべて ``status`` で行う。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -834,7 +869,7 @@ STATUS: Draft
 TAGS: command, review
 TITLE: 確認記録を書くコマンド
 STATEMENT: >>>
-確認記録( ``reviewed`` )を書くのは ``review`` だけとすること。 ``apply`` 、 ``build`` 、 ``bind`` は確認記録を書かない。
+確認記録( ``reviewed`` )を書くのは ``review`` だけとすること。 ``apply`` 、 ``map`` 、 ``bind`` は確認記録を書かない。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1028,29 +1063,45 @@ RELATIONS:
 
 [[SECTION]]
 MID: da4122aa1abe4dfa996d0d4620cfabbf
-TITLE: build
+TITLE: map
 
 [REQUIREMENT]
-MID: 9a6b951998f04ed194d31250fb1d4422
-UID: TKT-CMD-BUILD-001
+MID: 0e67d9e5e75847c6a5fe6d06211fdfe3
+UID: TKT-CMD-MAP-001
 STATUS: Draft
-TAGS: command, build
-TITLE: 生成と検査
+TAGS: command, map
+TITLE: 紐づけマップの生成
 STATEMENT: >>>
-``build`` は、TestCaseを生成し、構造エラー([LINK: TKT-SE-001])とStrictDocのMIDの不在([LINK: TKT-DM-EXT-002])を検査すること。対応するScenarioが無いTestCaseの生成物は、削除すること。構造エラーがあるときは、生成も削除もせず、構造エラーを報告して終了コード1を返すこと。 ``apply`` と ``review`` は、 ``build`` を呼ばないこと。生成物を作成・更新・削除したときは、生成物ごとに、そのパスと、作成・更新・削除のどれかを、結果に出力すること。
+``map`` は、紐づけマップを生成し、既存の紐づけマップが無い、または内容が違うときだけ書き込むこと。作成または更新したときは、そのパスと、作成・更新のどちらかを、結果に出力すること。構造エラー([LINK: TKT-SE-001])があるときは、何も書き込まず、構造エラーを報告して終了コード1を返すこと。
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-002
 
 [REQUIREMENT]
-MID: e9d55d1cd6624d068512433690262f3c
-UID: TKT-CMD-BUILD-002
+MID: 02f730aa53b04e8f9f2d1c4006dcf7bb
+UID: TKT-CMD-MAP-002
 STATUS: Draft
-TAGS: command, build, ci
-TITLE: build --check
+TAGS: command, map, ci
+TITLE: map --check
 STATEMENT: >>>
-``build --check`` は、生成物を書き込まずに検査し、既存の生成物との差分があれば終了コード1を返すこと。差分は、あるべき生成物が無い、内容が違う、対応するScenarioが無い生成物がある、のいずれかとする。見つけた差分は、生成物ごとに、そのパスと差分の種類を、結果に出力すること。構造エラーがあるときは、差分の検査をせず、構造エラーを報告して終了コード1を返すこと。
+``map --check`` は、何も書き込まずに検査し、紐づけマップが無い、または内容が違うときは、そのパスと、どちらであるかを結果に出力し、終了コード1を返すこと。構造エラーがあるときは、差分の検査をせず、構造エラーを報告して終了コード1を返すこと。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
+[REQUIREMENT]
+MID: e94c069ccdba4dbba2a14dd2a9571f44
+UID: TKT-CMD-MAP-003
+STATUS: Draft
+TAGS: command, map, apply, bind
+TITLE: applyとbindによる更新
+STATEMENT: >>>
+``apply`` と ``bind`` は、反映後の状態の紐づけマップが、既存のものと違う、または既存のものが無いときは、自分の書き込みとともに紐づけマップを書き込み、作成または更新したことを結果に出力すること。何も書き込まずに拒否するときは、紐づけマップも書き込まないこと。
+<<<
+RATIONALE: >>>
+紐づけを変えたコマンドが同時に更新すれば、更新を忘れてCIで止まることがない。 ``map`` は、ファイルを手で編集したあとと、マージのあとに使う。
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1101,7 +1152,7 @@ STATEMENT: >>>
 ``status --json`` は、要素と判定状態を、JSONで標準出力に出すこと。出力は次を満たし、形は ``spec/Formatting.md`` の「status --json の出力」に従うこと。
 
 - 要求、Feature、Scenario を、判定状態の有無にかかわらず、すべて1件ずつ出す。Bindingは、それが検証するScenarioの中に出す。
-- 各要素は、保存したファイルの項目、判定に使った値、判定状態を持つ。判定に使った値は、要求の本文( ``source`` を持つ要求では、MIDで引いたSTATEMENT)、Scenarioの展開後の手順、現在のfingerprintである。
+- 各要素は、保存したファイルの項目、判定に使った値、判定状態を持つ。``source`` を持つ要求の本文とタイトルには、MIDで引いたSTATEMENTとTITLEを出す。判定に使った値は、要求の本文、Scenarioの展開後の手順、現在のfingerprintである。
 - 要素間の関係は、UIDで表す。
 - 判定状態は、理由を、決まった語の項目として持つ。
 - 構造エラーがあるときは、要素を出さず、構造エラーごとに、ファイルのパスとメッセージを出す。
@@ -1289,7 +1340,7 @@ STATEMENT: >>>
 - 検証先を読めない([LINK: TKT-CMD-005])
 <<<
 RATIONALE: >>>
-宣言した直後に ``binding_stale`` になるBindingを、書かせない。保存済みのファイルの不備は構造エラー([LINK: TKT-SE-001])で、 ``build`` と ``status`` が報告する。
+宣言した直後に ``binding_stale`` になるBindingを、書かせない。保存済みのファイルの不備は構造エラー([LINK: TKT-SE-001])で、 ``map`` と ``status`` が報告する。
 <<<
 RELATIONS:
 - TYPE: Parent

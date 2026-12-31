@@ -1,0 +1,10 @@
+case_uid: 01MB724G6V1YTX9THKMWF1Q9YX
+case_revision: 84724455804b93bacbc12a3d4f2f617ba395d4bc0078f820078fc991d5cacebd
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: rejected-apply-leaves-map-alone
+title: 拒否された apply は、紐づけマップを変えない
+steps:
+- 反映後に構造エラーになる入力を用意する
+- それを apply で登録する
+results:
+- 紐づけマップも、ほかのファイルも変わらない

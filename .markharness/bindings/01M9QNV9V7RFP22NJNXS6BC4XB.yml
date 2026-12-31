@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V7RFP22NJNXS6BC4XB
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn building_twice_changes_nothing_the_second_time(

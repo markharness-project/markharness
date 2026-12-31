@@ -1,0 +1,12 @@
+case_uid: 01MB724G6T4C1ZZWYR65HN9PQ2
+case_revision: bfe017fd72f103088dcb96b85574e06d180194af6a7996703f75117aeb509699
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: map-tells-where-to-read-source-files
+title: 紐づけマップは、正本のファイルの探し方を示す
+steps:
+- map を実行する
+results:
+- 要求・Feature・Scenario のファイルを、表示ID から探す方法が載る
+- source を持つ要求の本文を、MID で StrictDoc の文書から探す方法が載る
+- use の中身が、同じディレクトリの feature.yml の procedures にあることが載る
+- 確認の状態は status で見ることが載る

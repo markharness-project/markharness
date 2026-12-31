@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V73JX8DA22A4FD1A4G
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn build_writes_a_test_case_with_the_common_steps_expanded(

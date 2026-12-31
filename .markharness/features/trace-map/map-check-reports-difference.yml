@@ -1,0 +1,10 @@
+uid: 01MB724G6TJ1RXFN4RNYTFHQWP
+id: map-check-reports-difference
+title: map --check は、古い紐づけマップで止まる
+authored_by: ai
+steps:
+- 紐づけマップを削除する、または手で書き換える
+- use: map-check
+results:
+- 無いことと、内容が違うことのどちらかと、そのパスを、結果に出力する
+- 書き込まずに終了コード1を返す

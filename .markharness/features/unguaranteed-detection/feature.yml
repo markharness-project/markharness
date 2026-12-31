@@ -25,8 +25,8 @@ procedures:
   - --target を付けて bind --mode manual を実行する
   bind-no-mode:
   - --mode を付けずに bind を実行する
-  build:
-  - build を実行する
+  map:
+  - map を実行する
   status:
   - status を実行する
   status-fail-on-unguaranteed:

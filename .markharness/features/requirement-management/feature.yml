@@ -3,7 +3,7 @@ id: requirement-management
 title: 要求の状態・出典・不明点の管理と未充足検知
 authored_by: ai
 description: |
-  利用者は、`apply` で、要求の状態・出典・不明点を管理する。
+  利用者は、`apply` で、要求のタイトル・状態・出典・不明点を管理する。
   `status` は、満たす機能が無い `accepted` の要求を、`unsatisfied` と判定する。
   不明点を残したまま `accepted` にした要求は、参考情報の `accepted_with_unknowns` として示す。
 satisfies:

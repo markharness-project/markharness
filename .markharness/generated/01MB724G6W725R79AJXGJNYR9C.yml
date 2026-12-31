@@ -1,0 +1,13 @@
+case_uid: 01MB724G6W725R79AJXGJNYR9C
+case_revision: a0135c6ead2e14083c45d60424465f3881d332182eb0114d89360bd7f2332fee
+feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+id: statement-without-title-is-rejected
+title: statement があり title の無い要求は、構造エラーになる
+steps:
+- statement があり title の無い、新しい要求を用意する
+- それを apply で登録する
+- 保存した要求から title を消す
+- status を実行する
+results:
+- apply が構造エラーで拒否し、何も書き込まない
+- status が構造エラーを報告し、終了コード1を返す

@@ -7,9 +7,9 @@ steps:
 - use: status
 - 正しい入力を用意する
 - use: apply
-- use: build
+- use: map
 results:
-- apply と build が構造エラーで拒否する
+- apply と map が構造エラーで拒否する
 - status が終了コード1を返す
 reviewed:
   by: M.Yusuke

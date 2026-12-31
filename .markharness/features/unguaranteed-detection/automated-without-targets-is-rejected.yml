@@ -4,10 +4,10 @@ title: targets の無い mode automated は拒否する
 authored_by: ai
 steps:
 - 保存した Binding を、mode automated で targets を空にする
-- use: build
+- use: map
 - use: bind-automated-no-target
 results:
-- build が構造エラーで拒否する
+- map が構造エラーで拒否する
 - bind は何も書かず、終了コード2で拒否する
 reviewed:
   by: M.Yusuke

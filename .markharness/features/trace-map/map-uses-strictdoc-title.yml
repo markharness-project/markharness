@@ -1,0 +1,10 @@
+uid: 01MB724G6T18X45KBR3X6JWJJ8
+id: map-uses-strictdoc-title
+title: source を持つ要求は、StrictDoc の TITLE で載る
+authored_by: ai
+steps:
+- source.mid で、TITLE のある StrictDoc の要求と、TITLE の無い StrictDoc の要求を指す
+- use: map
+results:
+- TITLE のある要求は、その TITLE がタイトルとして載る
+- TITLE の無い要求は、表示ID だけで載る

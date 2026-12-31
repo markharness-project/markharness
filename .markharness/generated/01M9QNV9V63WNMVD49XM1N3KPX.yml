@@ -1,5 +1,5 @@
 case_uid: 01M9QNV9V63WNMVD49XM1N3KPX
-case_revision: cbd87c6aa3932cc4423740d49130807df9ffc07308861e505c2cb80127ae7785
+case_revision: c129e54ed45fae6a68d1b86599976b68e83f7a2ab79f6b64f42db5c12d7ac238
 feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
 id: empty-keyword-or-repeated-pair-is-rejected
 title: 空の keyword や、重複する検証先を拒否する
@@ -7,7 +7,7 @@ steps:
 - --target に、空の keyword を指定する、または同じ path と keyword の組を2回指定する
 - bind --mode automated --target <path>#<keyword> を実行する
 - 保存した Binding を、同じようにする
-- build を実行する
+- map を実行する
 results:
 - bind が何も書かず、終了コード2を返す
-- 保存済みのファイルなら、build が構造エラーで拒否する
+- 保存済みのファイルなら、map が構造エラーで拒否する

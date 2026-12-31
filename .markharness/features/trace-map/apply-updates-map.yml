@@ -1,0 +1,11 @@
+uid: 01MB724G6VMRC4C5WAGDGJ9EDW
+id: apply-updates-map
+title: apply は、紐づけマップも更新する
+authored_by: ai
+steps:
+- 紐づけを変える入力を用意する
+- use: apply
+- use: map-check
+results:
+- apply が、紐づけマップを更新したことを、結果に出力する
+- map --check が終了コード0を返す

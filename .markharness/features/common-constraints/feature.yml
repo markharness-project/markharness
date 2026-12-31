@@ -18,8 +18,8 @@ procedures:
   - それを apply で登録する
   bind:
   - bind を実行する
-  build:
-  - build を実行する
+  map:
+  - map を実行する
   review:
   - review を実行する
   status:

@@ -81,19 +81,6 @@ RELATIONS:
   VALUE: TKT-DM-REQ-001
 
 [REQUIREMENT]
-MID: b86478837f66406f8a0b361b08bc81f9
-UID: TKT-L3-002
-STATUS: Draft
-TAGS: l3
-TITLE: TestCaseの配置
-STATEMENT: >>>
-TestCaseは ``generated/<case_uid>.yml`` に生成し、リポジトリにコミットすること。 ``build`` が生成・削除・差分の検査の対象にするのは、ファイル名が ``<26文字の大文字のULID>.yml`` に当たる生成物だけとし、それ以外のファイル( ``.keep`` を含む)は変えないこと。
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: TKT-DM-TC-001
-
-[REQUIREMENT]
 MID: cf814e1a2f0747dcb5fee4c108e3b631
 UID: TKT-L3-003
 STATUS: Draft
@@ -146,7 +133,8 @@ STATEMENT: >>>
 ツールが使うファイルは、コマンドを実行したディレクトリの直下の ``.markharness/`` に置くこと。 ``.markharness/`` を置くディレクトリを、プロジェクトルートとする。 ``init`` は、次を作成すること。
 
 - ``config.yml`` ( ``schema_version: 1`` を持つ)
-- ``requirements/`` 、 ``features/`` 、 ``bindings/`` 、 ``generated/``
+- ``requirements/`` 、 ``features/`` 、 ``bindings/``
+- 要素が1つも無い状態の紐づけマップ
 
 ``init`` が作成する各ディレクトリには、空のままでもGitなどの管理に残るよう、空のファイル ``.keep`` を置くこと。読み込みでは、 ``spec/Formatting.md`` に定めた名前に合わないファイル( ``.keep`` を含む)を、読まずに無視すること。
 
@@ -195,7 +183,7 @@ STATUS: Draft
 TAGS: l3
 TITLE: StrictDocの要求の読み取り
 STATEMENT: >>>
-StrictDocの要求は、 ``strictdoc export --formats json`` の出力から、MIDで引くこと。照合に使う値は、JSONの ``STATEMENT`` の値とし、末尾の改行を除かずに、 [LINK: TKT-L3-005] のfingerprintの規則に従うこと。
+StrictDocの要求は、 ``strictdoc export --formats json`` の出力から、MIDで引くこと。照合に使う値は、JSONの ``STATEMENT`` の値とし、末尾の改行を除かずに、 [LINK: TKT-L3-005] のfingerprintの規則に従うこと。タイトルは、JSONの ``TITLE`` の値とすること。
 <<<
 RATIONALE: >>>
 JSONの出力はソースのパスを持たないので、パスは参照に使わない。
@@ -203,3 +191,16 @@ JSONの出力はソースのパスを持たないので、パスは参照に使�
 RELATIONS:
 - TYPE: Parent
   VALUE: TKT-DM-EXT-001
+
+[REQUIREMENT]
+MID: 9513789658004bc2802c61226bfebc15
+UID: TKT-L3-010
+STATUS: Draft
+TAGS: l3
+TITLE: 紐づけマップの配置
+STATEMENT: >>>
+紐づけマップは、Markdownのファイル ``trace-map.md`` として、管理ディレクトリの直下に置き、リポジトリにコミットすること。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-DM-MAP-001

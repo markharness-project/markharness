@@ -1,0 +1,11 @@
+uid: 01MB724G6TAGEFKQE9FT0WXQQE
+id: structure-error-stops-map
+title: 構造エラーがあると、map は書き込みも差分の検査もしない
+authored_by: ai
+steps:
+- 構造エラーを作り、紐づけマップを手で書き換える
+- use: map
+- use: map-check
+results:
+- 紐づけマップを変えず、差分も出力しない
+- 構造エラーを報告して終了コード1を返す

@@ -78,7 +78,7 @@ markharness は、要求・機能・テスト知識・検証手段の対応を�
 [TEXT]
 MID: 6e89e8a8e3404908a0775b61eaeac13c
 STATEMENT: >>>
-入力は、利用者が書くYAMLである。要求の本文は、StrictDoc の要求ファイルを参照して持つこともできる。出力は、生成物(TestCase)と、状態の一覧(``status``)である。
+入力は、利用者が書くYAMLである。要求の本文は、StrictDoc の要求ファイルを参照して持つこともできる。出力は、生成物(紐づけマップ)と、状態の一覧(``status``)である。
 <<<
 
 [[/SECTION]]
@@ -94,7 +94,7 @@ STATEMENT: >>>
 - **YAML:** 永続エンティティ(Requirement、Feature、Scenario、Binding)の形式。
 - **StrictDoc:** 要求の正本として参照できる外部ツール。要求は MID(識別子)で指し、``strictdoc export --formats json`` の出力から引く。
 - **markharness-gui:** 確認待ちの要素をブラウザで見て、確認を記録する、別の実行ファイル。``gui`` が起動する。
-- **CI:** ``build --check`` と ``status --fail-on`` を実行し、確認漏れを止める。
+- **CI:** ``map --check`` と ``status --fail-on`` を実行し、確認漏れを止める。
 <<<
 
 [[/SECTION]]
@@ -112,13 +112,13 @@ STATEMENT: >>>
        |  apply / bind / review
        v
    [永続エンティティ: Requirement ← Feature ← Scenario、Binding]  (YAML、Git管理)
-       |  build
+       |  map(apply と bind も更新する)
        v
-   [生成物: TestCase]  (コミットして差分レビューする)
+   [生成物: 紐づけマップ]  (コミットし、ツールを実行できない場でも読む)
 
    [status]  永続エンティティ + 確認記録 + 検証先ファイル  →  判定状態 (読み取り専用)
 
-   [CI]  build --check、status --fail-on  →  PRを止める
+   [CI]  map --check、status --fail-on  →  PRを止める
 
 紐づけは「要求 ← 機能 ← 保証」の1本道である。Feature が満たす要求を指し、Scenario が所属する Feature を保証する。確認を持つのは Feature と Scenario で、それぞれ1つ上の段との対応を確認する。
 <<<
@@ -132,7 +132,7 @@ TITLE: コマンドの処理
 [TEXT]
 MID: af3b8c3abe5343ee9de9a60dad909211
 STATEMENT: >>>
-コマンドは7つで、ファイルへの書き込みは ``apply``、``review``、``bind``(と ``build`` の生成物、``init`` の初期化)に限る。状態の確認は、すべて ``status`` で行う。確認記録(``reviewed``)を書くのは ``review`` だけである。
+コマンドは7つで、ファイルへの書き込みは ``apply``、``review``、``bind``(と ``map`` の生成物、``init`` の初期化)に限る。状態の確認は、すべて ``status`` で行う。確認記録(``reviewed``)を書くのは ``review`` だけである。
 <<<
 
 [[SECTION]]
@@ -151,13 +151,13 @@ STATEMENT: >>>
 
 [[SECTION]]
 MID: de95aba7afbb4af09552257684ff9b02
-TITLE: build と status
+TITLE: map と status
 
 [TEXT]
 MID: 444bbd214ff4490e9b7ce49d4030a28b
 STATEMENT: >>>
-- **build:** 共通手順を展開した TestCase を決定的に生成し、構造エラーを検査する。``--check`` は、書き込まずに既存の生成物との差分を検出する。``generated/`` のうち、ファイル名が ULID に当たるものだけを扱う。
-- **status:** 要求ごとの機能、機能ごとの保証を一覧し、判定状態を出す。``--fail-on`` で、指定した状態があれば終了コード1を返す。``--json`` で、全要素と判定状態を JSON で出す。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。TestCase は読まず、Scenario から ``case_revision`` を計算し直す。
+- **map:** 紐づけマップを決定的に生成する。``--check`` は、書き込まずに既存の紐づけマップとの差分を検出する。``apply`` と ``bind`` も、反映後の状態から同じ紐づけマップを作り、自分の ``Plan`` に入れる。
+- **status:** 要求ごとの機能、機能ごとの保証を一覧し、判定状態を出す。``--fail-on`` で、指定した状態があれば終了コード1を返す。``--json`` で、全要素と判定状態を JSON で出す。保存されたファイルに構造エラーがあれば、それを報告して終了コード1を返す。紐づけマップは読まない。
 <<<
 
 [[/SECTION]]
@@ -171,7 +171,7 @@ TITLE: データの持ち方
 [TEXT]
 MID: 9ffadea38b874f479495e54a0f1a5e2c
 STATEMENT: >>>
-永続エンティティは、Requirement、Feature、Scenario、Binding の4種類のYAMLだけである。TestCase は生成物、確認状態は計算値で、どちらも手で編集しない。すべての参照は不変の UID で行い、人が読む表示IDは変更できる。そのため、rename や移動をしても、確認と紐づけは切れない。
+永続エンティティは、Requirement、Feature、Scenario、Binding の4種類のYAMLだけである。紐づけマップは生成物、確認状態は計算値で、どちらも手で編集しない。すべての参照は不変の UID で行い、人が読む表示IDは変更できる。そのため、rename や移動をしても、確認と紐づけは切れない。
 <<<
 
 [[SECTION]]
@@ -193,7 +193,7 @@ TITLE: 共通手順
 [TEXT]
 MID: f02c137ecaec49aba65270a610a6ab4b
 STATEMENT: >>>
-Feature は名前付きの共通手順を持てる。共通手順は、同じ Feature の Scenario からだけ参照でき、入れ子にはできない。TestCase の生成時に展開する。
+Feature は名前付きの共通手順を持てる。共通手順は、同じ Feature の Scenario からだけ参照でき、入れ子にはできない。``case_revision`` の計算と、``status --json`` の出力のときに展開する。
 <<<
 
 [[/SECTION]]
@@ -245,7 +245,7 @@ TITLE: 外部ツールとの連携
 [TEXT]
 MID: 2834260116104cfaae9b5cefaa3ed199
 STATEMENT: >>>
-要求の正本を StrictDoc に置く場合、Requirement は MID で要求を指す。照合には、``strictdoc export --formats json`` の出力から、MID で特定した要求の STATEMENT を使う。MID が見つからなければ、構造エラーにする。StrictDoc を実行できなければ、終了コード2にする。StrictDoc 側の要求同士の親子関係は取り込まない。
+要求の正本を StrictDoc に置く場合、Requirement は MID で要求を指す。照合には、``strictdoc export --formats json`` の出力から、MID で特定した要求の STATEMENT を使う。タイトルには、同じ要求の TITLE を使う。MID が見つからなければ、構造エラーにする。StrictDoc を実行できなければ、終了コード2にする。StrictDoc 側の要求同士の親子関係は取り込まない。
 
 ``strictdoc export`` は、プロジェクトルートで実行する。対象にする文書は、StrictDoc 自身の設定(ルートの ``strictdoc_config.py``)が決める。markharness の設定ファイルには、StrictDoc の対象パスを持たせない。JSON は OS の一時ディレクトリに出力し、読んだあとに捨てるので、作業ツリーを汚さない。
 
@@ -261,7 +261,7 @@ TITLE: 運用
 [TEXT]
 MID: 5ad116db5966490fb103e92eb5b2d62d
 STATEMENT: >>>
-開発者(AI を含む)が知識と実装を書き、レビュアーが ``review`` で確認を記録し、責任者が最後に判断する(GitHub では PR の approve)。確認記録を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にする。approve は最後の push の後に行い、その後の push で承認が失効する設定にする。これらはチーム運用の推奨で、1人では省いてよい。CI は ``build --check`` と ``status --fail-on`` を実行する。
+開発者(AI を含む)が知識と実装を書き、レビュアーが ``review`` で確認を記録し、責任者が最後に判断する(GitHub では PR の approve)。確認記録を含むファイル、要求ファイル、Feature ファイル、Binding ファイルは、CODEOWNERS で責任者を所有者にする。approve は最後の push の後に行い、その後の push で承認が失効する設定にする。これらはチーム運用の推奨で、1人では省いてよい。CI は ``map --check`` と ``status --fail-on`` を実行する。
 <<<
 
 [[/SECTION]]
@@ -279,11 +279,11 @@ STATEMENT: >>>
 - **fingerprint:** fingerprint と ``case_revision`` を算出する唯一の場所。算出方法は L3([LINK: TKT-L3-003]、[LINK: TKT-L3-004]、[LINK: TKT-L3-005])に従う。
 - **workspace:** ``.markharness/`` をファイルシステムから読み、``Workspace`` にする。
 - **git:** 検証先について Git を実行する。検証先を ``git add`` が格納する形で取り、Git の除外設定で除かれるかを判定する。``cli`` から呼ばれる。
-- **strictdoc:** StrictDoc を実行し、要求の本文を得る。``check`` から呼ばれる。
-- **validate、expand:** ``Workspace`` の要素を受け取る純粋関数。構造エラーの検査と、共通手順の展開(TestCase の生成)を行う。
-- **check:** ``Workspace`` を、検査済みの ``Checked`` にする。validate と expand を通し、``strictdoc`` を呼んで要求の本文を得る。``strictdoc`` を呼ぶのは、StrictDoc から本文を取る要求があるときだけである。構造エラーが1つでもあれば、``Checked`` を作らない。``Checked`` では、Scenario は Feature の下にあり、要求は本文を持ち、Scenario の手順は展開済みである。
+- **strictdoc:** StrictDoc を実行し、要求の本文とタイトルを得る。``check`` から呼ばれる。
+- **validate、expand:** ``Workspace`` の要素を受け取る純粋関数。構造エラーの検査と、共通手順の展開を行う。
+- **check:** ``Workspace`` を、検査済みの ``Checked`` にする。validate と expand を通し、``strictdoc`` を呼んで要求の本文とタイトルを得る。``strictdoc`` を呼ぶのは、StrictDoc から本文を取る要求があるときだけである。構造エラーが1つでもあれば、``Checked`` を作らない。``Checked`` では、Scenario は Feature の下にあり、要求は本文を持ち、Scenario の手順は展開済みである。
 - **judge:** ``Checked`` と、``git`` が取った検証先の内容を受け取る純粋関数。判定状態を計算する。
-- **plan:** ``init``、``apply``、``review``、``bind``、``build`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``check`` で検査するのは ``apply`` だけで、構造エラーがあれば ``Plan`` を書かない。``--check`` は ``build`` にあり、``Plan`` を書かずに差分の有無を返す。``bind`` は、``git`` が取った検証先の内容を受け取る。``review`` は、``--by`` が無いとき、``git`` を通さずに ``git config user.name`` を自分で実行し、確認者の名前を読む。
+- **plan:** ``init``、``apply``、``review``、``bind``、``map`` が、``Plan``(書き込みと削除の一覧)を返す。反映後の状態を ``check`` で検査するのは ``apply`` だけで、構造エラーがあれば ``Plan`` を書かない。``--check`` は ``map`` にあり、``Plan`` を書かずに差分の有無を返す。``bind`` は、``git`` が取った検証先の内容を受け取る。``review`` は、``--by`` が無いとき、``git`` を通さずに ``git config user.name`` を自分で実行し、確認者の名前を読む。
 - **exec:** ``Plan`` を書く唯一の場所。一時ファイルに書いてから置き換える。
 - **gui:** ``markharness-gui`` を探して起動し、その終了コードを返す。ファイルに書かないので、``Plan`` を返さない。
 - **cli:** 引数の解釈と終了コードへの変換。構造エラーは終了コード1、入力不正は2にする。
@@ -309,6 +309,7 @@ STATEMENT: >>>
 - ADR 0008: 要件定義書を一次資料とし、旧設計書を置かない
 - ADR 0009: ``status --json`` に、判定状態と、判定に使った内容をまとめて出す
 - ADR 0010: テストの変更の解消に、人の確認を要する
+- ADR 0011: TestCase を廃止し、本文を持たない紐づけマップを生成する
 
 <<<
 

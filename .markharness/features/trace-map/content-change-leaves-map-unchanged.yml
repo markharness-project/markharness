@@ -1,0 +1,10 @@
+uid: 01MB724G6TVHWF43G7AG2FXTZF
+id: content-change-leaves-map-unchanged
+title: 本文・確認記録・検証先の中身を変えても、紐づけマップは変わらない
+authored_by: ai
+steps:
+- use: map
+- 要求の本文、機能仕様、Scenario の手順と期待結果、確認記録、検証先のファイルの中身を変える
+- use: map-check
+results:
+- 差分が無く、終了コード0を返す

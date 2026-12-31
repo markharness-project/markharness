@@ -1,0 +1,26 @@
+uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: trace-map
+title: 紐づけマップの生成と差分検証
+authored_by: ai
+description: |
+  利用者は、紐づけマップで、要求から検証先までの紐づけを、1ファイルで読む。ツールを実行できない場でも読める。
+  紐づけマップは、本文と判定状態を載せず、正本のファイルの探し方を示す。
+  `apply` と `bind` は、紐づけの変更とともに、紐づけマップを更新する。
+  手で編集したあとやマージのあとは、`map` で作り直す。
+  `map --check` は、古い紐づけマップを検出する。CI で使える。
+satisfies:
+- 01MB724G6R5ZF10E7VVWPXD1N2
+- 01MB724G6RPR15BEBBJY53ASPT
+- 01MB724G6RP3AGQK0NHE5Z393V
+- 01MB724G6RA6T04WQ9AY0H6N3E
+- 01MB724G6RGCEK24TQ7HZTRZ6F
+- 01MB724G6RZER2D5CH9ZAJGECJ
+procedures:
+  apply:
+  - それを apply で登録する
+  bind:
+  - その Scenario に、bind で検証手段を宣言する
+  map:
+  - map を実行する
+  map-check:
+  - map --check を実行する

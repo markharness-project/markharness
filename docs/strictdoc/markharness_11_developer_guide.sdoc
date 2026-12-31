@@ -106,7 +106,7 @@ MID: 5e23623c79bb4c8c9cef1e2c4afac5d2
 STATEMENT: >>>
 仕様の決定から実装までは、次の流れで進めること。人にも AI にも適用する。
 
-1. 仕様を決める。決めた内容は、一次資料(要件定義書 [LINK: MH-L1] 〜 [LINK: MH-L3]、用語集、ADR)に書く。受け入れ条件は、Scenario として ``apply`` で書き、人が ``review`` する。どちらも、機能のブランチにコミットする。Feature か Scenario を変えたら ``build`` を実行し、変わった生成物を、その変更と同じコミットに入れる。実装中に変えたときも、同じようにする。
+1. 仕様を決める。決めた内容は、一次資料(要件定義書 [LINK: MH-L1] 〜 [LINK: MH-L3]、用語集、ADR)に書く。受け入れ条件は、Scenario として ``apply`` で書き、人が ``review`` する。どちらも、機能のブランチにコミットする。紐づけマップが変わったら、その変更と同じコミットに入れる。 ``.markharness/`` のファイルを手で編集したとき、StrictDoc の要求の TITLE を変えたとき、 ``main`` を取り込んだときは、 ``map`` を実行する。実装中に変えたときも、同じようにする。
 2. 実装の前に、作業メモを作る。作業メモは、仕様と、縦に切ったチケットである。チケットは、最後まで通る狭い道を1つ作り、単独で確かめられる大きさにする。作業メモは、commit しない。
 3. 作業メモに、一次資料の内容を書き写さない。仕様は、要件定義書の UID を指す。チケットの受け入れ基準は、Scenario の表示IDで書く。
 4. チケットが指す要件定義書の UID ごとに、Requirement として登録済みかを確かめる。登録されていなければ、実装の前に ``apply`` で登録し、満たす Feature の ``satisfies`` に入れる。実装中に要件定義書へ要求を足したときも、同じように登録する。
@@ -167,20 +167,19 @@ TITLE: 公開 API
 [TEXT]
 MID: 4d89adcfeec14e449fc121bc9eae9588
 STATEMENT: >>>
-公開 API は、次の8つとすること。
+公開 API は、次の7つとすること。
 
 - コマンド、引数、判定状態の名前、終了コード
 - 保存するファイル(Requirement、Feature、Scenario、Binding)と、 ``config.yml`` の ``schema_version``
 - fingerprint と ``case_revision`` の計算方法
 - ``apply`` の入力ファイルの形
 - ``status --json`` の出力の形
-- ``build`` が生成する TestCase
 - ``gui`` が ``markharness-gui`` を探す順と、渡す環境変数
 - 対応する StrictDoc の版
 
-人向けの出力( ``status`` の表、エラー文、ヘルプ)は、公開 API に含めない。
+人向けの出力( ``status`` の表、紐づけマップ、エラー文、ヘルプ)は、公開 API に含めない。
 
-理由: 機械が読む出力は ``status --json`` と終了コードである。人向けの文言まで約束すると、文言を直すたびに破壊的変更になる。fingerprint と ``case_revision`` の計算方法は、ファイルの形を変えずに、過去の確認記録を無効にするため、公開 API に含める。TestCase は、別のツールが読む可能性があるため、含める。 ``gui`` の項目は、markharness-gui が頼るため、含める。
+理由: 機械が読む出力は ``status --json`` と終了コードである。人向けの文言まで約束すると、文言を直すたびに破壊的変更になる。fingerprint と ``case_revision`` の計算方法は、ファイルの形を変えずに、過去の確認記録を無効にするため、公開 API に含める。``gui`` の項目は、markharness-gui が頼るため、含める。
 <<<
 
 [[/SECTION]]
@@ -201,11 +200,11 @@ STATEMENT: >>>
 
 - 公開 API の項目を変える、または消す。
 - 判定状態を足す。理由: CI の ``--fail-on`` に新しい状態が無いと、その状態を黙って見逃す。
-- 保存するファイルと TestCase に、項目を足す。省略できる項目も含む。理由: markharness は未知の項目を拒否するので、古い版で読めなくなる。
+- 保存するファイルに、項目を足す。省略できる項目も含む。理由: markharness は未知の項目を拒否するので、古い版で読めなくなる。
 - fingerprint と ``case_revision`` の計算方法を変える。
 - 対応する StrictDoc の版を上げる。
 
-保存するファイルの形を壊すときは、 ``schema_version`` も上げること。
+``schema_version`` は、0.x の間は ``1`` のまま変えないこと。1.0.0 からは、保存するファイルの形を壊すときに上げること。
 
 ``status --json`` の ``format_version`` は、0.x の間は ``0`` のまま変えないこと。1.0.0 で ``1`` にし、そのあとは、 ``status --json`` の形を壊す変更と、判定状態を足す変更のときに上げること。
 
@@ -305,12 +304,12 @@ MID: c751724c412b46cdba17cbfc3fa4e5a3
 STATEMENT: >>>
 CI は、次の2つを実行すること。
 
-- ``markharness build --check`` で、Feature や Scenario と食い違う生成物を止める。
+- ``markharness map --check`` で、紐づけと食い違う紐づけマップを止める。
 - ``markharness status --fail-on`` で、確認漏れを止める。
 
 ``status --fail-on`` で拒否する状態は、 ``unreviewed`` 、 ``suspect`` 、 ``dangling`` 、 ``unsatisfied`` 、 ``unguaranteed`` 、 ``binding_stale`` の6状態すべてとすること。
 
-``build --check`` を実行する理由: ``status`` は生成物を見ないので、古い TestCase や、欠けた TestCase を見つけられない。
+``map --check`` を実行する理由: ``status`` は紐づけマップを見ないので、古い紐づけマップを見つけられない。
 
 ``status --fail-on`` を実行する理由: 承認の有無に頼らず、確認の記録が無い変更や、確認のあとに変わった変更を、マージの前に見つけるため。1人で運用するときも同じである。
 <<<

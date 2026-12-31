@@ -1,0 +1,10 @@
+uid: 01MB724G6WD16C389XKEJC81J4
+id: init-creates-empty-map
+title: init は、空の紐づけマップを作る
+authored_by: ai
+steps:
+- use: init
+- use: map-check
+results:
+- .markharness/trace-map.md を作る
+- map --check が終了コード0を返す

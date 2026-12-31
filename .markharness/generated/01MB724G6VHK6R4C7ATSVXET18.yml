@@ -1,0 +1,12 @@
+case_uid: 01MB724G6VHK6R4C7ATSVXET18
+case_revision: 26ef4b89c06c121e5819ead2fc2f0a36408b5ce0825c6c78711ef09741ea8000
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: bind-updates-map
+title: bind は、紐づけマップも更新する
+steps:
+- Binding の無い Scenario を用意する
+- その Scenario に、bind で検証手段を宣言する
+- map --check を実行する
+results:
+- bind が、紐づけマップを更新したことを、結果に出力する
+- map --check が終了コード0を返す

@@ -1,0 +1,11 @@
+case_uid: 01MB724G6XC7B7K06D3Q0BMGTE
+case_revision: 181fe45638ed32cab022e226ea5286d02cc8fabc9518ffbeb3c3fea4574c2e9f
+feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
+id: requirement-title-change-keeps-review
+title: 要求の title を変えても、Feature は確認済みのまま
+steps:
+- 確認済みの Feature が満たす要求の、title だけを変える入力を用意する
+- それを apply で登録する
+- status を実行する
+results:
+- その Feature に判定状態が付かない

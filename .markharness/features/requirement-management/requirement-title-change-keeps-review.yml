@@ -1,0 +1,10 @@
+uid: 01MB724G6XC7B7K06D3Q0BMGTE
+id: requirement-title-change-keeps-review
+title: 要求の title を変えても、Feature は確認済みのまま
+authored_by: ai
+steps:
+- 確認済みの Feature が満たす要求の、title だけを変える入力を用意する
+- use: apply
+- use: status
+results:
+- その Feature に判定状態が付かない

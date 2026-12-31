@@ -1,0 +1,10 @@
+uid: 01MB724G6T1ZQQ4W1NJKGJR2VZ
+id: map-writes-missing-or-differing-map
+title: map は、無い、または違う紐づけマップを書く
+authored_by: ai
+steps:
+- 紐づけマップを削除する、または手で書き換える
+- use: map
+results:
+- 正しい内容の .markharness/trace-map.md を書く
+- 作成と更新のどちらかと、そのパスを、結果に出力する

@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V7QMPR0RFPYDDDCWHG
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn files_that_are_not_ulid_named_are_neither_changed_nor_reported(

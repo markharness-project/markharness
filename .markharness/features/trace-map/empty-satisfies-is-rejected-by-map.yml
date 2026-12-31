@@ -1,0 +1,9 @@
+uid: 01MB724G6VSGAVDYJDW0G3RMF0
+id: empty-satisfies-is-rejected-by-map
+title: satisfies が空の Feature があると、map が拒否する
+authored_by: ai
+steps:
+- 保存した Feature の satisfies を空にする
+- use: map
+results:
+- map が構造エラーで拒否する

@@ -6,10 +6,10 @@ steps:
 - steps または results が空の Scenario、空・空白だけの要素を含む Scenario、または参照先の名前が空の use を含む Scenario を用意する
 - use: apply
 - 保存した Scenario を、同じように変える
-- use: build
+- use: map
 - use: status
 results:
-- apply と build が構造エラーで拒否する
+- apply と map が構造エラーで拒否する
 - status が終了コード1を返す
 reviewed:
   by: M.Yusuke

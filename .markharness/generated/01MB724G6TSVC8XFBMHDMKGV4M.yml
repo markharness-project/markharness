@@ -1,0 +1,11 @@
+case_uid: 01MB724G6TSVC8XFBMHDMKGV4M
+case_revision: fb248b881d332796ab09697a4dd78fb5a244f40a82be5c50760c09dac4301588
+feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: map-shows-missing-links
+title: 紐づけマップは、無い紐づけも示す
+steps:
+- 満たす Feature が無い要求、Scenario が無い Feature、Binding が無い Scenario、mode が manual の Scenario、存在しない要求を指す Feature を用意する
+- map を実行する
+results:
+- どれも省かれず、紐づけが無いこと、または manual であることが分かる
+- 存在しない要求は、UID で載る

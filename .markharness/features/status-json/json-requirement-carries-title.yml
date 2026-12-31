@@ -1,0 +1,11 @@
+uid: 01MB724G6X9Z0WAMZFCJ8PJGGN
+id: json-requirement-carries-title
+title: 要求はタイトルを持つ
+authored_by: ai
+steps:
+- statement を持つ要求と、TITLE のある StrictDoc の要求を指す要求と、TITLE の無い StrictDoc の要求を指す要求を用意する
+- use: status-json
+results:
+- statement を持つ要求の title は、ファイルの title と同じである
+- TITLE のある要求の title は、MID で引いた TITLE と同じである
+- TITLE の無い要求の title は null である

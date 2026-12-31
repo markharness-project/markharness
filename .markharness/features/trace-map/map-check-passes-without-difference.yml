@@ -1,0 +1,9 @@
+uid: 01MB724G6T0Q5CFFKRTEGZ2W56
+id: map-check-passes-without-difference
+title: 差分が無ければ、map --check は成功する
+authored_by: ai
+steps:
+- use: map
+- use: map-check
+results:
+- 終了コード0を返す

@@ -1,0 +1,11 @@
+uid: 01MB724G6VHK6R4C7ATSVXET18
+id: bind-updates-map
+title: bind は、紐づけマップも更新する
+authored_by: ai
+steps:
+- Binding の無い Scenario を用意する
+- use: bind
+- use: map-check
+results:
+- bind が、紐づけマップを更新したことを、結果に出力する
+- map --check が終了コード0を返す

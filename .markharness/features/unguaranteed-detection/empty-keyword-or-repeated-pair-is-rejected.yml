@@ -6,10 +6,10 @@ steps:
 - --target に、空の keyword を指定する、または同じ path と keyword の組を2回指定する
 - use: bind-automated
 - 保存した Binding を、同じようにする
-- use: build
+- use: map
 results:
 - bind が何も書かず、終了コード2を返す
-- 保存済みのファイルなら、build が構造エラーで拒否する
+- 保存済みのファイルなら、map が構造エラーで拒否する
 reviewed:
   by: M.Yusuke
   case_revision: cbd87c6aa3932cc4423740d49130807df9ffc07308861e505c2cb80127ae7785
