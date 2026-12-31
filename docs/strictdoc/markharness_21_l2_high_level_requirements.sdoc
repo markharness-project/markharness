@@ -309,7 +309,7 @@ STATUS: Draft
 TAGS: data-model, binding
 TITLE: Bindingファイル
 STATEMENT: >>>
-Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``targets`` の各要素は ``path`` と ``keyword`` を持ち、複数指定できること(単体テストとE2Eなど)。 ``path`` はプロジェクトルートからの相対パスとし、区切りは ``/`` とすること。
+Bindingは ``bindings/<case_uid>.yml`` に保存し、 ``case_uid`` 、 ``mode`` ( ``automated`` または ``manual`` )、 ``targets`` を持つこと。 ``case_uid`` は、そのBindingが検証するScenarioの ``uid`` とすること。 ``targets`` の各要素は ``path`` と ``keyword`` を持ち、複数指定できること(単体テストとE2Eなど)。 ``path`` はプロジェクトルートからの相対パスとし、区切りは ``/`` とすること。
 <<<
 RELATIONS:
 - TYPE: Parent
