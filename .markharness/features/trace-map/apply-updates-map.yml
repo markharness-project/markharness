@@ -1,0 +1,23 @@
+uid: 01MB724G6VMRC4C5WAGDGJ9EDW
+id: apply-updates-map
+title: apply は、紐づけマップも更新する
+authored_by: ai
+steps:
+- 紐づけを変える入力を用意する
+- use: apply
+- use: map-check
+results:
+- apply が、紐づけマップを更新したことを、結果に出力する
+- map --check が終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: af9acb242ed6f457da0b92da442976cde20c8ae91ab779da2f268944a75f35b5
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn apply_updates_map(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

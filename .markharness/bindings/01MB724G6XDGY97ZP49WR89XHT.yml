@@ -1,0 +1,5 @@
+case_uid: 01MB724G6XDGY97ZP49WR89XHT
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_title_together_with_a_source_is_rejected(

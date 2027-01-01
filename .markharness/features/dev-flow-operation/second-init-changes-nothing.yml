@@ -12,20 +12,20 @@ reviewed:
   by: M.Yusuke
   case_revision: 1762d2326e229809808284e965c4cdc0f1e14bfa453b9ce16cef113d91267d36
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
-  feature_description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
+  feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/init.rs
       keyword: fn init_creates_management_directory(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn second_init_changes_nothing(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn init_keeps_existing_files(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn init_does_not_touch_unrelated_existing_files(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3

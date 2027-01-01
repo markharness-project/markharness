@@ -1,0 +1,40 @@
+uid: 01MB724G6RT32NFJJM7F8X19RZ
+id: trace-map
+title: 紐づけマップの生成と差分検証
+authored_by: ai
+description: |
+  利用者は、紐づけマップで、要求から検証先までの紐づけを、1ファイルで読む。ツールを実行できない場でも読める。
+  紐づけマップは、本文と判定状態を載せず、正本のファイルの探し方を示す。
+  `apply` と `bind` は、紐づけの変更とともに、紐づけマップを更新する。
+  手で編集したあとやマージのあとは、`map` で作り直す。
+  `map --check` は、古い紐づけマップを検出する。CI で使える。
+  改行コードだけの違いは、差分として扱わない。
+satisfies:
+- 01MB724G6R5ZF10E7VVWPXD1N2
+- 01MB724G6RPR15BEBBJY53ASPT
+- 01MB724G6RP3AGQK0NHE5Z393V
+- 01MB724G6RA6T04WQ9AY0H6N3E
+- 01MB724G6RGCEK24TQ7HZTRZ6F
+- 01MB724G6RZER2D5CH9ZAJGECJ
+- 01MB7F9NKKQ1Q50F3AFB8CM3EV
+procedures:
+  apply:
+  - それを apply で登録する
+  bind:
+  - その Scenario に、bind で検証手段を宣言する
+  map:
+  - map を実行する
+  map-check:
+  - map --check を実行する
+reviewed:
+  by: M.Yusuke
+  description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  requirements:
+    01MB724G6R5ZF10E7VVWPXD1N2: 939c8f8cf843d2cf89df7a48f614a60290771d5c3581751459f335107b533319
+    01MB724G6RA6T04WQ9AY0H6N3E: 1388c9b24e10d77b1a833e3628110a1dfa28c0e6deee5cfb58ea9f108734244f
+    01MB724G6RGCEK24TQ7HZTRZ6F: 0eeb5f94145fa90831debf6b29b60a96e6836d96365563256dec77bc6244ec76
+    01MB724G6RP3AGQK0NHE5Z393V: d4374fe893f93d8274d4f1cda395b766f25380a5a79d1658c79c24460cade72e
+    01MB724G6RPR15BEBBJY53ASPT: 9f2dfb171f6180581f371ca524e776e1d12c0064f986124c1baa31f12d3fd5df
+    01MB724G6RZER2D5CH9ZAJGECJ: cfd8839fb712fc249907ff718a0812eae4b3e0f9dc5650270ff88047849d56bc
+    01MB7F9NKKQ1Q50F3AFB8CM3EV: 4c000dd434ce2e599d14ae38c98806de8f6732c8cc1dff3bba49bbb4e93d3168
+  authored_by: ai

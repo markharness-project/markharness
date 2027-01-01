@@ -11,11 +11,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 3e1dbfe7af622c4bdb4ac6717b93176e1ed4ad3526d7ec4887b7c538d9e84138
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
-  feature_description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
+  feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/apply.rs
       keyword: fn a_missing_input_file_is_invalid_input(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e

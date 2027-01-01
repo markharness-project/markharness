@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V81GHT5678ET3D61FH
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn build_rewrites_only_the_file_that_differs(

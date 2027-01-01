@@ -14,10 +14,6 @@ satisfies:
 procedures:
   apply:
   - それを apply で登録する
-  build:
-  - build を実行する
-  build-check:
-  - build --check を実行する
   status:
   - status を実行する
 reviewed:

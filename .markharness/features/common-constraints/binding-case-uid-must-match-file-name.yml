@@ -20,4 +20,4 @@ reviewed:
     targets:
     - path: tests/bind.rs
       keyword: fn a_binding_whose_case_uid_differs_from_its_file_name_is_a_structure_error(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

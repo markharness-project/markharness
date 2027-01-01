@@ -14,8 +14,16 @@ impl fmt::Display for StrictdocError {
     }
 }
 
-pub fn statements_by_mid(root: &Path) -> Result<BTreeMap<String, String>, StrictdocError> {
-    requirement_statements(&export(root)?)
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StrictdocRequirement {
+    pub title: Option<String>,
+    pub statement: String,
+}
+
+pub fn requirements_by_mid(
+    root: &Path,
+) -> Result<BTreeMap<String, StrictdocRequirement>, StrictdocError> {
+    requirements(&export(root)?)
 }
 
 fn export(root: &Path) -> Result<String, StrictdocError> {
@@ -54,19 +62,19 @@ fn export(root: &Path) -> Result<String, StrictdocError> {
         .map_err(|_| StrictdocError("the output of `strictdoc export` is not UTF-8".to_string()))
 }
 
-fn requirement_statements(json: &str) -> Result<BTreeMap<String, String>, StrictdocError> {
+fn requirements(json: &str) -> Result<BTreeMap<String, StrictdocRequirement>, StrictdocError> {
     let root: Value = serde_json::from_str(json).map_err(|e| {
         StrictdocError(format!(
             "cannot parse the output of `strictdoc export`: {e}"
         ))
     })?;
-    let mut statements = BTreeMap::new();
+    let mut requirements = BTreeMap::new();
     let mut stack = vec![&root];
     while let Some(value) = stack.pop() {
         match value {
             Value::Object(map) => {
-                if let Some((mid, statement)) = requirement_statement(map) {
-                    statements.insert(mid.to_string(), statement.to_string());
+                if let Some((mid, found)) = requirement(map) {
+                    requirements.insert(mid.to_string(), found);
                 }
                 stack.extend(map.values());
             }
@@ -74,15 +82,19 @@ fn requirement_statements(json: &str) -> Result<BTreeMap<String, String>, Strict
             _ => {}
         }
     }
-    Ok(statements)
+    Ok(requirements)
 }
 
-fn requirement_statement(map: &serde_json::Map<String, Value>) -> Option<(&str, &str)> {
+fn requirement(map: &serde_json::Map<String, Value>) -> Option<(&str, StrictdocRequirement)> {
     if map.get("_NODE_TYPE").and_then(Value::as_str) != Some("REQUIREMENT") {
         return None;
     }
     let statement = map.get("STATEMENT")?.as_str()?;
-    Some((map.get("MID")?.as_str()?, statement))
+    let found = StrictdocRequirement {
+        title: map.get("TITLE").and_then(Value::as_str).map(str::to_string),
+        statement: statement.to_string(),
+    };
+    Some((map.get("MID")?.as_str()?, found))
 }
 
 #[cfg(test)]
@@ -91,6 +103,7 @@ mod tests {
 
     const JSON: &str = r#"{"DOCUMENTS":[{"_NODE_TYPE":"DOCUMENT","MID":"d","NODES":[
         {"_NODE_TYPE":"REQUIREMENT","MID":"a","STATEMENT":"one"},
+        {"_NODE_TYPE":"REQUIREMENT","MID":"c","TITLE":"Three","STATEMENT":"three"},
         {"_NODE_TYPE":"SECTION","MID":"s","NODES":[
             {"_NODE_TYPE":"TEXT","MID":"t","STATEMENT":"text"},
             {"_NODE_TYPE":"FEATURE","MID":"f","STATEMENT":"feature"},
@@ -98,10 +111,17 @@ mod tests {
 
     #[test]
     fn only_requirements_with_a_statement_count() {
-        let statements = requirement_statements(JSON).unwrap();
+        let found = requirements(JSON).unwrap();
+        let of = |title: Option<&str>, statement: &str| StrictdocRequirement {
+            title: title.map(str::to_string),
+            statement: statement.to_string(),
+        };
         assert_eq!(
-            statements,
-            BTreeMap::from([("a".to_string(), "one".to_string())])
+            found,
+            BTreeMap::from([
+                ("a".to_string(), of(None, "one")),
+                ("c".to_string(), of(Some("Three"), "three")),
+            ])
         );
     }
 }

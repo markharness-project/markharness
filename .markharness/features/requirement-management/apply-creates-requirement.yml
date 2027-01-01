@@ -12,11 +12,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 8dd77ebe86d3c38494d7e805f37e2e223755fedba6474b95ec03a185d3e3fee3
   feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
-  feature_description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
+  feature_description: 1f7731f5f01fd627c9784430da0a54c13a58ce870d04fed22d896cbe9c2f72f7
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/apply.rs
       keyword: fn creating_a_requirement_issues_a_uid_and_writes_the_file(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e

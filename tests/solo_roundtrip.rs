@@ -10,6 +10,7 @@ const INPUT: &str = "requirements:
   - id: req-a
     status: accepted
     origin: https://example.com/issues/1
+    title: 題
     statement: |
       本文
 features:

@@ -12,20 +12,20 @@ reviewed:
   by: M.Yusuke
   case_revision: 6357228e5231690e5df65847b4656e50435ec49c5500003e5981d0739c521909
   feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
-  feature_description: 156170a7e6cc614fec55236d36c8fd5b39f31ae6b28a6743e574e63f765925a8
+  feature_description: 1f7731f5f01fd627c9784430da0a54c13a58ce870d04fed22d896cbe9c2f72f7
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/status.rs
       keyword: fn accepted_requirement_without_feature_is_unsatisfied(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2
     - path: tests/status.rs
       keyword: fn unsatisfied_does_not_stop_without_fail_on(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2
     - path: tests/status.rs
       keyword: fn proposed_and_rejected_requirements_are_not_unsatisfied(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2
     - path: tests/status.rs
       keyword: fn satisfied_requirement_passes_fail_on(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2

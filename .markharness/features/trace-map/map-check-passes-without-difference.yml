@@ -1,0 +1,21 @@
+uid: 01MB724G6T0Q5CFFKRTEGZ2W56
+id: map-check-passes-without-difference
+title: 差分が無ければ、map --check は成功する
+authored_by: ai
+steps:
+- use: map
+- use: map-check
+results:
+- 終了コード0を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 8b1c8cbde36854db382a2e0fa7e738f87ced3a8ee269cf159f8eadb698024087
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn map_check_passes_without_difference(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

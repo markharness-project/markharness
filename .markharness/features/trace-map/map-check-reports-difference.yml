@@ -1,0 +1,22 @@
+uid: 01MB724G6TJ1RXFN4RNYTFHQWP
+id: map-check-reports-difference
+title: map --check は、古い紐づけマップで止まる
+authored_by: ai
+steps:
+- 紐づけマップを削除する、または手で書き換える
+- use: map-check
+results:
+- 無いことと、内容が違うことのどちらかと、そのパスを、結果に出力する
+- 書き込まずに終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 3976938bb6760287edee59c1fdd33a63e3054ffd892060eeadf7009f07ec71d6
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn map_check_reports_difference(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

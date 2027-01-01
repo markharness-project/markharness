@@ -123,7 +123,7 @@ RELATIONS:
 
 [[SECTION]]
 MID: 4ee63571fa9b4826af0af23b0f3bb398
-TITLE: TestCaseの決定的生成と差分検証
+TITLE: 紐づけマップの生成と差分検証
 
 [[SECTION]]
 MID: 15a2aa282ce94bdd9a014f53f7a2c7a0
@@ -132,13 +132,15 @@ TITLE: 定義
 [FEATURE]
 MID: 22f6788a99d742fa9815739f6fd0e5f1
 UID: MH-FEAT-03
-TITLE: TestCaseの決定的生成と差分検証
+TITLE: 紐づけマップの生成と差分検証
 STATEMENT: >>>
-共通手順を展開したTestCaseを生成し、構造エラーを検査する。build --check で生成物との差分をCIで検出する。
+要求から検証先までの紐づけを、1ファイルで読める紐づけマップとして生成する。applyとbindは、紐づけの変更とともに更新する。map --check で、古い紐づけマップをCIで検出する。
 
-コマンド: ``build``
+コマンド: ``map, apply, bind``
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-001
 - TYPE: Parent
   VALUE: TKT-L1-002
 
@@ -361,9 +363,9 @@ MID: e89d1a1882ba43138edb352339600cf9
 UID: MH-FEAT-12
 TITLE: 通常の開発フローでの運用
 STATEMENT: >>>
-initでツールの利用を始め、build --checkで書き込まずに検査する。status --fail-onで指定した判定状態があればCIを失敗させ、status --jsonで全要素と判定状態をJSONで出力する。構造エラーがあれば、applyとbuildは書き込まずに拒否し、statusは報告して終了コード1を返す。PRとCIによる通常の開発フローの中で、確認と検査を運用する。
+initでツールの利用を始め、map --checkで書き込まずに検査する。status --fail-onで指定した判定状態があればCIを失敗させ、status --jsonで全要素と判定状態をJSONで出力する。構造エラーがあれば、applyとmapは書き込まずに拒否し、statusは報告して終了コード1を返す。PRとCIによる通常の開発フローの中で、確認と検査を運用する。
 
-コマンド: ``init, apply, build, status``
+コマンド: ``init, apply, map, status``
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V7FKCH6CXPTVT4RF7E
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn apply_and_review_leave_generated_alone(

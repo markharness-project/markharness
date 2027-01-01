@@ -6,13 +6,13 @@ steps:
 - --target の path を、絶対パス、\ を含む、. または .. を含む、/ で終わる、のどれかにする
 - use: bind-automated
 - 保存した Binding の path を、同じようにする
-- use: build
+- use: map
 results:
 - bind が何も書かず、終了コード2を返す
-- 保存済みのファイルに同じ path があれば、build が構造エラーで拒否する
+- 保存済みのファイルに同じ path があれば、map が構造エラーで拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: eae1c2c99afd473ba5c154debf34584327b6e6b9ca35163d2f57efd253ca97c1
+  case_revision: 1cf30f469a289275a668ea5365c4cfcb4fa7cddc21e48070c7bd91a2a0eeb34e
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
@@ -21,7 +21,7 @@ reviewed:
     targets:
     - path: tests/bind.rs
       keyword: fn malformed_paths_are_rejected_by_bind_without_writing(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1
     - path: tests/bind.rs
       keyword: fn malformed_paths_in_a_stored_binding_are_structure_errors(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

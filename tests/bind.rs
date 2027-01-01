@@ -9,6 +9,7 @@ const SCENARIOS: &str = "requirements:
   - id: req-a
     status: accepted
     origin: o
+    title: 題
     statement: s
 features:
   - id: feat-a
@@ -102,8 +103,9 @@ fn assert_rejected(run: &Run, needle: &str) {
 fn assert_stored_binding_is_a_structure_error(repo: &Repo, uid: &str, content: &str, needle: &str) {
     write(repo, &binding_file(uid), content);
     write(repo, "empty.yml", "{}\n");
-    for args in [&["status"][..], &["apply", "empty.yml"]] {
+    for args in [&["status"][..], &["apply", "empty.yml"], &["map"]] {
         let run = repo.run(args);
+        assert_eq!(run.diff(), Diff::default(), "{args:?}");
         assert_eq!(run.code, 1, "{args:?}: {}", run.stderr);
         assert!(run.stderr.contains("structure error"), "{}", run.stderr);
         assert!(run.stderr.contains(needle), "{needle:?}: {}", run.stderr);
@@ -129,6 +131,7 @@ fn a_declared_automated_binding_records_only_the_declaration_and_writes_only_its
         run.diff(),
         Diff {
             added: vec![p(&binding_file(&uid))],
+            changed: vec![p(".markharness/trace-map.md")],
             ..Diff::default()
         }
     );

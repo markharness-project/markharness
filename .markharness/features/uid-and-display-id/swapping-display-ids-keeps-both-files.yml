@@ -18,4 +18,4 @@ reviewed:
     targets:
     - path: tests/apply.rs
       keyword: fn swapping_two_display_ids_keeps_both_files(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e

@@ -1,0 +1,23 @@
+uid: 01MB724G6X9Z0WAMZFCJ8PJGGN
+id: json-requirement-carries-title
+title: 要求はタイトルを持つ
+authored_by: ai
+steps:
+- statement を持つ要求と、TITLE のある StrictDoc の要求を指す要求と、TITLE の無い StrictDoc の要求を指す要求を用意する
+- use: status-json
+results:
+- statement を持つ要求の title は、ファイルの title と同じである
+- TITLE のある要求の title は、MID で引いた TITLE と同じである
+- TITLE の無い要求の title は null である
+reviewed:
+  by: M.Yusuke
+  case_revision: e47e7662bad8f106f235e189a5f7c0ed09bc0e64a999c76c14b8d0033e716375
+  feature_uid: 01MA2WFEA6JK5NXE4B2SS8811R
+  feature_description: c055bf368ade126c2949663c6ebe4c06ec487ee0b2ff3116257529ec6e0593ef
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/status_json.rs
+      keyword: fn json_requirement_carries_its_title(
+      fingerprint: d455a1ec5cc6d1f1811f8f358b9b4c09816ec382954e35192f389f2d893b375e

@@ -20,7 +20,7 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn a_suspect_feature_is_listed_under_the_requirement_with_a_reason(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/status.rs
       keyword: fn features_with_a_state_are_listed_under_their_requirement_with_reason(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2

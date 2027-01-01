@@ -1,0 +1,23 @@
+uid: 01MB724G6TAGEFKQE9FT0WXQQE
+id: structure-error-stops-map
+title: 構造エラーがあると、map は書き込みも差分の検査もしない
+authored_by: ai
+steps:
+- 構造エラーを作り、紐づけマップを手で書き換える
+- use: map
+- use: map-check
+results:
+- 紐づけマップを変えず、差分も出力しない
+- 構造エラーを報告して終了コード1を返す
+reviewed:
+  by: M.Yusuke
+  case_revision: 9129ea30c3aae311ab5d19140122858ce02078910a947507f2c8661d6391a83d
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn structure_error_stops_map(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

@@ -4,6 +4,19 @@ markharness の変更の記録。書き方は [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+### Added
+
+- `map`: 要求から検証先までの紐づけを1ファイルで読める紐づけマップ `.markharness/trace-map.md` を生成する。`--check` は、書き込まずに差分を検出する。`apply` と `bind` も、紐づけマップを更新する。`init` は、空の紐づけマップを作る。
+- `status --json`: 要求に `title` を出す。
+
+### Changed
+
+- **破壊的変更** Requirement: `statement` を持つ要求に、`title` を必須にする。既存の `requirements/<id>.yml` に `title` を書き足す。`apply` の入力で `statement` を持つ要求を新しく作るときも、`title` を書く。`source` を持つ要求は、StrictDoc の TITLE を使うので、書き足さない。
+
+### Removed
+
+- **破壊的変更** `build` と TestCase を廃止する。`.markharness/generated/` を削除し、`markharness map` を実行して、`.markharness/trace-map.md` をコミットする。CI の `build --check` は、`map --check` に替える。展開後の手順は、`status --json` の `expanded_steps` から読む。
+
 ## [0.2.2] - 2026-12-28
 
 ### Added

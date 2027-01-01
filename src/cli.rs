@@ -7,8 +7,10 @@ use crate::apply::{self, ApplyError};
 use crate::check::{self, CheckError, Checked};
 use crate::judge::{self, State};
 use crate::model::{Keyword, TargetPath, Uid};
+use crate::plan::Plan;
 use crate::review::Request;
-use crate::{bind, build, exec, git, gui, init, review, status_json, validate, workspace};
+use crate::workspace::RelPath;
+use crate::{bind, exec, git, gui, init, review, status_json, trace_map, validate, workspace};
 
 #[derive(Parser)]
 #[command(name = "markharness", version)]
@@ -53,9 +55,9 @@ enum Command {
         #[arg(long = "target", value_parser = parse_target)]
         targets: Vec<(TargetPath, Keyword)>,
     },
-    /// Generate one test case file per scenario, and remove those without a scenario
-    Build {
-        /// Write nothing, and exit with 1 if the generated files differ from what `build` would write
+    /// Generate the trace map of requirements, features, scenarios, and test targets
+    Map {
+        /// Write nothing, and exit with 1 if the trace map differs from what `map` would write
         #[arg(long)]
         check: bool,
     },
@@ -134,7 +136,7 @@ pub fn run() -> Exit {
             mode,
             targets,
         } => bind(&root, &case_uid, mode, targets),
-        Command::Build { check } => build(&root, check),
+        Command::Map { check } => map(&root, check),
         Command::Status { fail_on, json } => status(&root, &fail_on, json),
         // clap は先頭の `--` を捨てるので、`args` は使わず、OS の引数をそのまま渡す。
         Command::Gui { .. } => match gui::run(std::env::args_os().skip(2)) {
@@ -198,18 +200,11 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
     };
     match apply::apply(root, &ws, bytes, &mut new_uid) {
         Ok(applied) => {
-            if let Err(exit) = report_check(check::check(root, applied.planned)) {
-                return exit;
-            }
-            match exec::execute(&applied.plan) {
-                Ok(()) => {
-                    for line in &applied.report {
-                        println!("{line}");
-                    }
-                    Exit::Ok
-                }
-                Err(e) => fail(e),
-            }
+            let checked = match report_check(check::check(root, applied.planned)) {
+                Ok(checked) => checked,
+                Err(exit) => return exit,
+            };
+            execute_with_trace_map(root, &checked, applied.plan, applied.report)
         }
         Err(ApplyError::Structure(errors)) => {
             for e in &errors {
@@ -258,7 +253,7 @@ fn bind(
     mode: ModeArg,
     targets: Vec<(TargetPath, Keyword)>,
 ) -> Exit {
-    let checked = match load_checked(root) {
+    let mut checked = match load_checked(root) {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
@@ -284,73 +279,64 @@ fn bind(
         Ok(b) => b,
         Err(e) => return fail(e),
     };
-    match exec::execute(&bound.plan) {
-        Ok(()) => {
-            println!("{}", bound.report);
-            Exit::Ok
-        }
-        Err(e) => fail(e),
-    }
+    checked.set_binding(bound.binding);
+    execute_with_trace_map(root, &checked, bound.plan, vec![bound.report])
 }
 
-fn build(root: &std::path::Path, check: bool) -> Exit {
-    let checked = match load_checked(root) {
-        Ok(checked) => checked,
-        Err(exit) => return exit,
-    };
-    let expected = build::expected(&checked);
-    let existing = match read_generated(root) {
-        Ok(existing) => existing,
-        Err(e) => return fail(e),
-    };
-    let diffs = build::diff(&expected, &existing);
-    if check {
-        for d in &diffs {
-            println!("{}", d.found_line());
+/// 紐づけを変える書き込みと、その反映後(`checked`)の紐づけマップの書き込みを、1つの `Plan` で行う。
+fn execute_with_trace_map(
+    root: &std::path::Path,
+    checked: &Checked,
+    mut plan: Plan,
+    mut report: Vec<String>,
+) -> Exit {
+    match trace_map_update(root, checked) {
+        Ok(Some(update)) => {
+            let (op, line) = update.into_write(root);
+            plan.ops.push(op);
+            report.push(line);
         }
-        return if diffs.is_empty() {
-            Exit::Ok
-        } else {
-            Exit::Findings
-        };
+        Ok(None) => {}
+        Err(e) => return fail(e),
     }
-    if let Err(e) = exec::execute(&build::plan(root, &diffs, &expected)) {
+    if let Err(e) = exec::execute(&plan) {
         return fail(e);
     }
-    for d in &diffs {
-        println!("{}", d.applied_line());
+    for line in &report {
+        println!("{line}");
     }
     Exit::Ok
 }
 
-fn read_generated(
-    root: &std::path::Path,
-) -> Result<std::collections::BTreeMap<Uid, String>, String> {
-    let dir = root.join(crate::init::MANAGED_DIR).join("generated");
-    let entries = match std::fs::read_dir(&dir) {
-        Ok(entries) => entries,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Default::default()),
-        Err(e) => return Err(format!("cannot read directory {}: {e}", dir.display())),
+fn map(root: &std::path::Path, check: bool) -> Exit {
+    let checked = match load_checked(root) {
+        Ok(checked) => checked,
+        Err(exit) => return exit,
     };
-    let mut found = std::collections::BTreeMap::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("cannot read directory {}: {e}", dir.display()))?;
-        let name = entry.file_name();
-        let Some(uid) = name
-            .to_str()
-            .and_then(|n| n.strip_suffix(".yml"))
-            .and_then(|stem| Uid::try_from(stem.to_string()).ok())
-        else {
-            continue;
-        };
-        if !entry.file_type().is_ok_and(|t| t.is_file()) {
-            continue;
-        }
-        let bytes = std::fs::read(entry.path())
-            .map_err(|e| format!("cannot read file {}: {e}", entry.path().display()))?;
-        found.insert(uid, String::from_utf8_lossy(&bytes).into_owned());
+    if !check {
+        return execute_with_trace_map(root, &checked, Plan::default(), Vec::new());
     }
-    Ok(found)
+    match trace_map_update(root, &checked) {
+        Ok(Some(update)) => {
+            println!("{}", update.found_line());
+            Exit::Findings
+        }
+        Ok(None) => Exit::Ok,
+        Err(e) => fail(e),
+    }
+}
+
+fn trace_map_update(
+    root: &std::path::Path,
+    checked: &Checked,
+) -> Result<Option<trace_map::Update>, String> {
+    let file = RelPath::trace_map().under(root);
+    let existing = match std::fs::read(&file) {
+        Ok(bytes) => Some(bytes),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(format!("cannot read file {}: {e}", file.display())),
+    };
+    Ok(trace_map::update(checked, existing.as_deref()))
 }
 
 fn observe_targets(

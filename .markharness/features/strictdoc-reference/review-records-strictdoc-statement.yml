@@ -11,11 +11,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 1730d68ea410c33e8f5b72615626dd1428f06812996a7af9531ff438b02387c6
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
-  feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
+  feature_description: 07784ddb36f9f7d32942cec3ecdafc913045b10e8944b6e28dfa3e87bac8dcef
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/review.rs
       keyword: fn review_of_a_source_requirement_records_the_strictdoc_statement(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

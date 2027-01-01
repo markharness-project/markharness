@@ -1,9 +1,0 @@
-case_uid: 01M9QNV9V7CAR0W52N9RG1RY81
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn check_reports_a_missing_generated_file_and_writes_nothing(
-- path: tests/build.rs
-  keyword: fn check_reports_a_generated_file_whose_content_differs(
-- path: tests/build.rs
-  keyword: fn check_reports_a_generated_file_without_a_scenario(

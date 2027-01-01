@@ -12,6 +12,7 @@ pub enum Request {
 }
 
 pub struct Bound {
+    pub binding: Binding,
     pub plan: Plan,
     pub report: String,
 }
@@ -85,17 +86,18 @@ impl Declaration<'_> {
             }
         };
         let file = RelPath::binding(self.case_uid).under(root);
-        let content = serde_yaml_ng::to_string(&Binding {
+        let binding = Binding {
             case_uid: self.case_uid.clone(),
             mode,
-        })
-        .expect("a binding is always serializable");
+        };
+        let content = serde_yaml_ng::to_string(&binding).expect("a binding is always serializable");
         let dir = file.parent().expect("a binding file has a directory");
         let verb = match (self.kind, self.exists) {
             (_, true) => "updated",
             (_, false) => "created",
         };
         Ok(Bound {
+            binding,
             plan: Plan {
                 ops: vec![
                     Op::EnsureDir(dir.to_path_buf()),

@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V7DFJ6VAYGJK1PBB8V
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn a_structure_error_stops_generation_deletion_and_the_diff_check(

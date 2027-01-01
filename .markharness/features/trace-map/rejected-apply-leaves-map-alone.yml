@@ -1,0 +1,21 @@
+uid: 01MB724G6V1YTX9THKMWF1Q9YX
+id: rejected-apply-leaves-map-alone
+title: 拒否された apply は、紐づけマップを変えない
+authored_by: ai
+steps:
+- 反映後に構造エラーになる入力を用意する
+- use: apply
+results:
+- 紐づけマップも、ほかのファイルも変わらない
+reviewed:
+  by: M.Yusuke
+  case_revision: 84724455804b93bacbc12a3d4f2f617ba395d4bc0078f820078fc991d5cacebd
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn rejected_apply_leaves_map_alone(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

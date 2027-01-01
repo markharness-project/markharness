@@ -3,3 +3,5 @@ mode: automated
 targets:
 - path: tests/apply.rs
   keyword: fn empty_or_blank_steps_results_and_use_are_rejected_without_writing(
+- path: tests/map.rs
+  keyword: fn map_rejects_stored_scenarios_with_empty_steps_results_or_use(

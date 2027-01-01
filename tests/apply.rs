@@ -11,6 +11,7 @@ const NEW_REQUIREMENT: &str = "requirements:
   - id: req-a
     status: accepted
     origin: https://example.com/issues/1
+    title: 題
     statement: |
       本文
 ";
@@ -67,7 +68,7 @@ fn creating_a_requirement_issues_a_uid_and_writes_the_file() {
     assert_eq!(
         read(&repo, ".markharness/requirements/req-a.yml"),
         format!(
-            "uid: {uid}\nid: req-a\nstatus: accepted\n\
+            "uid: {uid}\nid: req-a\ntitle: 題\nstatus: accepted\n\
              origin: https://example.com/issues/1\nstatement: |\n  本文\n"
         )
     );
@@ -88,8 +89,26 @@ fn updating_by_uid_changes_only_the_written_fields() {
     assert_eq!(
         read(&repo, ".markharness/requirements/req-a.yml"),
         format!(
-            "uid: {uid}\nid: req-a\nstatus: rejected\n\
+            "uid: {uid}\nid: req-a\ntitle: 題\nstatus: rejected\n\
              origin: https://example.com/issues/1\nstatement: |\n  本文\n"
+        )
+    );
+
+    let run = apply(
+        &repo,
+        format!("requirements:\n  - uid: {uid}\n    title: 新しい題\n"),
+    );
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    let run = apply(
+        &repo,
+        format!("requirements:\n  - uid: {uid}\n    statement: 新しい本文\n"),
+    );
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert_eq!(
+        read(&repo, ".markharness/requirements/req-a.yml"),
+        format!(
+            "uid: {uid}\nid: req-a\ntitle: 新しい題\nstatus: rejected\n\
+             origin: https://example.com/issues/1\nstatement: 新しい本文\n"
         )
     );
 }
@@ -119,6 +138,7 @@ fn reviewed_in_the_input_is_rejected_without_writing() {
   - id: req-a
     status: accepted
     origin: o
+    title: 題
     statement: s
     reviewed:
       by: alice
@@ -251,7 +271,8 @@ fn a_mid_missing_from_strictdoc_is_rejected_without_writing() {
 fn statement_and_source_together_are_rejected() {
     let repo = with_strictdoc();
     let input = format!(
-        "{}    statement: s
+        "{}    title: 題
+    statement: s
 ",
         source_input(MID_A)
     );
@@ -334,8 +355,8 @@ fn a_missing_input_file_is_invalid_input() {
 fn swapping_two_display_ids_keeps_both_files() {
     let repo = initialized();
     let both = "requirements:
-  - {id: req-a, status: accepted, origin: o, statement: A}
-  - {id: req-b, status: accepted, origin: o, statement: B}
+  - {id: req-a, status: accepted, origin: o, title: 題, statement: A}
+  - {id: req-b, status: accepted, origin: o, title: 題, statement: B}
 ";
     let run = apply(&repo, both);
     let uid_a = run.stdout.lines().next().unwrap();
@@ -573,7 +594,10 @@ fn remove_deletes_a_feature_and_a_requirement() {
             p(".markharness/requirements/req-a.yml"),
         ]
     );
-    assert_eq!((d.added, d.changed), (vec![], vec![]));
+    assert_eq!(
+        (d.added, d.changed),
+        (vec![], vec![p(".markharness/trace-map.md")])
+    );
     assert_eq!(repo.run(&["status"]).code, 0);
 }
 
@@ -709,6 +733,7 @@ const FEATURE_WITH_PROCEDURE: &str = "requirements:
   - id: req-a
     status: accepted
     origin: o
+    title: 題
     statement: s
 features:
   - id: feat-a
@@ -1101,4 +1126,37 @@ fn an_unreadable_feature_is_one_structure_error_without_errors_for_its_scenarios
         "structure error: .markharness/features/feat-a/feature.yml: \
          invalid UID \"x\": expected a 26-character uppercase ULID",
     );
+}
+
+#[test]
+fn a_statement_without_a_title_is_rejected() {
+    const NEEDLE: &str = "`statement` requires `title`";
+    let repo = initialized();
+    let input = "requirements:\n  - {id: req-a, status: accepted, origin: o, statement: s}\n";
+    assert_rejected_without_writing(&apply(&repo, input), 1, NEEDLE);
+
+    let input =
+        "requirements:\n  - {id: req-a, status: accepted, origin: o, title: 題, statement: s}\n";
+    assert_eq!(apply(&repo, input).code, 0);
+    let file = ".markharness/requirements/req-a.yml";
+    let stored = read(&repo, file);
+    fs::write(repo.path().join(file), stored.replace("title: 題\n", "")).unwrap();
+    assert_rejected_without_writing(&repo.run(&["status"]), 1, NEEDLE);
+}
+
+#[test]
+fn a_title_together_with_a_source_is_rejected() {
+    const NEEDLE: &str = "`title` is not allowed with `source`";
+    let repo = with_strictdoc();
+    let input = format!("{}    title: 題\n", source_input(MID_A));
+    assert_rejected_without_writing(&apply(&repo, input), 1, NEEDLE);
+
+    let uid = issued_uid(&apply(&repo, source_input(MID_A)));
+    let update = format!("requirements:\n  - uid: {uid}\n    title: 題\n");
+    assert_rejected_without_writing(&apply(&repo, update), 1, NEEDLE);
+
+    let file = ".markharness/requirements/req-a.yml";
+    let stored = read(&repo, file);
+    fs::write(repo.path().join(file), format!("{stored}title: 題\n")).unwrap();
+    assert_rejected_without_writing(&repo.run(&["status"]), 1, NEEDLE);
 }

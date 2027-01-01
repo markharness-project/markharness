@@ -24,7 +24,7 @@ fn write(repo: &Repo, rel: &str, content: impl AsRef<[u8]>) {
 fn requirement(uid: &str, id: &str) -> String {
     format!(
         "uid: {uid}\nid: {id}\nstatus: accepted\norigin: https://example.com/issues/1\n\
-         statement: |\n  本文\n"
+         title: 題\nstatement: |\n  本文\n"
     )
 }
 
@@ -419,7 +419,7 @@ fn files_with_non_matching_names_are_ignored_unread() {
 fn requirement_with(uid: &str, id: &str, status: &str, unknowns: &str) -> String {
     format!(
         "uid: {uid}\nid: {id}\nstatus: {status}\norigin: https://example.com/issues/1\n\
-         statement: |\n  本文\n{unknowns}"
+         title: 題\nstatement: |\n  本文\n{unknowns}"
     )
 }
 

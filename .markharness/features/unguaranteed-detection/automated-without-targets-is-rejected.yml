@@ -4,14 +4,14 @@ title: targets の無い mode automated は拒否する
 authored_by: ai
 steps:
 - 保存した Binding を、mode automated で targets を空にする
-- use: build
+- use: map
 - use: bind-automated-no-target
 results:
-- build が構造エラーで拒否する
+- map が構造エラーで拒否する
 - bind は何も書かず、終了コード2で拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: 6f3bfaad9edc834bffb586d335f39c9365d78c7f154dd0ea8488d54d866967c1
+  case_revision: af5655761df0d888fd71c968569a296eba32e2eaa91940f8c350a969de4db3f9
   feature_uid: 01M9ASS3P9086GJXM3AF9DY1KP
   feature_description: b68018925911f1b8aef7f46ac42e1e9750c3f4a6f0ce602152e6c0b990ec6dca
   authored_by: ai
@@ -20,10 +20,7 @@ reviewed:
     targets:
     - path: tests/bind.rs
       keyword: fn automated_without_a_target_is_rejected_without_writing(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1
     - path: tests/bind.rs
       keyword: fn a_stored_automated_binding_without_targets_is_a_structure_error(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
-    - path: tests/build.rs
-      keyword: fn a_stored_automated_binding_without_targets_is_rejected_by_build(
-      fingerprint: ae8eb8eb2502365f2ecd18246ddd89de1dc0b44ada051f5def1cf2dda754d9c1
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

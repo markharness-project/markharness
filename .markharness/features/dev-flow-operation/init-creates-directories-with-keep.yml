@@ -1,21 +1,24 @@
 uid: 01M9QNV9V7P6WPYYAE5MTDS1J5
 id: init-creates-directories-with-keep
-title: init は、設定ファイルと4つのディレクトリを作る
+title: init は、設定ファイルと3つのディレクトリを作る
 authored_by: ai
 steps:
 - use: init
 results:
-- config.yml と4つのディレクトリを作り、各ディレクトリに空の .keep を置く
+- config.yml と、requirements・features・bindings のディレクトリを作り、各ディレクトリに空の .keep を置く
 - すでにあるディレクトリに .keep が無いときは、足す
 reviewed:
   by: M.Yusuke
-  case_revision: 4bd15fd39daed61764f1cf49fc7ac61251db9f02365c6839f2682f260637cf0d
+  case_revision: f2490be6dae1aa74b065f7280151bd4c8dd86bed52cb50e4c4ba188980da61d1
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
-  feature_description: bdeeca4a17a553adf36dab97541419a0e77d61e926ae542f6a5b565ecaa8e822
+  feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/init.rs
+      keyword: fn init_creates_management_directory(
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
+    - path: tests/init.rs
       keyword: fn init_adds_missing_keep_to_existing_directories(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3

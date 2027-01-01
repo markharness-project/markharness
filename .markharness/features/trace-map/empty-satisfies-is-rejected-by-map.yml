@@ -1,0 +1,21 @@
+uid: 01MB724G6VSGAVDYJDW0G3RMF0
+id: empty-satisfies-is-rejected-by-map
+title: satisfies が空の Feature があると、map が拒否する
+authored_by: ai
+steps:
+- 保存した Feature の satisfies を空にする
+- use: map
+results:
+- map が構造エラーで拒否する
+reviewed:
+  by: M.Yusuke
+  case_revision: 3d054282ec4abe377da1139e2762bd71dc9d9ac0e0e69d0270c22c7e1976c45e
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn empty_satisfies_is_rejected_by_map(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

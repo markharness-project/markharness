@@ -150,6 +150,7 @@ mod tests {
 id: req-a
 status: accepted
 origin: o
+title: t
 statement: s
 "
         ))

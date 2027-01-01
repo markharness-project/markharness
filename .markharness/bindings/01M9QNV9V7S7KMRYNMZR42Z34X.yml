@@ -1,5 +1,0 @@
-case_uid: 01M9QNV9V7S7KMRYNMZR42Z34X
-mode: automated
-targets:
-- path: tests/build.rs
-  keyword: fn a_feature_with_empty_satisfies_is_rejected_by_build(

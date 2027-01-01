@@ -1,0 +1,5 @@
+case_uid: 01MB724G6W725R79AJXGJNYR9C
+mode: automated
+targets:
+- path: tests/apply.rs
+  keyword: fn a_statement_without_a_title_is_rejected(

@@ -21,4 +21,4 @@ reviewed:
     targets:
     - path: tests/bind.rs
       keyword: fn keywords_are_case_sensitive_and_match_non_utf8_files_by_bytes(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

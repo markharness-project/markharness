@@ -1,0 +1,5 @@
+case_uid: 01MB724G6TSVC8XFBMHDMKGV4M
+mode: automated
+targets:
+- path: tests/map.rs
+  keyword: fn map_shows_missing_links(

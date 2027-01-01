@@ -1,0 +1,25 @@
+uid: 01M9QNV9V510F9RBPDAWRBXNQR
+id: removing-scenario-removes-binding
+title: Scenario を削除すると、Binding も消える
+authored_by: ai
+steps:
+- Scenario を remove する入力を用意する
+- use: apply
+results:
+- Scenario のファイルが消える
+- その Binding も削除される
+reviewed:
+  by: M.Yusuke
+  case_revision: fc54f5b0a00dbed62d8200f15bbeff7e9e4167caaba3eaa7d0e336dfc050e3bd
+  feature_uid: 01M9ASS3P92NDVDSA24NVSK66V
+  feature_description: 734d434e146579e7f1b647ce98220862db2824df2b05ce39abafe39a704288f7
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn removing_a_scenario_deletes_its_file(
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e
+    - path: tests/bind.rs
+      keyword: fn removing_a_scenario_through_apply_removes_its_binding(
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

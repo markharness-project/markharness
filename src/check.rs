@@ -3,7 +3,7 @@ use std::path::Path;
 
 use crate::expand::{self, ExpandError, ExpandedSteps};
 use crate::model::{Binding, Body, DisplayId, Feature, Requirement, Scenario, Uid};
-use crate::strictdoc::{self, StrictdocError};
+use crate::strictdoc::{self, StrictdocError, StrictdocRequirement};
 use crate::validate;
 use crate::workspace::{RelPath, StructureError, Workspace};
 
@@ -17,6 +17,7 @@ pub struct Checked {
 pub struct CheckedRequirement {
     pub path: RelPath,
     pub requirement: Requirement,
+    pub title: Option<String>,
     pub statement: String,
 }
 
@@ -44,6 +45,14 @@ impl Checked {
         self.features.iter().find(|f| f.feature.uid == *uid)
     }
 
+    /// 対象の Scenario の Binding を置き換える。
+    pub fn set_binding(&mut self, binding: Binding) {
+        let scenarios = self.features.iter_mut().flat_map(|f| &mut f.scenarios);
+        for s in scenarios.filter(|s| s.scenario.uid == binding.case_uid) {
+            s.binding = Some(binding.clone());
+        }
+    }
+
     pub fn scenario(&self, uid: &Uid) -> Option<(&CheckedFeature, &CheckedScenario)> {
         self.features.iter().find_map(|f| {
             f.scenarios
@@ -68,7 +77,7 @@ pub fn check(root: &Path, mut ws: Workspace) -> Result<Checked, CheckError> {
         .iter()
         .any(|(_, r)| matches!(r.body, Body::Source(_)));
     let by_mid = if has_source {
-        strictdoc::statements_by_mid(root).map_err(CheckError::Strictdoc)?
+        strictdoc::requirements_by_mid(root).map_err(CheckError::Strictdoc)?
     } else {
         BTreeMap::new()
     };
@@ -82,15 +91,15 @@ pub fn check(root: &Path, mut ws: Workspace) -> Result<Checked, CheckError> {
 
 fn assemble(
     ws: Workspace,
-    by_mid: &BTreeMap<String, String>,
+    by_mid: &BTreeMap<String, StrictdocRequirement>,
     errors: &mut Vec<StructureError>,
 ) -> Checked {
     let mut requirements = Vec::new();
     for (path, requirement) in ws.requirements {
-        let statement = match &requirement.body {
-            Body::Statement(s) => s.clone(),
+        let (title, statement) = match &requirement.body {
+            Body::Statement { title, statement } => (Some(title.clone()), statement.clone()),
             Body::Source(s) => match by_mid.get(&s.mid) {
-                Some(statement) => statement.clone(),
+                Some(found) => (found.title.clone(), found.statement.clone()),
                 None => {
                     errors.push(StructureError {
                         message: format!(
@@ -106,6 +115,7 @@ fn assemble(
         requirements.push(CheckedRequirement {
             path,
             requirement,
+            title,
             statement,
         });
     }

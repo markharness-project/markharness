@@ -7,13 +7,13 @@ steps:
 - use: status
 - 正しい入力を用意する
 - use: apply
-- use: build
+- use: map
 results:
-- apply と build が構造エラーで拒否する
+- apply と map が構造エラーで拒否する
 - status が終了コード1を返す
 reviewed:
   by: M.Yusuke
-  case_revision: 26e48d5531630d2e0cfcbdb5380f503c37f027a86d39359196d69d4f0fd56a53
+  case_revision: 54fb0777590a143b9c771a39ec6685463233d74c1d0609555a6df83860b1597c
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
@@ -22,4 +22,4 @@ reviewed:
     targets:
     - path: tests/bind.rs
       keyword: fn a_binding_without_a_scenario_is_a_structure_error(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

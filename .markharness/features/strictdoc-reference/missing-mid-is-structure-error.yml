@@ -11,14 +11,14 @@ reviewed:
   by: M.Yusuke
   case_revision: 807f2820ee39ad7cbb311af6b76a49b04397eac3fa2a05a49a825924954805b2
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
-  feature_description: 2632931848b8a40d7708ff33dc2171041d685bbec405bd47821f687d2ed24931
+  feature_description: 07784ddb36f9f7d32942cec3ecdafc913045b10e8944b6e28dfa3e87bac8dcef
   authored_by: ai
   binding:
     mode: automated
     targets:
     - path: tests/status.rs
       keyword: fn unique_mid_is_resolved_without_writing_anything(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2
     - path: tests/status.rs
       keyword: fn mid_not_in_strictdoc_is_a_structure_error(
-      fingerprint: 3a8ebdaaa81247afe134eb16b9f8aa05863ec196fc74f8f8ec67049d11b9a968
+      fingerprint: b330fef48aa9309c3dfc74d27753a7cc19fb95780bdfc6286ad5a2fbd072cdb2

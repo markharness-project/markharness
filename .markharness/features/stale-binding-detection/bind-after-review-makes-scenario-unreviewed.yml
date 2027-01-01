@@ -21,4 +21,4 @@ reviewed:
     targets:
     - path: tests/guarantee.rs
       keyword: fn binding_after_the_review_makes_the_scenario_unreviewed(
-      fingerprint: f7c557e10088dc8a3c4f0689d8a951a6bca8e6bddab0a8486b7758452a43e755
+      fingerprint: 0d8b43d1831d1a5dd1c9318619bde132a741a9c2924d4dfa50315a0b4f67347f

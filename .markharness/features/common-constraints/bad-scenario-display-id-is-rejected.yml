@@ -6,12 +6,12 @@ steps:
 - 書式に反する表示IDの、新しい Scenario を用意する
 - use: apply
 - 保存した Scenario の表示IDを、書式に反するもの、またはファイル名と食い違うものにする
-- use: build
+- use: map
 results:
-- apply と build が構造エラーで拒否する
+- apply と map が構造エラーで拒否する
 reviewed:
   by: M.Yusuke
-  case_revision: fa937b56c9612907f3a6df9263b12a6c28540a5e0a137f40fad6c394c40edb7c
+  case_revision: af4c7d448593b4926fe45b946c01e468b0751e3b042912eb9708249161c4e90b
   feature_uid: 01M9ASS3P92S27S7TVT2JF9ESB
   feature_description: eec487c18bed94dd01eccbe1a265174b3c6fc79b85c2a30bfe2e48e6402cc3f1
   authored_by: ai
@@ -20,7 +20,10 @@ reviewed:
     targets:
     - path: tests/apply.rs
       keyword: fn a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e
     - path: tests/apply.rs
       keyword: fn a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e
+    - path: tests/map.rs
+      keyword: fn map_rejects_a_stored_scenario_with_a_bad_or_mismatched_display_id(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec
