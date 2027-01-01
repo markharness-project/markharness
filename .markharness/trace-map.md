@@ -328,7 +328,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - init-creates-directories-with-keep: init は、設定ファイルと3つのディレクトリを作る
   - tests/init.rs: fn init_adds_missing_keep_to_existing_directories(
 - init-creates-empty-map: init は、空の紐づけマップを作る
-  - (no binding)
+  - tests/map.rs: fn init_creates_empty_map(
 - init-creates-in-current-directory: init は、実行したディレクトリの直下に作る
   - tests/init.rs: fn init_creates_in_the_directory_it_runs_in(
 - init-fails-when-path-is-a-file: .markharness がファイルなら、init が失敗する
@@ -626,9 +626,9 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 ### trace-map: 紐づけマップの生成と差分検証
 
 - apply-updates-map: apply は、紐づけマップも更新する
-  - (no binding)
+  - tests/map.rs: fn apply_updates_map(
 - bind-updates-map: bind は、紐づけマップも更新する
-  - (no binding)
+  - tests/map.rs: fn bind_updates_map(
 - content-change-leaves-map-unchanged: 本文・確認記録・検証先の中身を変えても、紐づけマップは変わらない
   - tests/map.rs: fn content_change_leaves_map_unchanged(
 - empty-satisfies-is-rejected-by-map: satisfies が空の Feature があると、map が拒否する
@@ -650,7 +650,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - map-writes-missing-or-differing-map: map は、無い、または違う紐づけマップを書く
   - tests/map.rs: fn map_writes_missing_or_differing_map(
 - rejected-apply-leaves-map-alone: 拒否された apply は、紐づけマップを変えない
-  - (no binding)
+  - tests/map.rs: fn rejected_apply_leaves_map_alone(
 - second-map-changes-nothing: 2回目の map は、何も変えない
   - tests/map.rs: fn second_map_changes_nothing(
 - structure-error-stops-map: 構造エラーがあると、map は書き込みも差分の検査もしない
