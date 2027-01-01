@@ -127,6 +127,8 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
   - trace-map
 - tkt-dm-map-002: 紐づけマップに載せないもの (accepted, TKT-L1-002)
   - trace-map
+- tkt-dm-map-003: 紐づけマップの比較 (accepted, TKT-L1-007)
+  - trace-map
 - tkt-dm-req-001: Requirementファイル (accepted, TKT-L1-001)
   - requirement-management
 - tkt-dm-sc-001: Scenarioファイル (accepted, TKT-L1-002)
@@ -638,6 +640,8 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
   - tests/map.rs: fn map_check_passes_without_difference(
 - map-check-reports-difference: map --check は、古い紐づけマップで止まる
   - tests/map.rs: fn map_check_reports_difference(
+- map-ignores-line-ending-difference: 改行コードだけが違う紐づけマップは、差分にならない
+  - (no binding)
 - map-lists-feature-under-each-requirement: 複数の要求を満たす Feature は、それぞれの要求の下に載る
   - tests/map.rs: fn map_lists_feature_under_each_requirement(
 - map-shows-links-from-requirement-to-target: 紐づけマップは、要求から検証先までの紐づけを示す

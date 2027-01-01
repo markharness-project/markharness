@@ -443,6 +443,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: TKT-L1-002
 
+[REQUIREMENT]
+MID: ea980da9154e4a39aa69aaeebe71f9ed
+UID: TKT-DM-MAP-003
+STATUS: Draft
+TAGS: data-model, map
+TITLE: 紐づけマップの比較
+STATEMENT: >>>
+既存の紐づけマップとの比較は、両方の改行コードを CRLF → LF に正規化してから行うこと。正規化は改行コードだけとすること。
+<<<
+RATIONALE: >>>
+Gitの改行変換で作業ツリーがCRLFになっても、紐づけは変わっていない。規則は [LINK: TKT-DM-FP-001] にそろえる。
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: TKT-L1-007
+
 [[/SECTION]]
 
 [[SECTION]]

@@ -8,6 +8,7 @@ description: |
   `apply` と `bind` は、紐づけの変更とともに、紐づけマップを更新する。
   手で編集したあとやマージのあとは、`map` で作り直す。
   `map --check` は、古い紐づけマップを検出する。CI で使える。
+  改行コードだけの違いは、差分として扱わない。
 satisfies:
 - 01MB724G6R5ZF10E7VVWPXD1N2
 - 01MB724G6RPR15BEBBJY53ASPT
@@ -15,6 +16,7 @@ satisfies:
 - 01MB724G6RA6T04WQ9AY0H6N3E
 - 01MB724G6RGCEK24TQ7HZTRZ6F
 - 01MB724G6RZER2D5CH9ZAJGECJ
+- 01MB7F9NKKQ1Q50F3AFB8CM3EV
 procedures:
   apply:
   - それを apply で登録する

@@ -1,0 +1,12 @@
+uid: 01MB7F9NKKQPBE8NJ659YJ37KR
+id: map-ignores-line-ending-difference
+title: 改行コードだけが違う紐づけマップは、差分にならない
+authored_by: ai
+steps:
+- use: map
+- 紐づけマップの改行コードを、LF から CRLF に変える
+- use: map-check
+- use: map
+results:
+- map --check は、差分を出力せず、終了コード0を返す
+- map は、何も書き込まない
