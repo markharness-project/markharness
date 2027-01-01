@@ -7,7 +7,7 @@ use crate::workspace::RelPath;
 
 pub const MANAGED_DIR: &str = ".markharness";
 const CONFIG: &str = "schema_version: 1\n";
-const SUBDIRS: [&str; 4] = ["requirements", "features", "bindings", "generated"];
+const SUBDIRS: [&str; 3] = ["requirements", "features", "bindings"];
 
 pub fn plan(repo_root: &Path) -> Plan {
     let base = repo_root.join(MANAGED_DIR);

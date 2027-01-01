@@ -2,4 +2,6 @@ case_uid: 01M9QNV9V7P6WPYYAE5MTDS1J5
 mode: automated
 targets:
 - path: tests/init.rs
+  keyword: fn init_creates_management_directory(
+- path: tests/init.rs
   keyword: fn init_adds_missing_keep_to_existing_directories(

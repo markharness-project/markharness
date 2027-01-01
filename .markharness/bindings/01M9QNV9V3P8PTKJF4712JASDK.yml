@@ -5,3 +5,5 @@ targets:
   keyword: fn a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing(
 - path: tests/apply.rs
   keyword: fn a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error(
+- path: tests/map.rs
+  keyword: fn map_rejects_a_stored_scenario_with_a_bad_or_mismatched_display_id(

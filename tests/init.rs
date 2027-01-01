@@ -22,11 +22,11 @@ fn init_creates_management_directory() {
         ".markharness/requirements",
         ".markharness/features",
         ".markharness/bindings",
-        ".markharness/generated",
     ] {
         assert!(d.added.contains(&p(path)), "{path} が作られていない: {d:?}");
     }
-    for dir in ["requirements", "features", "bindings", "generated"] {
+    assert!(!d.added.contains(&p(".markharness/generated")), "{d:?}");
+    for dir in ["requirements", "features", "bindings"] {
         let keep = p(&format!(".markharness/{dir}/.keep"));
         assert_eq!(
             run.after[&keep].as_deref(),

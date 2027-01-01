@@ -119,7 +119,6 @@ fn status_name(status: RequirementStatus) -> &'static str {
     }
 }
 
-#[derive(Clone, Copy)]
 enum Diff {
     Missing,
     Differs,

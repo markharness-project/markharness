@@ -1,6 +1,5 @@
 mod apply;
 mod bind;
-mod build;
 mod check;
 mod cli;
 mod exec;

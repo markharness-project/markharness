@@ -712,3 +712,75 @@ fn a_strictdoc_project_stays_readable_with_the_map() {
     let status = repo.run(&["status"]);
     assert_eq!(status.code, 0, "{}", status.stderr);
 }
+
+#[test]
+fn map_rejects_a_stored_scenario_with_a_bad_or_mismatched_display_id() {
+    for (id, needle) in [
+        ("Bad_Id", "invalid display ID"),
+        ("other", "does not match the file name"),
+    ] {
+        let repo = workspace(LINKS);
+        replace(
+            &repo,
+            ".markharness/features/feat-a/scn-a.yml",
+            "id: scn-a",
+            &format!("id: {id}"),
+        );
+
+        assert_map_rejects(&repo, needle);
+    }
+}
+
+#[test]
+fn map_rejects_stored_scenarios_with_empty_steps_results_or_use() {
+    let repo = workspace(LINKS);
+    let scenario = ".markharness/features/feat-a/scn-a.yml";
+    let uid = uid_of(&repo, scenario);
+    for (body, needle) in [
+        ("steps: []\nresults: [x]\n", "`steps`"),
+        ("steps: [x]\nresults: []\n", "`results`"),
+        ("steps: ['']\nresults: [x]\n", "`steps`"),
+        ("steps: ['   ']\nresults: [x]\n", "`steps`"),
+        ("steps: [x]\nresults: ['  ']\n", "`results`"),
+        ("steps:\n- use: ''\nresults: [x]\n", "empty name"),
+        ("steps:\n- use:\nresults: [x]\n", "empty name"),
+    ] {
+        write(
+            &repo,
+            scenario,
+            format!("uid: {uid}\nid: scn-a\ntitle: t\nauthored_by: ai\n{body}"),
+        );
+
+        assert_map_rejects(&repo, needle);
+        let status = repo.run(&["status"]);
+        assert_eq!(status.code, 1, "{body}: {}", status.stderr);
+    }
+}
+
+#[test]
+fn renaming_a_feature_keeps_the_review_and_the_binding() {
+    let repo = workspace(LINKS);
+    let scn = uid_of(&repo, ".markharness/features/feat-a/scn-a.yml");
+    assert_eq!(repo.run(&["bind", &scn, "--mode", "manual"]).code, 0);
+    let reviewed = repo.run(&["review", "--all-unreviewed", "--by", "bob"]);
+    assert_eq!(reviewed.code, 0, "stderr: {}", reviewed.stderr);
+    let scenario = read(&repo, ".markharness/features/feat-a/scn-a.yml");
+    let binding = format!(".markharness/bindings/{scn}.yml");
+    let bound = read(&repo, &binding);
+    assert!(scenario.contains("reviewed:"), "{scenario}");
+    let feat = uid_of(&repo, ".markharness/features/feat-a/feature.yml");
+
+    apply(
+        &repo,
+        &format!("features:\n  - uid: {feat}\n    id: feat-z\n"),
+    );
+
+    assert_eq!(
+        read(&repo, ".markharness/features/feat-z/scn-a.yml"),
+        scenario
+    );
+    assert_eq!(read(&repo, &binding), bound);
+    let status = repo.run(&["status", "--fail-on", "unreviewed,suspect"]);
+    assert_eq!(status.code, 0, "{}{}", status.stdout, status.stderr);
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+}

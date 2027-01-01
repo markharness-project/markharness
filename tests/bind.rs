@@ -103,8 +103,9 @@ fn assert_rejected(run: &Run, needle: &str) {
 fn assert_stored_binding_is_a_structure_error(repo: &Repo, uid: &str, content: &str, needle: &str) {
     write(repo, &binding_file(uid), content);
     write(repo, "empty.yml", "{}\n");
-    for args in [&["status"][..], &["apply", "empty.yml"]] {
+    for args in [&["status"][..], &["apply", "empty.yml"], &["map"]] {
         let run = repo.run(args);
+        assert_eq!(run.diff(), Diff::default(), "{args:?}");
         assert_eq!(run.code, 1, "{args:?}: {}", run.stderr);
         assert!(run.stderr.contains("structure error"), "{}", run.stderr);
         assert!(run.stderr.contains(needle), "{needle:?}: {}", run.stderr);

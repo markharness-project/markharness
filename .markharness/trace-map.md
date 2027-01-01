@@ -194,6 +194,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - bad-scenario-display-id-is-rejected: 書式に反する Scenario の表示IDは、構造エラーになる
   - tests/apply.rs: fn a_scenario_display_id_that_breaks_the_format_is_rejected_without_writing(
   - tests/apply.rs: fn a_stored_scenario_whose_id_differs_from_the_file_name_is_a_structure_error(
+  - tests/map.rs: fn map_rejects_a_stored_scenario_with_a_bad_or_mismatched_display_id(
 - bind-stops-on-structure-error: 構造エラーがあると、bind は何も書かない
   - tests/bind.rs: fn a_structure_error_stops_bind_with_exit_1(
 - binding-case-uid-must-match-file-name: Binding の case_uid がファイル名と食い違うと、構造エラーになる
@@ -215,6 +216,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
   - tests/apply.rs: fn an_empty_satisfies_is_rejected_without_writing(
 - empty-steps-or-results-are-rejected: 空の steps・results・要素は、構造エラーになる
   - tests/apply.rs: fn empty_or_blank_steps_results_and_use_are_rejected_without_writing(
+  - tests/map.rs: fn map_rejects_stored_scenarios_with_empty_steps_results_or_use(
 - feature-display-id-twice-is-rejected: Feature の表示IDが入力の中で重なると、拒否する
   - tests/apply.rs: fn a_feature_display_id_used_twice_is_rejected_without_writing(
 - files-from-bom-input-have-no-bom: BOM つきの入力から書いたファイルに、BOM を付けない
@@ -310,10 +312,8 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - removing-requirement-with-all-features-leaves-no-state: 要求と関連 Feature をすべて削除すると、判定なしになる
   - tests/status.rs: fn deleting_requirement_and_all_its_features_leaves_no_judgment(
 - removing-scenario-removes-binding: Scenario を削除すると、Binding も消える
-  - tests/build.rs: fn removing_a_scenario_removes_its_binding_and_then_its_test_case(
   - tests/apply.rs: fn removing_a_scenario_deletes_its_file(
   - tests/bind.rs: fn removing_a_scenario_through_apply_removes_its_binding(
-  - tests/build.rs: fn build_removes_a_generated_file_without_a_scenario(
 
 ### dev-flow-operation: 通常の開発フローでの運用
 
@@ -326,6 +326,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
   - tests/status.rs: fn fail_on_with_unknown_state_name_is_rejected_with_2(
   - tests/status.rs: fn rejection_takes_precedence_over_structure_errors(
 - init-creates-directories-with-keep: init は、設定ファイルと3つのディレクトリを作る
+  - tests/init.rs: fn init_creates_management_directory(
   - tests/init.rs: fn init_adds_missing_keep_to_existing_directories(
 - init-creates-empty-map: init は、空の紐づけマップを作る
   - tests/map.rs: fn init_creates_empty_map(
@@ -663,7 +664,7 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - emptied-feature-directory-is-removed: Feature の rename や削除で空になったディレクトリを消す
   - tests/apply.rs: fn renaming_a_feature_keeps_the_files_other_than_feature_yml(
 - feature-rename-keeps-scenario-review-and-binding: Feature の表示IDを変えても、配下の Scenario の確認と Binding が残る
-  - tests/build.rs: fn renaming_a_feature_keeps_the_review_the_binding_and_the_test_case(
+  - tests/map.rs: fn renaming_a_feature_keeps_the_review_and_the_binding(
 - feature-rename-leaves-no-state: Feature の表示IDだけを変えても、判定なしのまま
   - tests/apply.rs: fn renaming_a_feature_keeps_its_uid_and_reviewed(
   - tests/review.rs: fn renaming_only_the_display_id_of_a_feature_leaves_no_state(
@@ -701,7 +702,6 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - automated-without-targets-is-rejected: targets の無い mode automated は拒否する
   - tests/bind.rs: fn automated_without_a_target_is_rejected_without_writing(
   - tests/bind.rs: fn a_stored_automated_binding_without_targets_is_a_structure_error(
-  - tests/build.rs: fn a_stored_automated_binding_without_targets_is_rejected_by_build(
 - bind-without-mode-is-rejected: --mode の無い bind を拒否する
   - tests/bind.rs: fn a_missing_mode_is_rejected_without_writing(
 - binding-with-fingerprint-is-rejected: fingerprint を持つ古い形の Binding は拒否する
@@ -723,7 +723,6 @@ Paths of requirements, features and scenarios are relative to `.markharness/`. P
 - manual-with-targets-is-rejected: targets を持つ mode manual は拒否する
   - tests/bind.rs: fn manual_with_a_target_is_rejected_without_writing(
   - tests/bind.rs: fn a_stored_manual_binding_with_targets_is_a_structure_error(
-  - tests/build.rs: fn a_stored_manual_binding_with_targets_is_rejected_by_build(
 - rebind-replaces-targets: bind し直すと、検証先がすべて置き換わる
   - tests/bind.rs: fn new_targets_replace_the_old_ones_and_manual_removes_them(
   - tests/bind.rs: fn declaring_the_same_content_again_changes_nothing(
