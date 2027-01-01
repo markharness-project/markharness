@@ -15,6 +15,7 @@ mod plan;
 mod review;
 mod status_json;
 mod strictdoc;
+mod trace_map;
 mod validate;
 mod workspace;
 
