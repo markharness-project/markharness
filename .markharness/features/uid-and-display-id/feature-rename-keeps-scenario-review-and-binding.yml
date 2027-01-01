@@ -16,6 +16,6 @@ reviewed:
   binding:
     mode: automated
     targets:
-    - path: tests/build.rs
-      keyword: fn renaming_a_feature_keeps_the_review_the_binding_and_the_test_case(
-      fingerprint: ae8eb8eb2502365f2ecd18246ddd89de1dc0b44ada051f5def1cf2dda754d9c1
+    - path: tests/map.rs
+      keyword: fn renaming_a_feature_keeps_the_review_and_the_binding(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

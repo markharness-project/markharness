@@ -19,13 +19,13 @@ reviewed:
     targets:
     - path: tests/init.rs
       keyword: fn init_creates_management_directory(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn second_init_changes_nothing(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn init_keeps_existing_files(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3
     - path: tests/init.rs
       keyword: fn init_does_not_touch_unrelated_existing_files(
-      fingerprint: 41796138d9c8c0cc76f79bee060e0c6eda08a38fb43e1d429fbd8202c8238786
+      fingerprint: 5338e5888127d95d98c2e1772e2ad6923a41c185ccd5f1d4af51abc4371e64a3

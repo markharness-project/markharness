@@ -10,3 +10,15 @@ steps:
 results:
 - map --check は、差分を出力せず、終了コード0を返す
 - map は、何も書き込まない
+reviewed:
+  by: M.Yusuke
+  case_revision: fa270f9b537198b81f213ae5b2c3b64d7eee5977e4e473f728afaf65f198aeda
+  feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
+  authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn map_ignores_line_ending_difference(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

@@ -16,3 +16,9 @@ reviewed:
   feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
   feature_description: 1f7731f5f01fd627c9784430da0a54c13a58ce870d04fed22d896cbe9c2f72f7
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn a_statement_without_a_title_is_rejected(
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e

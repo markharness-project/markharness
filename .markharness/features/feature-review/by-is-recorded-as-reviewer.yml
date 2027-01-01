@@ -18,7 +18,7 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn by_is_recorded_as_the_reviewer_when_git_user_name_is_unset(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/review.rs
       keyword: fn by_wins_over_a_different_git_user_name(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

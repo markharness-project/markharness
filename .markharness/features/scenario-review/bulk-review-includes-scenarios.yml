@@ -19,10 +19,10 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn all_unreviewed_also_reviews_scenarios_of_an_unreviewed_feature(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/review.rs
       keyword: fn all_suspect_also_reviews_scenarios_of_a_suspect_feature(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/review.rs
       keyword: fn a_scenario_of_a_dangling_feature_is_reviewed_and_the_feature_is_skipped(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

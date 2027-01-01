@@ -18,4 +18,4 @@ reviewed:
     targets:
     - path: tests/solo_roundtrip.rs
       keyword: fn ci_stops_on_a_review_gap_and_passes_when_there_is_none(
-      fingerprint: 1b7677cf181f6ead5737836c1d15f5a22fe75ca21de37c9ab02353acca52d068
+      fingerprint: bb5bb88860574274128b7b185a5fc4b5cc53d19775d539f20cc7750fc379438a

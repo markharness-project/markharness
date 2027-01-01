@@ -17,15 +17,9 @@ reviewed:
   binding:
     mode: automated
     targets:
-    - path: tests/build.rs
-      keyword: fn removing_a_scenario_removes_its_binding_and_then_its_test_case(
-      fingerprint: ae8eb8eb2502365f2ecd18246ddd89de1dc0b44ada051f5def1cf2dda754d9c1
     - path: tests/apply.rs
       keyword: fn removing_a_scenario_deletes_its_file(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e
     - path: tests/bind.rs
       keyword: fn removing_a_scenario_through_apply_removes_its_binding(
-      fingerprint: 529f72135a0fd99ca1eb5ce46cdf9c13839309d083b293707eb0c10e068a5937
-    - path: tests/build.rs
-      keyword: fn build_removes_a_generated_file_without_a_scenario(
-      fingerprint: ae8eb8eb2502365f2ecd18246ddd89de1dc0b44ada051f5def1cf2dda754d9c1
+      fingerprint: f59c383af7b04486c4cdc0cab2b298031ec147336291dd0b000308c26a0d89e1

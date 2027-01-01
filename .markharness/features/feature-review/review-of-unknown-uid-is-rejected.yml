@@ -19,7 +19,7 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn a_uid_that_is_not_a_feature_is_rejected_without_writing(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/review.rs
       keyword: fn one_unreviewable_uid_stops_the_whole_command(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

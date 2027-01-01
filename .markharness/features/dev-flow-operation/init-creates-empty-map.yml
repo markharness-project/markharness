@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P9TVBR7PDTNNBE27R3
   feature_description: 30ea6e15b2f46751ebf5a83c5ca02493bf524ea2b4aa2063d0fb2115ba290b57
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn init_creates_empty_map(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

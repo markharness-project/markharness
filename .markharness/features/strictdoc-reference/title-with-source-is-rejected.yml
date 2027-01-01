@@ -16,3 +16,9 @@ reviewed:
   feature_uid: 01M9ASS3PAGAERS4GEW87PQA6M
   feature_description: 07784ddb36f9f7d32942cec3ecdafc913045b10e8944b6e28dfa3e87bac8dcef
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/apply.rs
+      keyword: fn a_title_together_with_a_source_is_rejected(
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e

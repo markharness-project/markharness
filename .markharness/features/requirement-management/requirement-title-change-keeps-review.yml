@@ -14,3 +14,9 @@ reviewed:
   feature_uid: 01M9ASS3P97P3P8FJP98A9XPWQ
   feature_description: 1f7731f5f01fd627c9784430da0a54c13a58ce870d04fed22d896cbe9c2f72f7
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/review.rs
+      keyword: fn changing_only_the_requirement_title_keeps_the_review(
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

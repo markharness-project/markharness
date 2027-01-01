@@ -18,7 +18,7 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn review_records_the_mode_and_the_fingerprint_of_each_target(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
     - path: tests/review.rs
       keyword: fn review_records_a_manual_binding_as_the_mode_only_and_no_binding_as_nothing(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94

@@ -22,4 +22,7 @@ reviewed:
     targets:
     - path: tests/apply.rs
       keyword: fn empty_or_blank_steps_results_and_use_are_rejected_without_writing(
-      fingerprint: ade7eb25b3a73c0da2e5fdcd137f3f9f938cf6e29938ba566d903872ecf3093a
+      fingerprint: 62bcf15b25f60411eaa6f47f78fb85a3469d097f008cf01218c52a5108d56a2e
+    - path: tests/map.rs
+      keyword: fn map_rejects_stored_scenarios_with_empty_steps_results_or_use(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

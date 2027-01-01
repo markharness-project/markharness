@@ -11,5 +11,11 @@ reviewed:
   by: M.Yusuke
   case_revision: 84724455804b93bacbc12a3d4f2f617ba395d4bc0078f820078fc991d5cacebd
   feature_uid: 01MB724G6RT32NFJJM7F8X19RZ
-  feature_description: 06d0666e65a57583bda3d903047649d830172f4405349f61ca3892a0a7fec931
+  feature_description: 0b6cb303c1b07c2236b8e8c019494607e9be3f9ca25eeeb29f489ecf25bf2eae
   authored_by: ai
+  binding:
+    mode: automated
+    targets:
+    - path: tests/map.rs
+      keyword: fn rejected_apply_leaves_map_alone(
+      fingerprint: 7d9a52ce6cfff44d9741ae3bfaa15111ceaa0960e41f3b85b313df0c924e66ec

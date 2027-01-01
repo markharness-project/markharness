@@ -19,4 +19,4 @@ reviewed:
     targets:
     - path: tests/status_json.rs
       keyword: json_fail_on_keeps_exit_code
-      fingerprint: ac529390669d85392a6bd3d434f0d099bfff08605c215512fcd9c617cea49426
+      fingerprint: d455a1ec5cc6d1f1811f8f358b9b4c09816ec382954e35192f389f2d893b375e

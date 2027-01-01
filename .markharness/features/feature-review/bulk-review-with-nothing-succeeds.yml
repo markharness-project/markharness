@@ -18,4 +18,4 @@ reviewed:
     targets:
     - path: tests/review.rs
       keyword: fn a_bulk_review_with_nothing_to_review_writes_nothing_and_succeeds(
-      fingerprint: f351b360ab4d866c17e5cd17727e2e6c978cb799ea7e01527c9b32178c573b05
+      fingerprint: bf246df7b5c91ad8e9d891609d235e9e5c1c6a32d9029c4729ef3e000c111c94
