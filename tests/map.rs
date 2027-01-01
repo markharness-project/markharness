@@ -529,3 +529,186 @@ fn empty_satisfies_is_rejected_by_map() {
 
     assert_map_rejects(&repo, "satisfies");
 }
+
+fn reports_map(run: &Run, verb: &str) -> bool {
+    run.stdout.lines().any(|l| l == format!("{verb} {MAP}"))
+}
+
+#[test]
+fn apply_updates_map() {
+    let repo = initialized();
+
+    let first = apply(&repo, LINKS);
+
+    assert!(reports_map(&first, "updated"), "{}", first.stdout);
+    assert!(first.diff().changed.contains(&MAP.into()));
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+    assert_ok_and_silent(&repo.run(&["map"]));
+
+    // 既存の要素より表示IDが前の要素を、まとめて足す。
+    let feat_a = uid_of(&repo, ".markharness/features/feat-a/feature.yml");
+    let added = apply(
+        &repo,
+        &format!(
+            "requirements:\n  - id: req-0\n    status: accepted\n    origin: o\n    title: t\n    \
+             statement: s\nfeatures:\n  - id: feat-0\n    title: t\n    authored_by: human\n    \
+             description: d\n    satisfies: [req-0, req-a]\n  - uid: {feat_a}\n    scenarios:\n      \
+             - id: scn-0\n        title: t\n        authored_by: ai\n        steps: [x]\n        \
+             results: [y]\n"
+        ),
+    );
+
+    assert!(reports_map(&added, "updated"), "{}", added.stdout);
+    assert_ok_and_silent(&repo.run(&["map"]));
+
+    let feat_b = uid_of(&repo, ".markharness/features/feat-b/feature.yml");
+    let scn_b = uid_of(&repo, ".markharness/features/feat-b/scn-b.yml");
+    let moved = apply(
+        &repo,
+        &format!("features:\n  - uid: {feat_a}\n    id: feat-z\nremove: [{scn_b}, {feat_b}]\n"),
+    );
+
+    assert!(reports_map(&moved, "updated"), "{}", moved.stdout);
+    assert_ok_and_silent(&repo.run(&["map"]));
+
+    remove_map(&repo);
+    let recreated = apply(&repo, "{}\n");
+    assert!(reports_map(&recreated, "created"), "{}", recreated.stdout);
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+}
+
+#[test]
+fn apply_that_keeps_the_links_neither_writes_nor_reports_the_map() {
+    let repo = workspace(LINKS);
+    let feat = uid_of(&repo, ".markharness/features/feat-a/feature.yml");
+
+    let run = apply(
+        &repo,
+        &format!("features:\n  - uid: {feat}\n    description: 変えた仕様\n"),
+    );
+
+    assert!(!run.stdout.contains(MAP), "{}", run.stdout);
+    assert!(!run.diff().changed.contains(&MAP.into()));
+}
+
+#[test]
+fn rejected_apply_leaves_map_alone() {
+    let repo = workspace(LINKS);
+    let feat = uid_of(&repo, ".markharness/features/feat-a/feature.yml");
+    write(
+        &repo,
+        "input.yml",
+        format!(
+            "features:\n  - uid: {feat}\n    title: 別の題\n    scenarios:\n      - id: scn-new\n        \
+             title: t\n        authored_by: ai\n        steps:\n          - use: nothing\n        \
+             results: [y]\n"
+        ),
+    );
+
+    for existing in [Some("stale\n"), None] {
+        remove_map(&repo);
+        if let Some(content) = existing {
+            write(&repo, MAP, content);
+        }
+
+        let run = repo.run(&["apply", "input.yml"]);
+
+        assert_eq!(run.code, 1, "stderr: {}", run.stderr);
+        assert_has(&run.stderr, &["use: nothing"]);
+        assert_eq!(run.stdout, "");
+        assert_eq!(run.diff(), Diff::default());
+    }
+}
+
+#[test]
+fn bind_updates_map() {
+    let repo = workspace(LINKS);
+    write(&repo, "t.txt", "keyword\n");
+    let scn = uid_of(&repo, ".markharness/features/feat-a/scn-a.yml");
+    let args = [
+        "bind",
+        &scn,
+        "--mode",
+        "automated",
+        "--target",
+        "t.txt#keyword",
+    ];
+
+    let bound = repo.run(&args);
+
+    assert_eq!(bound.code, 0, "stderr: {}", bound.stderr);
+    assert!(reports_map(&bound, "updated"), "{}", bound.stdout);
+    assert_eq!(bound.diff().changed, [std::path::PathBuf::from(MAP)]);
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+
+    let again = repo.run(&args);
+    assert_eq!(again.code, 0, "stderr: {}", again.stderr);
+    assert!(!again.stdout.contains(MAP), "{}", again.stdout);
+    assert_eq!(again.diff(), Diff::default());
+
+    remove_map(&repo);
+    let recreated = repo.run(&args);
+    assert!(reports_map(&recreated, "created"), "{}", recreated.stdout);
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+
+    write(&repo, MAP, "stale\n");
+    let rejected = repo.run(&[
+        "bind",
+        &scn,
+        "--mode",
+        "automated",
+        "--target",
+        "t.txt#none",
+    ]);
+    assert_eq!(rejected.code, 2, "stderr: {}", rejected.stderr);
+    assert_eq!(rejected.diff(), Diff::default());
+}
+
+#[test]
+fn init_creates_empty_map() {
+    let repo = Repo::new();
+
+    let run = repo.run(&["init"]);
+
+    assert_eq!(run.code, 0, "stderr: {}", run.stderr);
+    assert!(run.diff().added.contains(&MAP.into()), "{:?}", run.diff());
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+}
+
+#[test]
+fn init_leaves_an_existing_map_alone() {
+    let repo = Repo::new();
+    write(&repo, MAP, "mine\n");
+
+    assert_eq!(repo.run(&["init"]).code, 0);
+
+    assert_eq!(read(&repo, MAP), "mine\n");
+}
+
+/// StrictDoc はプロジェクトルート配下の Markdown も読むので、読めない紐づけマップは `source` を持つ要求を止める。
+#[test]
+fn a_strictdoc_project_stays_readable_with_the_map() {
+    const MID: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let repo = initialized();
+    write(
+        &repo,
+        "docs/req.sdoc",
+        format!(
+            "[DOCUMENT]\nTITLE: Fixture\nOPTIONS:\n  ENABLE_MID: True\n\n\
+             [REQUIREMENT]\nMID: {MID}\nSTATEMENT: 本文A\n"
+        ),
+    );
+    assert_eq!(repo.run(&["status"]).code, 0);
+
+    apply(
+        &repo,
+        &format!(
+            "requirements:\n  - id: req-a\n    status: accepted\n    origin: |\n      o\n    \
+             source:\n      mid: {MID}\nfeatures:\n  - id: feat-a\n    title: |\n      題\n    \
+             authored_by: human\n    description: d\n    satisfies: [req-a]\n"
+        ),
+    );
+
+    let status = repo.run(&["status"]);
+    assert_eq!(status.code, 0, "{}", status.stderr);
+}

@@ -130,6 +130,7 @@ fn a_declared_automated_binding_records_only_the_declaration_and_writes_only_its
         run.diff(),
         Diff {
             added: vec![p(&binding_file(&uid))],
+            changed: vec![p(".markharness/trace-map.md")],
             ..Diff::default()
         }
     );

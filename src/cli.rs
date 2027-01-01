@@ -209,18 +209,11 @@ fn apply(root: &std::path::Path, file: &std::path::Path) -> Exit {
     };
     match apply::apply(root, &ws, bytes, &mut new_uid) {
         Ok(applied) => {
-            if let Err(exit) = report_check(check::check(root, applied.planned)) {
-                return exit;
-            }
-            match exec::execute(&applied.plan) {
-                Ok(()) => {
-                    for line in &applied.report {
-                        println!("{line}");
-                    }
-                    Exit::Ok
-                }
-                Err(e) => fail(e),
-            }
+            let checked = match report_check(check::check(root, applied.planned)) {
+                Ok(checked) => checked,
+                Err(exit) => return exit,
+            };
+            execute_with_trace_map(root, &checked, applied.plan, applied.report)
         }
         Err(ApplyError::Structure(errors)) => {
             for e in &errors {
@@ -269,7 +262,7 @@ fn bind(
     mode: ModeArg,
     targets: Vec<(TargetPath, Keyword)>,
 ) -> Exit {
-    let checked = match load_checked(root) {
+    let mut checked = match load_checked(root) {
         Ok(checked) => checked,
         Err(exit) => return exit,
     };
@@ -295,13 +288,33 @@ fn bind(
         Ok(b) => b,
         Err(e) => return fail(e),
     };
-    match exec::execute(&bound.plan) {
-        Ok(()) => {
-            println!("{}", bound.report);
-            Exit::Ok
+    checked.set_binding(bound.binding);
+    execute_with_trace_map(root, &checked, bound.plan, vec![bound.report])
+}
+
+/// 紐づけを変える書き込みと、その反映後(`checked`)の紐づけマップの書き込みを、1つの `Plan` で行う。
+fn execute_with_trace_map(
+    root: &std::path::Path,
+    checked: &Checked,
+    mut plan: Plan,
+    mut report: Vec<String>,
+) -> Exit {
+    match trace_map_update(root, checked) {
+        Ok(Some(update)) => {
+            let (op, line) = update.into_write(root);
+            plan.ops.push(op);
+            report.push(line);
         }
-        Err(e) => fail(e),
+        Ok(None) => {}
+        Err(e) => return fail(e),
     }
+    if let Err(e) = exec::execute(&plan) {
+        return fail(e);
+    }
+    for line in &report {
+        println!("{line}");
+    }
+    Exit::Ok
 }
 
 fn map(root: &std::path::Path, check: bool) -> Exit {
@@ -321,13 +334,11 @@ fn map(root: &std::path::Path, check: bool) -> Exit {
         return Exit::Findings;
     }
     let (op, line) = update.into_write(root);
-    match exec::execute(&Plan { ops: vec![op] }) {
-        Ok(()) => {
-            println!("{line}");
-            Exit::Ok
-        }
-        Err(e) => fail(e),
+    if let Err(e) = exec::execute(&Plan { ops: vec![op] }) {
+        return fail(e);
     }
+    println!("{line}");
+    Exit::Ok
 }
 
 fn trace_map_update(

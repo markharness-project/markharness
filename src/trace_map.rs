@@ -88,10 +88,25 @@ pub fn render(ck: &Checked) -> String {
         }
     }
 
-    let mut out = HEADER.to_string();
+    join_without_repeated_blank_lines(
+        HEADER
+            .lines()
+            .chain(lines.iter().flat_map(|l| l.split('\n'))),
+    )
+}
+
+/// 空の行を2つ続けない。StrictDoc はプロジェクト内の Markdown も読み、
+/// 空の行が2つ続くと export が失敗して、`source` を持つ要求を読めなくなる。
+fn join_without_repeated_blank_lines<'a>(lines: impl Iterator<Item = &'a str>) -> String {
+    let mut out = String::new();
+    let mut after_blank = false;
     for line in lines {
-        out += &line;
-        out.push('\n');
+        let blank = line.trim().is_empty();
+        if !(blank && after_blank) {
+            out += line;
+            out.push('\n');
+        }
+        after_blank = blank;
     }
     out
 }

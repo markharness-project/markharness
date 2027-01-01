@@ -45,6 +45,14 @@ impl Checked {
         self.features.iter().find(|f| f.feature.uid == *uid)
     }
 
+    /// 対象の Scenario の Binding を置き換える。
+    pub fn set_binding(&mut self, binding: Binding) {
+        let scenarios = self.features.iter_mut().flat_map(|f| &mut f.scenarios);
+        for s in scenarios.filter(|s| s.scenario.uid == binding.case_uid) {
+            s.binding = Some(binding.clone());
+        }
+    }
+
     pub fn scenario(&self, uid: &Uid) -> Option<(&CheckedFeature, &CheckedScenario)> {
         self.features.iter().find_map(|f| {
             f.scenarios

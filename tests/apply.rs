@@ -594,7 +594,10 @@ fn remove_deletes_a_feature_and_a_requirement() {
             p(".markharness/requirements/req-a.yml"),
         ]
     );
-    assert_eq!((d.added, d.changed), (vec![], vec![]));
+    assert_eq!(
+        (d.added, d.changed),
+        (vec![], vec![p(".markharness/trace-map.md")])
+    );
     assert_eq!(repo.run(&["status"]).code, 0);
 }
 
