@@ -70,6 +70,32 @@ StrictDoc が要るのは、StrictDoc の要求を参照する Requirement が�
 [[/SECTION]]
 
 [[SECTION]]
+MID: e62fdbc841dd4338ba7cb1e3f1e0dbeb
+TITLE: StrictDoc の設定
+
+[TEXT]
+MID: fe7efe5fdd234464aa094730fdd64d2a
+STATEMENT: >>>
+StrictDoc の要求を参照するプロジェクトでは、StrictDoc が読む対象から ``.markharness/`` を外すことを推奨する。StrictDoc はプロジェクト内の Markdown も読むので、外さないと、紐づけマップが StrictDoc の文書として扱われる。
+
+プロジェクトルートの ``strictdoc_config.py`` に、 ``exclude_doc_paths`` を書く。
+
+.. code-block:: python
+
+   from strictdoc.api import ProjectConfig
+
+
+   def create_config() -> ProjectConfig:
+       return ProjectConfig(
+           exclude_doc_paths=["/.markharness/"],
+       )
+
+``include_doc_paths`` で、読む場所を ``.markharness/`` 以外に絞っているときは、この設定は要らない。
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
 MID: c0d4dec1d0d143ba8a86c1eee37fbf88
 TITLE: 基本の流れ
 
