@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::check::{Checked, CheckedFeature, CheckedRequirement};
+use crate::fingerprint;
 use crate::model::{Mode, RequirementStatus, Uid};
 use crate::plan::Op;
 use crate::workspace::RelPath;
@@ -135,10 +136,16 @@ pub fn update(ck: &Checked, existing: Option<&[u8]>) -> Option<Update> {
     let content = render(ck);
     let diff = match existing {
         None => Diff::Missing,
-        Some(bytes) if bytes != content.as_bytes() => Diff::Differs,
-        Some(_) => return None,
+        Some(bytes) if same_text(bytes, &content) => return None,
+        Some(_) => Diff::Differs,
     };
     Some(Update { diff, content })
+}
+
+/// 改行コードだけの違いは、要求本文と同じ規則で、違いとして扱わない。
+fn same_text(stored: &[u8], content: &str) -> bool {
+    std::str::from_utf8(stored)
+        .is_ok_and(|stored| fingerprint::of_text(stored) == fingerprint::of_text(content))
 }
 
 impl Update {

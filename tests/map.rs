@@ -479,6 +479,20 @@ fn map_check_passes_without_difference() {
 }
 
 #[test]
+fn map_ignores_line_ending_difference() {
+    let repo = workspace(LINKS);
+    let lf = map(&repo);
+    assert!(!lf.contains('\r'));
+    write(&repo, MAP, lf.replace('\n', "\r\n"));
+
+    assert_ok_and_silent(&repo.run(&["map", "--check"]));
+    assert_ok_and_silent(&repo.run(&["map"]));
+
+    write(&repo, MAP, lf.replacen("要求Aの題", "要求Aの題 ", 1));
+    assert_eq!(repo.run(&["map", "--check"]).code, 1);
+}
+
+#[test]
 fn a_map_that_cannot_be_read_exits_with_2() {
     let repo = workspace(LINKS);
     remove_map(&repo);
