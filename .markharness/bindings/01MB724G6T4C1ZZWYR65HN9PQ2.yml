@@ -1,0 +1,5 @@
+case_uid: 01MB724G6T4C1ZZWYR65HN9PQ2
+mode: automated
+targets:
+- path: tests/map.rs
+  keyword: fn map_tells_where_to_read_source_files(
