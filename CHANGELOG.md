@@ -4,6 +4,8 @@ markharness の変更の記録。書き方は [Keep a Changelog 1.1.0](https://k
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - `map`: 要求から検証先までの紐づけを1ファイルで読める紐づけマップ `.markharness/trace-map.md` を生成する。`--check` は、書き込まずに差分を検出する。`apply` と `bind` も、紐づけマップを更新する。`init` は、空の紐づけマップを作る。
